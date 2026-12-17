@@ -1,0 +1,20 @@
+[Unit]
+Description=ML News evals, OpenRouter traffic, pricing & SEO SQLite service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deploy
+Group=deploy
+WorkingDirectory=/home/deploy/apps/ml-news
+Environment=SITE_URL=https://mlnews.fyi
+Environment=ML_ARC_PORT=8082
+ExecStart=/usr/bin/python3 scripts/ml_service.py --port 8768
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

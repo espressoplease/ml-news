@@ -1,0 +1,33 @@
+/arc/
+/.idea
+*.fasl
+*.fas
+*.lib
+*.o
+*~
+\#*\#
+.DS_Store
+
+/scrape.json
+/smtp.json
+/recaptcha.json
+/notify.json
+/ads.json
+/script.arc
+*google-oauth*.json
+.env
+.env.*
+*.db
+*.sqlite
+*.sqlite3*
+
+/*.txt
+/*.html
+/*.clj
+
+# Python collector/test bytecode
+__pycache__/
+*.pyc
+
+# Local internal launch notes
+/deploy/launch-runbook.md

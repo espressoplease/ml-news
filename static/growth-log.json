@@ -1,0 +1,33 @@
+{
+  "site": "ML News",
+  "updatedAt": "2026-12-17 10:30 UTC",
+  "entries": [
+    {
+      "day": 0,
+      "date": "2026-12-17",
+      "status": "watching",
+      "statusLabel": "Shipped · Launch Baseline",
+      "category": "SEO + AEO + Feeds",
+      "title": "Programmatic ML Eval & Model Hubs, /llms.txt, RSS 2.0 & Visual SmallDocs Paper Explainers",
+      "thoughts": "Launching mlnews.fyi at full parity with Trader News and Venture News growth plumbing from Day 0: server-rendered /eval/<slug>, /model/<slug>, /lab/<slug>, /traffic, and /pricing hubs with FAQPage + ItemList JSON-LD, live /llms.txt and /llms-full.txt for AI search engines, RSS 2.0 feeds per category, visited-link tracking, and public 5-slide SmallDocs paper explainers.",
+      "shipped": [
+        { "label": "Dynamic /sitemap.xml & /robots.txt", "href": "/sitemap.xml" },
+        { "label": "Live /llms.txt & /llms-full.txt ML eval/traffic digest", "href": "/llms.txt" },
+        { "label": "20 Benchmark Hubs (/evals & /eval/<slug>) with FAQPage schema", "href": "/evals" },
+        { "label": "Model Scorecards (/models & /model/<slug>) & Lab Hubs (/labs)", "href": "/models" },
+        { "label": "OpenRouter Traffic Hub (/traffic) & Token Pricing (/pricing)", "href": "/traffic" },
+        { "label": "RSS 2.0 feeds (/rss, /rss/papers, /rss/evals, /rss/releases, /rss/systems)", "href": "/rss" }
+      ],
+      "baseline": {
+        "visitors7d": 0,
+        "pageviews7d": 0,
+        "searchVisitors7d": 0,
+        "aiVisitors7d": 0,
+        "bounceRate": 0,
+        "avgDurationSec": 0,
+        "outboundClicks7d": 0
+      },
+      "evaluations": []
+    }
+  ]
+}

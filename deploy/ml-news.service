@@ -1,0 +1,22 @@
+[Unit]
+Description=ML News AI/ML papers, evals, models & engineering server
+After=network.target ml-news-data.service
+
+[Service]
+Type=simple
+User=deploy
+Group=deploy
+WorkingDirectory=/home/deploy/apps/ml-news
+EnvironmentFile=-/home/deploy/apps/ml-news/.env
+Environment=PORT=8082
+Environment=ML_DATA_PORT=8768
+Environment=SITE_URL=https://mlnews.fyi
+Environment=SHARC_DAEMON=1
+ExecStart=/usr/bin/sbcl --control-stack-size 16 --dynamic-space-size 8192 --script /home/deploy/apps/ml-news/boot.lisp news.arc
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
