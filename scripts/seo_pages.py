@@ -275,13 +275,16 @@ def render_shell(
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{esc(canon)}">
-<meta property="og:image" content="{esc(og_img)}">
+<meta property="og:image" content="{esc(og_img)}?v=2">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(title)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(description)}">
-<meta name="twitter:image" content="{esc(og_img)}">
+<meta name="twitter:image" content="{esc(og_img)}?v=2">
+<meta name="twitter:image:alt" content="{esc(title)}">
 <link rel="icon" type="image/svg+xml" href="/ml-logo.svg?v=2">
 <style>{SEO_CSS}</style>
 {ld}
