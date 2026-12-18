@@ -76,8 +76,9 @@
 ; (production nginx routes these directly to Python via deploy/nginx-mlnews-seo.conf; this keeps local dev identical).
 (def ml-seo-path? (p)
   (or (in p "robots.txt" "sitemap.xml" "llms.txt" "llms-full.txt" "rss" "feed" "feed.xml"
-            "evals" "open-weights" "traffic" "pricing" "releases" "labs" "models")
+            "this-week" "explainers" "evals" "open-weights" "traffic" "pricing" "releases" "labs" "models")
       (begins p "rss/")
+      (begins p "og/")
       (begins p "eval/")
       (begins p "lab/")
       (begins p "model/")

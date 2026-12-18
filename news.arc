@@ -52,6 +52,7 @@
   favorites  nil   ; ids of items this user has marked as favorite
   collapsed  nil   ; ids of comments this user has collapsed
   visited    nil   ; normalized URLs this user has clicked/visited
+  saved      nil   ; saved reading-list records ("url\ttitle\tsource\tid\tts")
   delay      0
   fetched    nil)  ; for imported profiles, the time we last re-fetched them
 
@@ -841,9 +842,13 @@
             (pr "<meta property=\"og:title\" content=\"" (seo-esc-attr tstr) "\">")
             (pr "<meta property=\"og:description\" content=\"" (seo-esc-attr desc) "\">")
             (pr "<meta property=\"og:url\" content=\"" (seo-esc-attr canon) "\">")
-            (pr "<meta name=\"twitter:card\" content=\"summary\">")
+            (pr "<meta property=\"og:image\" content=\"" (seo-esc-attr (string site-url* "/og/default.png")) "\">")
+            (pr "<meta property=\"og:image:width\" content=\"1200\">")
+            (pr "<meta property=\"og:image:height\" content=\"630\">")
+            (pr "<meta name=\"twitter:card\" content=\"summary_large_image\">")
             (pr "<meta name=\"twitter:title\" content=\"" (seo-esc-attr tstr) "\">")
             (pr "<meta name=\"twitter:description\" content=\"" (seo-esc-attr desc) "\">")
+            (pr "<meta name=\"twitter:image\" content=\"" (seo-esc-attr (string site-url* "/og/default.png")) "\">")
             (when (in (or (op) "") "" "news" "index.html")
               (pr "<script type=\"application/ld+json\">{\"@" "context\":\"https://schema.org\",\"@" "type\":\"WebSite\",\"name\":\"ML News\",\"url\":\"" (seo-esc-attr site-url*) "/\",\"description\":\"" (seo-esc-attr default-desc) "\"}</script>"))
             (when (and it it!title)
@@ -864,6 +869,7 @@
        (gentag link rel "icon" type "image/svg+xml" href favicon-url*)
        (gentag link rel "shortcut icon" href favicon-url*)
        (tag (script src (static-src "hn.js")))
+       (tag (script src (static-src "reader-kit.js")))
        (tag (script src (static-src "native-filters.js")))
        (tag (script src (static-src "ml-explorer.js")))
        (tag (script src (static-src "cohort-analytics.js")))

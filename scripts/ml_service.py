@@ -1904,10 +1904,10 @@ def make_handler(db_path: Path):
                     seo_res = _seo.dispatch_seo_request(path, conn, sys.modules[__name__])
                 if seo_res is not None:
                     st, ct, body_txt = seo_res
-                    raw = body_txt.encode("utf-8")
+                    raw = body_txt if isinstance(body_txt, (bytes, bytearray)) else body_txt.encode("utf-8")
                     self.send_response(st)
                     self.send_header("Content-Type", ct)
-                    self.send_header("Cache-Control", "public, max-age=120")
+                    self.send_header("Cache-Control", "public, max-age=1800" if ct == "image/png" else "public, max-age=120")
                     self.send_header("Content-Length", str(len(raw)))
                     self.end_headers()
                     if not getattr(self, "_head_only", False):

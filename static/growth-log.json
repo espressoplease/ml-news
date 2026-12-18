@@ -1,22 +1,81 @@
 {
   "site": "ML News",
-  "updatedAt": "2026-12-17 10:30 UTC",
+  "updatedAt": "2026-12-18 18:10 GMT",
   "entries": [
+    {
+      "day": 1,
+      "date": "2026-12-18",
+      "status": "watching",
+      "statusLabel": "Shipped \u00b7 Watching",
+      "category": "Parity + Visual Hub + Retention",
+      "title": "Visual Paper Explainers Library (/explainers), /this-week Digest, Dynamic PNG OG Cards & Saved Reading List",
+      "thoughts": "ML News's biggest unfair growth wedge is our 100% visual 5-slide SmallDocs paper explainer library (21 live decks already!) paired with broad-ML coverage beyond LLMs \u2014 yet those explainers were only visible inline on the homepage, and shared links had no rich PNG preview card. Today we bring ML News to full network parity and unlock its signature SEO asset: (1) a dedicated /explainers Visual ML Paper Explainers directory + /this-week rolling 7-day ML digest with 1-click Copy Markdown Brief & Share on X, (2) server-rendered 1200x630 PNG OG cards (/og/default.png, /og/this-week.png, /og/explainers.png, /og/eval/<slug>.png, /og/model/<slug>.png, /og/lab/<slug>.png), (3) 1-click Save bookmarking (/saved.json) + j/k/o/c/s/? keyboard navigation, and (4) universal ?utm_source=mlnews.fyi + preserved Referer attribution.",
+      "shipped": [
+        {
+          "label": "Visual ML Paper Explainers Library (/explainers) with ItemList & FAQPage JSON-LD",
+          "href": "/explainers"
+        },
+        {
+          "label": "Live /this-week ML Digest (Papers, Explainers, Broad-ML Opinions & Eval Leaders)",
+          "href": "/this-week"
+        },
+        {
+          "label": "Dynamic 1200x630 PNG OG Share Cards (/og/default.png, /og/explainers.png, /og/eval/*, /og/model/*)",
+          "href": "/og/explainers.png"
+        },
+        {
+          "label": "1-Click Save Bookmarking (/saved.json) + Keyboard Power-Reader Kit (j/k/o/c/s/?)",
+          "href": "/"
+        },
+        {
+          "label": "Universal ?utm_source=mlnews.fyi & HTTP Referer Attribution + IndexNow Ping",
+          "href": "/sitemap.xml"
+        }
+      ],
+      "baseline": {
+        "visitors7d": 0,
+        "pageviews7d": 0,
+        "searchVisitors7d": 0,
+        "aiVisitors7d": 0,
+        "bounceRate": 0.0,
+        "avgDurationSec": 0.0,
+        "outboundClicks7d": 0
+      },
+      "evaluations": []
+    },
     {
       "day": 0,
       "date": "2026-12-17",
       "status": "watching",
-      "statusLabel": "Shipped · Launch Baseline",
+      "statusLabel": "Shipped \u00b7 Launch Baseline",
       "category": "SEO + AEO + Feeds",
       "title": "Programmatic ML Eval & Model Hubs, /llms.txt, RSS 2.0 & Visual SmallDocs Paper Explainers",
       "thoughts": "Launching mlnews.fyi at full parity with Trader News and Venture News growth plumbing from Day 0: server-rendered /eval/<slug>, /model/<slug>, /lab/<slug>, /traffic, and /pricing hubs with FAQPage + ItemList JSON-LD, live /llms.txt and /llms-full.txt for AI search engines, RSS 2.0 feeds per category, visited-link tracking, and public 5-slide SmallDocs paper explainers.",
       "shipped": [
-        { "label": "Dynamic /sitemap.xml & /robots.txt", "href": "/sitemap.xml" },
-        { "label": "Live /llms.txt & /llms-full.txt ML eval/traffic digest", "href": "/llms.txt" },
-        { "label": "20 Benchmark Hubs (/evals & /eval/<slug>) with FAQPage schema", "href": "/evals" },
-        { "label": "Model Scorecards (/models & /model/<slug>) & Lab Hubs (/labs)", "href": "/models" },
-        { "label": "OpenRouter Traffic Hub (/traffic) & Token Pricing (/pricing)", "href": "/traffic" },
-        { "label": "RSS 2.0 feeds (/rss, /rss/papers, /rss/evals, /rss/releases, /rss/systems)", "href": "/rss" }
+        {
+          "label": "Dynamic /sitemap.xml & /robots.txt",
+          "href": "/sitemap.xml"
+        },
+        {
+          "label": "Live /llms.txt & /llms-full.txt ML eval/traffic digest",
+          "href": "/llms.txt"
+        },
+        {
+          "label": "20 Benchmark Hubs (/evals & /eval/<slug>) with FAQPage schema",
+          "href": "/evals"
+        },
+        {
+          "label": "Model Scorecards (/models & /model/<slug>) & Lab Hubs (/labs)",
+          "href": "/models"
+        },
+        {
+          "label": "OpenRouter Traffic Hub (/traffic) & Token Pricing (/pricing)",
+          "href": "/traffic"
+        },
+        {
+          "label": "RSS 2.0 feeds (/rss, /rss/papers, /rss/evals, /rss/releases, /rss/systems)",
+          "href": "/rss"
+        }
       ],
       "baseline": {
         "visitors7d": 0,
@@ -27,7 +86,14 @@
         "avgDurationSec": 0,
         "outboundClicks7d": 0
       },
-      "evaluations": []
+      "evaluations": [
+        {
+          "date": "2026-12-18",
+          "daysAfter": 1,
+          "verdict": "Too Early (+1d Launch)",
+          "note": "Brand-new domain (<24h live, 0 organic visitors yet). Content engine is healthy: 17 fresh Dec 18 stories published including the new broad-ML Opinions desk (10 opinions) and 21 public 5-slide visual SmallDocs paper explainers (100% paper coverage). First +3d check on Dec 20."
+        }
+      ]
     }
   ]
 }
