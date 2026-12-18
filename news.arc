@@ -15,7 +15,7 @@
      site-email*   "hi@@mlnews.fyi"
      parent-url*   "/"
      favicon-url*  ""
-     site-desc*    "Machine learning news, live LLM evals with plain-English explainers, pricing, and model releases" ; for rss feed
+     site-desc*    "Daily ML papers with visual explainers, researcher opinions, podcasts, and guides — plus live evals" ; for rss feed
      site-color*   (color 170 170 230)
      border-color* (color 198 176 146)))
 
@@ -1436,30 +1436,32 @@
 (def news-feed-intro ()
   (tag (div id "feed-intro" class "feed-intro vn-intro-sleek")
     (tag (p class "feed-intro-desc")
-      (pr "Track frontier LLM evals, token pricing, and model releases alongside curated ML papers, podcasts, education, and SmallDocs explainers."))
+      (pr "Daily ML papers with visual explainers, researcher opinions, podcasts, and guides — plus live evals."))
     (tag (div class "feed-mode-bar")
       (tag (div class "feed-mode-toggle" role "tablist")
         (tag (button id "feed-mode-all" class "feed-mode-btn is-active" type "button" data-ml-feed-tab "all")
           (pr "All"))
         (tag (button id "feed-mode-papers" class "feed-mode-btn" type "button" data-ml-feed-tab "paper")
           (pr "Papers"))
-        (tag (button id "feed-mode-evals" class "feed-mode-btn" type "button" data-ml-feed-tab "eval")
-          (pr "Evals"))
-        (tag (button id "feed-mode-releases" class "feed-mode-btn" type "button" data-ml-feed-tab "release")
-          (pr "Releases"))
+        (tag (button id "feed-mode-opinions" class "feed-mode-btn" type "button" data-ml-feed-tab "opinion")
+          (pr "Opinions"))
         (tag (button id "feed-mode-systems" class "feed-mode-btn" type "button" data-ml-feed-tab "systems")
           (pr "Systems"))
         (tag (button id "feed-mode-education" class "feed-mode-btn" type "button" data-ml-feed-tab "education")
           (pr "Education"))
         (tag (button id "feed-mode-podcasts" class "feed-mode-btn" type "button" data-ml-feed-tab "podcast")
-          (pr "Podcasts")))
+          (pr "Podcasts"))
+        (tag (button id "feed-mode-evals" class "feed-mode-btn" type "button" data-ml-feed-tab "eval")
+          (pr "Evals"))
+        (tag (button id "feed-mode-releases" class "feed-mode-btn" type "button" data-ml-feed-tab "release")
+          (pr "Releases")))
       (tag (span class "vn-intro-quiet") (pr "Updated daily · No login to upvote")))
     (pr "<div id=\"universal-filter-shell\" class=\"uf-shell\">"
         "<div class=\"uf-bar\">"
           "<div id=\"uf-search-wrap\" class=\"uf-search-wrap\" role=\"search\" aria-label=\"Search stories\">"
             "<svg class=\"uf-ico\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg>"
             "<div id=\"uf-bar-tokens\" class=\"uf-bar-tokens is-empty\"></div>"
-            "<input id=\"uf-search\" type=\"search\" class=\"uf-input\" placeholder=\"Search ML papers, models, evals, labs… (/)\" autocomplete=\"off\">"
+            "<input id=\"uf-search\" type=\"search\" class=\"uf-input\" placeholder=\"Search ML papers, opinions, guides, podcasts, labs… (/)\" autocomplete=\"off\">"
             "<button id=\"uf-bar-clear\" type=\"button\" class=\"uf-bar-clear noshow\" title=\"Clear all filters\">Clear</button>"
           "</div>"
           "<button id=\"uf-sort-new\" type=\"button\" class=\"uf-toggle-btn uf-sort-btn\" aria-pressed=\"false\" title=\"Sort newest first\">"
@@ -1943,6 +1945,8 @@
                 (pr "<span class=\"feed-pill ml-feed-pill is-podcast\">Podcast</span>")
                 (mem "education" tags)
                 (pr "<span class=\"feed-pill ml-feed-pill is-education\">Education</span>")
+                (mem "opinion" tags)
+                (pr "<span class=\"feed-pill ml-feed-pill is-opinion\">Opinion</span>")
                 (mem "paper" tags)
                 (pr "<span class=\"feed-pill ml-feed-pill is-paper\">Paper</span>")
                 (mem "release" tags)
@@ -1961,6 +1965,8 @@
                   (tag (span class "feed-meta-sub") (pr "Podcast"))
                   (mem "education" tags)
                   (tag (span class "feed-meta-sub") (if (mem "video" tags) (pr "Video") (pr "Guide")))
+                  (mem "opinion" tags)
+                  (tag (span class "feed-meta-sub") (pr "Essay"))
                   (mem "paper" tags)
                   (tag (span class "feed-meta-sub") (pr "Research"))
                   (mem "release" tags)

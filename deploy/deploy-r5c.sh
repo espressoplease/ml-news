@@ -31,15 +31,9 @@ EXCLUDES=(
 )
 
 if [[ "$BOOTSTRAP" -eq 0 ]]; then
-  # On routine code deploys, preserve live production story/backlog/telemetry state
+  # On routine code deploys, NEVER overwrite live production runtime state under arc/
   EXCLUDES+=(
-    --exclude 'arc/news/story/*'
-    --exclude 'arc/news/backlog*'
-    --exclude 'arc/news/inbox/*'
-    --exclude 'arc/news/ml/ml.sqlite3*'
-    --exclude 'arc/news/ad-clicks'
-    --exclude 'arc/news/referrals*'
-    --exclude 'arc/news/cohorts*'
+    --exclude 'arc/'
   )
 fi
 

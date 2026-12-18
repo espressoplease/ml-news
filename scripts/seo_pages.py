@@ -424,13 +424,15 @@ def render_rss(category: str = "") -> tuple[int, str, str]:
             aliases.update({"podcast", "audio", "interview"})
         elif cat == "education":
             aliases.update({"edu", "learn", "tutorial", "video", "guide", "course"})
+        elif cat in ("opinion", "opinions"):
+            aliases.update({"opinion", "opinions", "essay", "essays", "commentary"})
         items = [
             a for a in items
             if (str(a.get("category") or "").lower() in aliases)
             or any(str(t).lower() in aliases for t in (a.get("tags") or []))
         ]
     items = items[:50]
-    title = f"{SITE_NAME} — {cat.title()} RSS" if cat else f"{SITE_NAME} — Frontier ML Papers, Evals & Model News"
+    title = f"{SITE_NAME} — {cat.title()} RSS" if cat else f"{SITE_NAME} — Daily ML Papers, Opinions, Podcasts & Live Evals"
     self_path = f"/rss/{cat}" if cat else "/rss"
     now_rfc = email.utils.formatdate(time.time(), usegmt=True)
     xml_items = []

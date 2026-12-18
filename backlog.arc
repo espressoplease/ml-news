@@ -131,6 +131,7 @@
   (let tags (backlog-tags entry)
     (if (mem "podcast" tags)   "podcast"
         (mem "education" tags) "education"
+        (mem "opinion" tags)   "opinion"
         (mem "eval" tags)      "eval"
         (mem "release" tags)   "release"
         (mem "systems" tags)   "systems"

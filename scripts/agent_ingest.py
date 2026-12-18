@@ -425,6 +425,19 @@ def cmd_detect_movers(args: argparse.Namespace) -> int:
         ("Ahead of AI", "https://magazine.sebastianraschka.com/feed"),
         ("Lil'Log", "https://lilianweng.github.io/index.xml"),
     ])
+    fresh_opinions = [] if args.skip_hf else _poll_rss([
+        ("arg min", "https://www.argmin.net/feed"),
+        ("Francis Bach", "https://francisbach.com/feed/"),
+        ("Rodney Brooks", "https://rodneybrooks.com/feed/"),
+        ("AI Snake Oil", "https://www.aisnakeoil.com/feed"),
+        ("BAIR Blog", "https://bair.berkeley.edu/blog/feed.xml"),
+        ("Interconnects", "https://www.interconnects.ai/feed"),
+        ("Eugene Yan", "https://eugeneyan.com/rss/"),
+        ("Tim Dettmers", "https://timdettmers.com/feed/"),
+        ("Chip Huyen", "https://huyenchip.com/feed.xml"),
+        ("Horace He", "https://horace.io/feed.xml"),
+        ("The Gradient", "https://thegradient.pub/rss/"),
+    ], per_feed=2, max_total=14)
 
     _print(
         {
@@ -435,6 +448,7 @@ def cmd_detect_movers(args: argparse.Namespace) -> int:
             "trafficSpikes": traffic_spikes[:10],
             "recentReleases": new_releases,
             "freshHfPapers": fresh_papers,
+            "freshOpinions": fresh_opinions,
             "freshPodcasts": fresh_podcasts,
             "freshEducation": fresh_education,
         },
@@ -449,6 +463,8 @@ def _entry_primary_category(tags: list[str]) -> str:
         return "podcast"
     if "education" in ts:
         return "education"
+    if "opinion" in ts:
+        return "opinion"
     if "paper" in ts:
         return "paper"
     if "eval" in ts:
@@ -462,7 +478,7 @@ def _entry_primary_category(tags: list[str]) -> str:
 
 def _interleave_by_category(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Round-robin interleave stories across categories so morning starter batch & drip feel balanced."""
-    order = ["eval", "paper", "release", "systems", "education", "podcast", "ml"]
+    order = ["paper", "opinion", "systems", "education", "podcast", "eval", "release", "ml"]
     buckets: dict[str, list[dict[str, Any]]] = {}
     for e in entries:
         c = _entry_primary_category(e.get("tags") or [])
@@ -489,7 +505,7 @@ def cmd_research_brief(args: argparse.Namespace) -> int:
     live_articles = _fetch_live_articles()
     known_urls, known_titles, known_arxivs = _existing_index()
     now_t = time.time()
-    counts_24h: dict[str, int] = {"paper": 0, "eval": 0, "release": 0, "systems": 0, "education": 0, "podcast": 0}
+    counts_24h: dict[str, int] = {"paper": 0, "opinion": 0, "systems": 0, "education": 0, "podcast": 0, "eval": 0, "release": 0}
     for a in live_articles:
         if now_t - float(a.get("time") or 0) <= 86400:
             cat = _entry_primary_category(a.get("tags") or ([a.get("category")] if a.get("category") else []))
@@ -595,11 +611,32 @@ def cmd_research_brief(args: argparse.Namespace) -> int:
         ("Ahead of AI", "https://magazine.sebastianraschka.com/feed"),
         ("Lil'Log", "https://lilianweng.github.io/index.xml"),
     ])
+    fresh_opinions = [] if args.skip_hf else _poll_rss([
+        ("arg min", "https://www.argmin.net/feed"),
+        ("Francis Bach", "https://francisbach.com/feed/"),
+        ("Rodney Brooks", "https://rodneybrooks.com/feed/"),
+        ("AI Snake Oil", "https://www.aisnakeoil.com/feed"),
+        ("BAIR Blog", "https://bair.berkeley.edu/blog/feed.xml"),
+        ("Interconnects", "https://www.interconnects.ai/feed"),
+        ("Eugene Yan", "https://eugeneyan.com/rss/"),
+        ("Tim Dettmers", "https://timdettmers.com/feed/"),
+        ("Chip Huyen", "https://huyenchip.com/feed.xml"),
+        ("Horace He", "https://horace.io/feed.xml"),
+        ("The Gradient", "https://thegradient.pub/rss/"),
+    ], per_feed=2, max_total=14)
 
     _print({
         "ok": True,
         "date": datetime.date.today().isoformat(),
-        "dailyTargets": {"paper": "3-4 (every paper gets a SmallDocs explainer)", "eval": "1-2", "release": "1-2", "systems": "2-3", "education": "2-3 (articles + videos)", "podcast": "1-2"},
+        "dailyTargets": {
+            "paper": "3-4 (broad ML: robotics, vision, RL, science, LLMs; every paper gets a SmallDocs explainer)",
+            "opinion": "2-3 (broad ML essays — robotics, RL, theory, hardware, evals, science, not just LLMs)",
+            "systems": "2-3",
+            "education": "2-3 (articles + videos)",
+            "podcast": "1-2",
+            "eval": "1-2",
+            "release": "1-2",
+        },
         "publishedLast24h": counts_24h,
         "exclusions": {
             "coveredUrlCount": len(known_urls),
@@ -610,6 +647,7 @@ def cmd_research_brief(args: argparse.Namespace) -> int:
         "trafficSpikes": traffic_spikes[:10],
         "recentReleases": new_releases,
         "freshHfPapers": fresh_papers,
+        "freshOpinions": fresh_opinions,
         "freshPodcasts": fresh_podcasts,
         "freshEducation": fresh_education,
     })

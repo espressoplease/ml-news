@@ -2764,7 +2764,7 @@
     var feedQuery = '';
     try {
       var initTab = new URLSearchParams(window.location.search).get('tab');
-      if (initTab && ['all', 'paper', 'eval', 'release', 'systems', 'education', 'podcast'].indexOf(initTab) >= 0) {
+      if (initTab && ['all', 'paper', 'opinion', 'systems', 'education', 'podcast', 'eval', 'release'].indexOf(initTab) >= 0) {
         activeTab = initTab;
       }
     } catch (_) {}

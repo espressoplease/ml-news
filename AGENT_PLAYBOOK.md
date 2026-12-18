@@ -1,6 +1,6 @@
 # ML News (`mlnews.fyi`) — Daily Research & Editorial Quality Playbook
 
-Content **quality** is the #1 differentiator for `mlnews.fyi`. This playbook adapts the battle-tested production research architecture from `tradernews.fyi` and `venturenews.fyi` — combining a **signal-first pre-brief**, **5 parallel `flash` research desks**, **code-enforced URL & editorial integrity gates**, **visual SmallDocs paper explainers**, and **dripped publishing**.
+Content **quality** is the #1 differentiator for `mlnews.fyi`. This playbook adapts the battle-tested production research architecture from `tradernews.fyi` and `venturenews.fyi` — combining a **signal-first pre-brief**, **6 parallel `flash` research desks** spanning the full breadth of ML (not just LLMs), **code-enforced URL & editorial integrity gates**, **visual SmallDocs paper explainers**, and **dripped publishing**.
 
 ---
 
@@ -17,21 +17,22 @@ This single command:
 1. Syncs live **Epoch AI benchmarks** (20 evals + `#1` takeover history), **OpenRouter live pricing/releases**, and **OpenRouter 52-week traffic**.
 2. Pulls live published stories from `/articles.json` + local backlog and builds a **strict exclusion list** (`coveredUrlCount`, `coveredArxivIds`, `recentTitles`).
 3. Computes **24-hour category coverage vs. daily targets** so desks fill genuine gaps instead of over-indexing on one type of story.
-4. Surfaces live **eval takeovers**, **OpenRouter traffic surges (`+15%+` WoW or new)**, **recent releases**, **fresh Hugging Face Daily Papers**, **fresh ML podcast episodes**, and **fresh ML education guides**.
+4. Surfaces live **eval takeovers**, **OpenRouter traffic surges (`+15%+` WoW or new)**, **recent releases**, **fresh Hugging Face Daily Papers**, **fresh ML opinion essays (`freshOpinions`)**, **fresh ML podcast episodes**, and **fresh ML education guides**.
 
 ---
 
-## Step 2: 5 Parallel Sharded `flash` Desks (NEVER `flash_lite`)
+## Step 2: 6 Parallel Sharded `flash` Desks (NEVER `flash_lite`)
 
-Spawn **5 parallel `flash` subagents** (passing each desk the relevant slice of the pre-brief + the full exclusion list). Splitting by beat prevents hype announcements from crowding out systems engineering, papers, podcasts, and education.
+Spawn **6 parallel `flash` subagents** (passing each desk the relevant slice of the pre-brief + the full exclusion list). Splitting by beat keeps the feed balanced across **all of machine learning** (robotics, RL, vision, world models, theory, scientific ML, systems, and LLMs — never an LLM-only echo chamber).
 
 | Desk | Beat | Daily Target | Primary Free, High-Signal Sources |
 |---|---|---|---|
-| **Desk A** | **Frontier Models, Evals & Traffic** | `2–3` (`eval`, `release`) | Epoch AI, OpenRouter rankings, OpenAI/Anthropic/Google DeepMind/DeepSeek/Qwen/xAI/Meta/Mistral primary blogs & model cards, Artificial Analysis, METR, ARC Prize |
-| **Desk B** | **High-Signal Papers + SmallDocs Explainers** | `3–4` (`paper`) — **every paper gets a visual explainer** | Hugging Face Daily Papers, arXiv (`cs.LG`, `cs.CL`, `cs.CV`, `cs.RO`), lab technical reports — **must** have real evals, released weights/code, or a genuinely memorable mechanism (reject incremental +0.3% benchmark tweaks!) |
-| **Desk C** | **ML Systems, Inference & Open-Source Infra** | `2–3` (`systems`) | vLLM, SGLang, PyTorch, Hugging Face, Triton/CUDA/FlashAttention blogs, Modal, Cloudflare, Together/Fireworks engineering posts, real incident postmortems & kernel benchmarks |
+| **Desk A** | **High-Signal Papers + SmallDocs Explainers** | `3–4` (`paper`) — **every paper gets a visual explainer** | Hugging Face Daily Papers, arXiv (`cs.LG`, `cs.RO`, `cs.CV`, `stat.ML`, `q-bio.QM`, `cs.CL`), lab technical reports — **must** have real evals, released weights/code, or a genuinely memorable mechanism across broad ML (not just LLMs!) |
+| **Desk B** | **ML Opinions & Researcher Essays (Broad ML, NOT just LLMs)** | `2–3` (`opinion`) | Ben Recht (*arg min*), Rodney Brooks, Ken Goldberg / BAIR Blog, Arvind Narayanan & Sayash Kapoor (*AI Snake Oil / Normal Tech*), Nathan Lambert (*Interconnects*), Eugene Yan, Tim Dettmers, *The Gradient*, Chip Huyen, Richard Sutton, François Chollet, Chelsea Finn, Chris Olah — essays on robotics, RL, ML theory/statistics, hardware, vision/world models, scientific ML, eval culture, and field critiques |
+| **Desk C** | **ML Systems, Inference & Open-Source Infra** | `2–3` (`systems`) | vLLM, SGLang, PyTorch, JAX, Hugging Face, Triton/CUDA/FlashAttention blogs, Modal, Cloudflare, Together/Fireworks engineering posts, real incident postmortems & kernel benchmarks |
 | **Desk D** | **ML Education (Articles + Videos)** | `2–3` (`education`, +`video` for YouTube) | Sebastian Raschka (*Ahead of AI*), Lilian Weng (*Lil'Log*), Andrej Karpathy, 3Blue1Brown, Jay Alammar, Anthropic *Transformer Circuits*, Stanford CS336/CS229, Welch Labs, Distill |
-| **Desk E** | **ML Podcasts** | `1–2` (`podcast`) | Dwarkesh Podcast, Latent Space, Machine Learning Street Talk, No Priors, Gradient Dissent, Lex Fridman (researcher interviews) — auto-gets `Listen: [Spotify] [Apple Podcasts]` pills |
+| **Desk E** | **ML Podcasts** | `1–2` (`podcast`) | Dwarkesh Podcast, Latent Space, Machine Learning Street Talk, No Priors, Gradient Dissent, Lex Fridman (researcher interviews across robotics, neuroscience, RL, science, and LLMs) — auto-gets `Listen: [Spotify] [Apple Podcasts]` pills |
+| **Desk F** | **Frontier Models, Evals & Traffic** | `2–3` (`eval`, `release`) | Epoch AI, OpenRouter rankings, OpenAI/Anthropic/Google DeepMind/DeepSeek/Qwen/xAI/Meta/Mistral primary blogs & model cards, Artificial Analysis, METR, ARC Prize |
 
 ---
 
