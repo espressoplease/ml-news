@@ -1070,12 +1070,16 @@ def render_model_page(conn: sqlite3.Connection, ml_mod: Any, slug: str) -> tuple
     )
 
 
+def _explainer_of(a: dict[str, Any]) -> str:
+    return str(a.get("explainerUrl") or a.get("explainerurl") or "").strip()
+
+
 def _public_explainer_articles() -> list[dict[str, Any]]:
     arts = fetch_arc_articles()
     out: list[dict[str, Any]] = []
     seen: set[str] = set()
     for a in arts:
-        expl = str(a.get("explainerUrl") or "").strip()
+        expl = _explainer_of(a)
         if not expl.startswith("https://smalldocs.org/p/"):
             continue
         if expl in seen:
@@ -1094,7 +1098,7 @@ def render_explainers_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, s
     for idx, a in enumerate(items, 1):
         title = str(a.get("title") or "ML Paper").strip()
         url = str(a.get("url") or "").strip()
-        expl = str(a.get("explainerUrl") or "").strip()
+        expl = _explainer_of(a)
         src = str(a.get("source") or "arXiv").strip()
         tags = [str(t) for t in (a.get("tags") or []) if str(t) not in ("paper", "eval", "release", "systems", "education", "opinion", "podcast")][:3]
         ts = int(a.get("time") or 0)
@@ -1170,7 +1174,7 @@ def render_this_week(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, s
     recent.sort(key=lambda x: int(x.get("time") or 0), reverse=True)
 
     papers = [a for a in recent if a.get("category") == "paper" or "paper" in (a.get("tags") or [])]
-    explainers = [a for a in recent if str(a.get("explainerUrl") or "").startswith("https://smalldocs.org/p/")]
+    explainers = [a for a in recent if _explainer_of(a).startswith("https://smalldocs.org/p/")]
     opinions = [a for a in recent if a.get("category") == "opinion" or "opinion" in (a.get("tags") or [])]
     systems_edu = [a for a in recent if a.get("category") in ("systems", "education", "release", "podcast")]
 
@@ -1187,7 +1191,7 @@ def render_this_week(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, s
         u = str(a.get("url") or "").strip()
         src = str(a.get("source") or "").strip()
         cat = str(a.get("category") or "").strip()
-        expl = str(a.get("explainerUrl") or "").strip()
+        expl = _explainer_of(a)
         discuss = f'<a href="/item?id={a["id"]}">Discuss</a>' if a.get("id") else ""
         expl_btn = (
             f'<a class="seo-sdoc-btn" href="{esc(with_ref(expl))}" target="_blank" rel="noopener">Visual Explainer ↗</a>'
@@ -1222,7 +1226,7 @@ def render_this_week(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, s
         "### Top Papers & Visual Explainers",
     ]
     for a in (explainers or papers)[:6]:
-        ex_part = f" ([Visual Explainer]({a['explainerUrl']}))" if str(a.get("explainerUrl") or "").startswith("https://smalldocs.org/p/") else ""
+        ex_part = f" ([Visual Explainer]({_explainer_of(a)}))" if _explainer_of(a).startswith("https://smalldocs.org/p/") else ""
         md_lines.append(f"- [{a.get('title')}]({a.get('url')}){ex_part}")
     if opinions:
         md_lines.append("\n### Broad-ML Researcher Opinions")
@@ -1301,7 +1305,7 @@ def render_og_image(path: str, conn: sqlite3.Connection, ml_mod: Any) -> Optiona
         cutoff = time.time() - 7 * 86400
         recent = [a for a in arts if int(a.get("time") or 0) >= cutoff] or arts[:40]
         papers = [a for a in recent if a.get("category") == "paper" or "paper" in (a.get("tags") or [])]
-        explainers = [a for a in recent if str(a.get("explainerUrl") or "").startswith("https://smalldocs.org/p/")]
+        explainers = [a for a in recent if _explainer_of(a).startswith("https://smalldocs.org/p/")]
         opinions = [a for a in recent if a.get("category") == "opinion" or "opinion" in (a.get("tags") or [])]
         today_dt = datetime.date.today()
         week_label = f"{(today_dt - datetime.timedelta(days=6)).strftime('%b %d').replace(' 0', ' ')}-{today_dt.strftime('%b %d').replace(' 0', ' ')}"
