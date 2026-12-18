@@ -19,7 +19,12 @@
     if (!url) return '';
     try {
       var u = new URL(url, location.origin);
-      return (u.origin + u.pathname + u.search).replace(/\/+$/, '').toLowerCase();
+      var src = (u.searchParams.get('utm_source') || '').toLowerCase();
+      if (src === 'venturenews.fyi' || src === 'tradernews.fyi' || src === 'mlnews.fyi') {
+        u.searchParams.delete('utm_source');
+      }
+      var qs = u.searchParams.toString();
+      return (u.origin + u.pathname + (qs ? '?' + qs : '')).replace(/\/+$/, '').toLowerCase();
     } catch (_) {
       return String(url).trim().replace(/\/+$/, '').toLowerCase();
     }
@@ -830,7 +835,7 @@
       var sisterLink = document.createElement('a');
       sisterLink.href = s.href;
       sisterLink.target = '_blank';
-      sisterLink.rel = 'noopener noreferrer';
+      sisterLink.rel = 'noopener';
       sisterLink.className = 'topbar-sister-link ' + s.cls;
       sisterLink.innerHTML = '<span>' + esc(s.label) + '</span><svg class="topbar-sister-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>';
       right.appendChild(sisterLink);
@@ -1564,7 +1569,7 @@
       if (row.detail) chips.push('<span class="ml-meta-chip">' + esc(row.detail) + '</span>');
       if (row.extra) chips.push('<span class="ml-meta-chip">' + esc(row.extra) + '</span>');
       if (row.logUrl) {
-        chips.push('<a class="ml-meta-link" href="' + esc(row.logUrl) + '" target="_blank" rel="noopener noreferrer" data-ml-stop="1">Transcripts ↗</a>');
+        chips.push('<a class="ml-meta-link" href="' + esc(row.logUrl) + '" target="_blank" rel="noopener" data-ml-stop="1">Transcripts ↗</a>');
       }
       return chips.length ? ('<div class="ml-meta-chips">' + chips.join('') + '</div>') : '';
     }
@@ -1668,7 +1673,7 @@
       '<div class="ml-detail-head">' +
         '<div>' +
           '<h3 class="ml-detail-title">' + evalIconHtml(ev.slug, ev.category, 17) + '<span>' + esc(ev.name) + '</span> ' + evalTestsBadgeHtml(ev) + '</h3>' +
-          '<div class="ml-muted-xs">Maintainer: ' + esc(ev.maintainer) + ' · ' + ev.modelsCount + ' evaluated models · <a href="' + esc(ev.url) + '" target="_blank" rel="noopener noreferrer">Official source ↗</a></div>' +
+          '<div class="ml-muted-xs">Maintainer: ' + esc(ev.maintainer) + ' · ' + ev.modelsCount + ' evaluated models · <a href="' + esc(ev.url) + '" target="_blank" rel="noopener">Official source ↗</a></div>' +
         '</div>' +
       '</div>' +
       explainerCard +
@@ -1950,7 +1955,7 @@
         legendHtml +
         '<div class="ml-stack-foot">' +
           '<span class="ml-stack-note">' + esc(footNote) + '</span>' +
-          '<a class="ml-stack-src-link" href="https://openrouter.ai/rankings" target="_blank" rel="noopener noreferrer">OpenRouter ↗</a>' +
+          '<a class="ml-stack-src-link" href="https://openrouter.ai/rankings" target="_blank" rel="noopener">OpenRouter ↗</a>' +
         '</div>' +
       '</div>';
   }
@@ -2082,7 +2087,7 @@
                 '<span class="ml-rank-pill' + (a.rank === 1 ? ' is-gold' : a.rank <= 3 ? ' is-top3' : '') + '">#' + a.rank + '</span>' +
                 '<div class="ml-model-txt">' +
                   '<div class="ml-model-nm">' +
-                    (a.url ? '<a class="ml-app-link" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">' + esc(a.title) + ' ↗</a>' : esc(a.title)) +
+                    (a.url ? '<a class="ml-app-link" href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.title) + ' ↗</a>' : esc(a.title)) +
                   '</div>' +
                   (a.categories && a.categories.length
                     ? '<div class="ml-tag-row">' + a.categories.map(function (c) { return '<span class="ml-cap-tag">' + esc(c) + '</span>'; }).join('') + '</div>'
@@ -2173,7 +2178,7 @@
       body +
       '<div class="ml-foot">' +
         '<span>Live weekly token traffic across OpenRouter · Click any model for scorecard</span>' +
-        '<span><a href="https://openrouter.ai/rankings" target="_blank" rel="noopener noreferrer">OpenRouter Rankings ↗</a> · ' + esc(data.syncedAt || '') + '</span>' +
+        '<span><a href="https://openrouter.ai/rankings" target="_blank" rel="noopener">OpenRouter Rankings ↗</a> · ' + esc(data.syncedAt || '') + '</span>' +
       '</div>';
   }
 
@@ -2936,10 +2941,10 @@
     row.className = 'pod-listen-row';
     row.innerHTML =
       '<span class="pod-listen-lbl">Listen:</span>' +
-      '<a class="pod-listen-pill is-spotify" href="' + spotifyUrl.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer" title="Open on Spotify">' +
+      '<a class="pod-listen-pill is-spotify" href="' + spotifyUrl.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener" title="Open on Spotify">' +
         SPOTIFY_SVG + '<span>Spotify</span>' +
       '</a>' +
-      '<a class="pod-listen-pill is-apple" href="' + appleUrl.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer" title="Open on Apple Podcasts">' +
+      '<a class="pod-listen-pill is-apple" href="' + appleUrl.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener" title="Open on Apple Podcasts">' +
         APPLE_SVG + '<span>Apple Podcasts</span>' +
       '</a>';
     return row;

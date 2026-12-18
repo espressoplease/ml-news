@@ -21,13 +21,45 @@ import threading
 import time
 import urllib.request
 from typing import Any, Callable, Optional
-from urllib.parse import quote
+from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
 log = logging.getLogger("ml-seo")
 
 SITE_URL = os.environ.get("SITE_URL", "https://mlnews.fyi").rstrip("/")
 SITE_NAME = "ML News"
 SITE_EMAIL = "hi@mlnews.fyi"
+REF_SOURCE = "mlnews.fyi"
+SISTER_HOSTS = {
+    "venturenews.fyi", "www.venturenews.fyi",
+    "tradernews.fyi", "www.tradernews.fyi",
+    "mlnews.fyi", "www.mlnews.fyi",
+}
+SIGNED_PARAMS = {"x-amz-signature", "signature", "googleaccessid", "sig", "token"}
+
+
+def with_ref(url: str) -> str:
+    """Append ?utm_source=<site> to outbound external HTTP(S) URLs safely."""
+    if not url or not isinstance(url, str):
+        return url or ""
+    raw = url.strip()
+    if not raw.startswith(("http://", "https://")):
+        return raw
+    try:
+        parts = urlsplit(raw)
+        host = (parts.hostname or "").lower()
+        if not host or host in SISTER_HOSTS:
+            return raw
+        if host in ("x.com", "twitter.com") and parts.path.startswith("/intent/"):
+            return raw
+        qsl = parse_qsl(parts.query, keep_blank_values=True)
+        low_keys = {k.lower() for k, _ in qsl}
+        if "utm_source" in low_keys or (low_keys & SIGNED_PARAMS):
+            return raw
+        qsl.append(("utm_source", REF_SOURCE))
+        path = parts.path or "/"
+        return urlunsplit((parts.scheme, parts.netloc, path, urlencode(qsl, doseq=True), parts.fragment))
+    except Exception:
+        return raw
 ARC_PORT = int(os.environ.get("ML_ARC_PORT", os.environ.get("PORT", "8082")))
 INDEXNOW_KEY = "ml82f4c9a17e3b6d0f5a2c8e1b4d9a7f2e"
 INDEXNOW_PATH = f"/indexnow-{INDEXNOW_KEY}.txt"

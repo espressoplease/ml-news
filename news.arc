@@ -919,11 +919,11 @@
         (link "DMCA"      "dmca.html")
         (link "Contact"   "mailto:@site-email*")))
     (tag (div class "site-footer-credit")
-      (tag (a href hn-url* target "_blank" rel "noopener noreferrer")
+      (tag (a href hn-url* target "_blank" rel "noopener")
         (pr "Inspired by Hacker News"))
       (pr " · ")
       (tag (a href "https://github.com/shawwn/sharc"
-              target "_blank" rel "noopener noreferrer")
+              target "_blank" rel "noopener")
         (pr "Fork of Sharc")))))
 
 (def gc ((o full t))
@@ -1910,8 +1910,8 @@
   (let expl (and s!url (bound 'backlog-url-explainer) (backlog-url-explainer s!url))
     (when (and expl (~blank expl))
       (pr " <a class=\"ml-sdoc-pill\" href=\"")
-      (presc expl)
-      (pr "\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"Read the visual SmallDocs explainer\">"
+      (presc (outbound-ref-url expl))
+      (pr "\" target=\"_blank\" rel=\"noopener\" title=\"Read the visual SmallDocs explainer\">"
           "<svg class=\"ml-sdoc-ico\" width=\"13\" height=\"13\" viewBox=\"0 0 32 32\" fill=\"none\" aria-hidden=\"true\">"
           "<rect x=\"2\" y=\"2\" width=\"28\" height=\"28\" rx=\"7\" fill=\"currentColor\" fill-opacity=\".14\"/>"
           "<rect x=\"2\" y=\"2\" width=\"28\" height=\"28\" rx=\"7\" stroke=\"currentColor\" stroke-width=\"2.4\"/>"
@@ -2081,19 +2081,55 @@
                 (pr ") ")))))
         (pr (pseudo-text s)))))
 
+(= ref-source-host* "mlnews.fyi")
+
+(def outbound-ref-url (url)
+  (if (or (no url)
+          (no (isa url 'string))
+          (no (or (headmatch "http://" url) (headmatch "https://" url))))
+      url
+      (let low (downcase url)
+        (if (or (posmatch "utm_source=" low)
+                (posmatch "x-amz-signature=" low)
+                (posmatch "signature=" low)
+                (posmatch "googleaccessid=" low)
+                (posmatch "://venturenews.fyi" low)
+                (posmatch "://www.venturenews.fyi" low)
+                (posmatch "://tradernews.fyi" low)
+                (posmatch "://www.tradernews.fyi" low)
+                (posmatch "://mlnews.fyi" low)
+                (posmatch "://www.mlnews.fyi" low)
+                (posmatch "://x.com/intent/" low)
+                (posmatch "://twitter.com/intent/" low))
+            url
+            (withs (hpos (pos #\# url)
+                    base (if hpos (cut url 0 hpos) url)
+                    frag (if hpos (cut url hpos) "")
+                    hasq (pos #\? base)
+                    host-start (if (headmatch "https://" base) 8 7)
+                    need-slash (and (no hasq)
+                                    (> (len base) host-start)
+                                    (no (pos #\/ (cut base host-start))))
+                    sep  (if (no hasq)
+                             (if need-slash "/?" "?")
+                             (in (base (- (len base) 1)) #\? #\&)
+                             ""
+                             "&"))
+              (string base sep "utm_source=" ref-source-host* frag))))))
+
 (def titlelink (s url)
   (let toself (blank url)
     (tag (a href   (if toself
                         (item-url s!id)
                        (or (live s) (author s) (editor))
-                        url
+                        (outbound-ref-url url)
                         nil)
             target (unless toself "_blank")
             rel    (if toself
                         nil
                        (> (realscore s) follow-threshold*)
-                        "noopener noreferrer"
-                        "nofollow noopener noreferrer"))
+                        "noopener"
+                        "nofollow noopener"))
       (presc s!title))))
       
 (def pseudo-text (i)
@@ -4962,7 +4998,7 @@ brackets&gt; and it should work.<br><br>")
 (def claim-msg (u)
   (tostring
     (para "Put @(claim-code u) anywhere in the \"about\" field of your ")
-    (tag (a href (hn-user-url u) target '_blank rel "noopener noreferrer")
+    (tag (a href (hn-user-url u) target '_blank rel "noopener")
       (underline:pr "HN profile"))
     (pr ", then claim again to reset the password for @{u}.")
     (para "(Afterwards, you can remove @(claim-code u) from your profile.)")))
