@@ -1930,10 +1930,11 @@ def make_handler(db_path: Path):
                 data = {}
             if path == "/analytics-ingest":
                 try:
-                    ANALYTICS.ingest(data)
-                except Exception:
-                    pass
-                self.send_json({"ok": True})
+                    res = ANALYTICS.record(data)
+                    self.send_json(res)
+                except Exception as e:
+                    log.warning("Analytics record failed: %s", e)
+                    self.send_json({"ok": False, "error": str(e)}, status=500)
                 return
             self.send_json({"ok": False, "error": "Not found"}, status=404)
 
