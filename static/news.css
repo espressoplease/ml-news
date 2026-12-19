@@ -11581,19 +11581,24 @@ html[data-theme="dark"] .ml-video-pill {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
 }
 .ml-hdr-tools {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
   flex-shrink: 0;
+  max-width: 100%;
 }
 
 .ml-search-wrap {
   position: relative;
-  flex: 1 1 auto;
-  min-width: 140px;
+  flex: 1 1 140px;
+  min-width: 0;
 }
 .ml-search-ico {
   position: absolute;
@@ -11832,6 +11837,9 @@ html[data-theme="dark"] .ml-video-pill {
 
 .ml-panel-body {
   padding: 12px 12px 14px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 /* Collapsed Mobile Evals Preview Strip (< 1100px, matching Trader News & Venture News) */
@@ -14402,8 +14410,44 @@ html[data-theme="dark"] .pane-size-btn.is-active {
   .trader-layout.is-market-slim .ml-tile-card {
     padding: 10px 11px;
   }
+  .trader-layout.is-market-slim .ml-stack-head {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .trader-layout.is-market-slim .ml-stack-mode-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  .trader-layout.is-market-slim .ml-stack-readout {
+    font-size: 11px;
+    white-space: normal;
+    flex-shrink: 1;
+  }
+  .trader-layout.is-market-slim .ml-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trader-layout.is-market-slim .ml-stat-box:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
   .trader-layout.is-market-slim .ml-pricing-table,
   .trader-layout.is-market-slim .ml-lb-table {
     font-size: 11.5px;
+    table-layout: auto;
+  }
+  .trader-layout.is-market-slim .ml-pricing-table th,
+  .trader-layout.is-market-slim .ml-pricing-table td,
+  .trader-layout.is-market-slim .ml-lb-table th,
+  .trader-layout.is-market-slim .ml-lb-table td {
+    padding: 7px 4px;
+  }
+  .trader-layout.is-market-slim .ml-pricing-table th:nth-child(3),
+  .trader-layout.is-market-slim .ml-pricing-table td:nth-child(3) {
+    display: none;
+  }
+  .trader-layout.is-market-slim .ml-filters-popover {
+    left: 0;
+    right: auto;
+    width: 304px;
+    max-width: calc(100vw - 32px);
   }
 }
