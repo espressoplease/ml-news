@@ -185,6 +185,7 @@
     deckEvalSlug: null,
     deckSlideIdx: 0,
     expanded: false,
+    slim: (function () { try { return localStorage.getItem('ml-news.pane-slim.v1') === '1'; } catch (_) { return false; } })(),
     mobileCollapsed: (typeof window !== 'undefined' && window.innerWidth < 1100),
     pinned: loadPins(),
     evalsData: null,
@@ -1285,14 +1286,18 @@
     }
 
     var chevUp = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
+    var slimIcon = state.slim
+      ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m10 15-3-3 3-3"/></svg>'
+      : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m8 9 3 3-3 3"/></svg>';
 
     return '' +
       '<div class="ml-hdr">' +
         '<div class="ml-hdr-row1">' +
           '<div class="ml-hdr-left">' +
-            '<button type="button" class="ml-fs-btn' + (state.expanded ? ' is-active' : '') + '" data-ml-expand="1" title="Toggle full screen">' +
-              fsIcon + '<span>' + (state.expanded ? 'Exit full' : 'Full screen') + '</span>' +
-            '</button>' +
+            '<div class="pane-size-group" role="group" aria-label="Panel width">' +
+              '<button type="button" class="pane-size-btn' + (state.slim && !state.expanded ? ' is-active' : '') + '" data-ml-slim="1" title="' + (state.slim ? 'Default split width' : 'Narrow sidebar (wider article feed)') + '" aria-label="' + (state.slim ? 'Default split width' : 'Narrow sidebar') + '" aria-pressed="' + (state.slim && !state.expanded ? 'true' : 'false') + '">' + slimIcon + '</button>' +
+              '<button type="button" class="pane-size-btn' + (state.expanded ? ' is-active' : '') + '" data-ml-expand="1" title="' + (state.expanded ? 'Exit full screen (Esc)' : 'Full screen') + '" aria-label="' + (state.expanded ? 'Exit full screen' : 'Full screen') + '" aria-pressed="' + (state.expanded ? 'true' : 'false') + '">' + fsIcon + '</button>' +
+            '</div>' +
             '<button type="button" class="ml-mob-toggle" data-ml-mob-toggle="1" aria-expanded="true" title="Hide ML Evals panel">' +
               chevUp + '<span>Hide</span>' +
             '</button>' +
@@ -2379,6 +2384,7 @@
     var layout = document.querySelector('.trader-layout');
     if (layout) {
       layout.classList.toggle('is-market-expanded', !mobCollapsed && state.expanded);
+      layout.classList.toggle('is-market-slim', !mobCollapsed && !state.expanded && state.slim);
       layout.classList.toggle('is-market-collapsed', mobCollapsed);
     }
 
@@ -2541,6 +2547,21 @@
       if (openDeckBtn) {
         ev.stopPropagation();
         openSlideDeck(openDeckBtn.getAttribute('data-ml-open-deck'), 0);
+        return;
+      }
+
+      var slimBtn = ev.target.closest('[data-ml-slim]');
+      if (slimBtn) {
+        if (state.expanded) {
+          state.expanded = false;
+          state.slim = true;
+        } else {
+          state.slim = !state.slim;
+        }
+        try { localStorage.setItem('ml-news.pane-slim.v1', state.slim ? '1' : '0'); } catch (_) {}
+        state.filtersOpen = false;
+        syncUrlState(true);
+        render();
         return;
       }
 
