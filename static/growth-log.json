@@ -1,7 +1,44 @@
 {
   "site": "ML News",
-  "updatedAt": "2026-12-18 18:10 GMT",
+  "updatedAt": "2026-12-19 11:15 GMT",
   "entries": [
+    {
+      "day": 2,
+      "date": "2026-12-19",
+      "status": "watching",
+      "statusLabel": "Shipped \u00b7 Watching",
+      "category": "Analytics + Retention Measurement",
+      "title": "Bot-Filtered Human Cohort Retention Heatmap (Daily & Weekly) & Removal of Legacy Bot Cohorts",
+      "thoughts": "ML News just welcomed 855 real human visitors in 10 hours (454 from Hacker News, 12 from Google, 50.8% bounce, 161 outbound clicks, 5 sign-ups). The #1 question after a Hacker News spike is: how many of these readers come back on Day 1, Day 3, Day 7, and Week 2? Today we strip out the old bot-polluted cohort section and launch accurate, bot-filtered Daily & Weekly Human Cohort Retention directly inside /analytics \u2014 right in time to measure real retention from our launch cohort.",
+      "shipped": [
+        {
+          "label": "Bot-Filtered Cohort Retention Heatmap (Daily D1\u2013D14 & Weekly W1\u2013W4) inside /analytics",
+          "href": "/analytics#cohort-retention"
+        },
+        {
+          "label": "New vs. Returning Human Reader KPIs & Multi-Day Reader counter",
+          "href": "/analytics"
+        },
+        {
+          "label": "Stripped legacy bot-polluted cohort-analytics UI & extra browser beacon",
+          "href": "/analytics"
+        },
+        {
+          "label": "Fixed ANALYTICS.record() bug & deployed bold 2x Light-Mode OG cards (?v=2)",
+          "href": "/og/default.png?v=2"
+        }
+      ],
+      "baseline": {
+        "visitors7d": 855,
+        "pageviews7d": 1019,
+        "searchVisitors7d": 12,
+        "aiVisitors7d": 0,
+        "bounceRate": 50.8,
+        "avgDurationSec": 45.6,
+        "outboundClicks7d": 161
+      },
+      "evaluations": []
+    },
     {
       "day": 1,
       "date": "2026-12-18",
@@ -46,8 +83,8 @@
     {
       "day": 0,
       "date": "2026-12-17",
-      "status": "watching",
-      "statusLabel": "Shipped \u00b7 Launch Baseline",
+      "status": "early_positive",
+      "statusLabel": "Breakout Launch (+2d)",
       "category": "SEO + AEO + Feeds",
       "title": "Programmatic ML Eval & Model Hubs, /llms.txt, RSS 2.0 & Visual SmallDocs Paper Explainers",
       "thoughts": "Launching mlnews.fyi at full parity with Trader News and Venture News growth plumbing from Day 0: server-rendered /eval/<slug>, /model/<slug>, /lab/<slug>, /traffic, and /pricing hubs with FAQPage + ItemList JSON-LD, live /llms.txt and /llms-full.txt for AI search engines, RSS 2.0 feeds per category, visited-link tracking, and public 5-slide SmallDocs paper explainers.",
@@ -92,6 +129,12 @@
           "daysAfter": 1,
           "verdict": "Too Early (+1d Launch)",
           "note": "Brand-new domain (<24h live, 0 organic visitors yet). Content engine is healthy: 17 fresh Dec 18 stories published including the new broad-ML Opinions desk (10 opinions) and 21 public 5-slide visual SmallDocs paper explainers (100% paper coverage). First +3d check on Dec 20."
+        },
+        {
+          "date": "2026-12-19",
+          "daysAfter": 2,
+          "verdict": "Breakout Launch (+2d)",
+          "note": "Fixed ANALYTICS.record() ingest bug last night \u2014 immediately captured an explosive Hacker News wave: 855 human visitors, 1,019 pv, 50.8% bounce (lowest across all 3 sites!), 45.6s avg duration, 161 outbound clicks, 5 signed-in accounts, 12 Google referrals, and first programmatic SEO hits (/model/intellect-4, /releases). Also sent 7 cross-site referrals to TN/VN! Formal +3d check tomorrow (Dec 20)."
         }
       ]
     }
