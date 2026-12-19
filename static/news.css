@@ -14361,7 +14361,7 @@ html[data-theme="dark"] .pane-size-btn.is-active {
 @media only screen and (min-width: 1100px) {
   .pane-size-group { display: inline-flex; }
   .trader-layout.is-market-slim {
-    grid-template-columns: minmax(0, 1fr) 316px !important;
+    grid-template-columns: minmax(0, 1fr) 332px !important;
     gap: 22px;
   }
   .trader-layout.is-market-slim .ml-tile-grid {
@@ -14370,6 +14370,18 @@ html[data-theme="dark"] .pane-size-btn.is-active {
   .trader-layout.is-market-slim .ml-hdr-row1 {
     gap: 6px;
     flex-wrap: wrap;
+  }
+  .trader-layout.is-market-slim .ml-hdr-row2 {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .trader-layout.is-market-slim .ml-search-wrap {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .trader-layout.is-market-slim .ml-hdr-tools {
+    width: 100%;
+    justify-content: space-between;
   }
   .trader-layout.is-market-slim .ml-seg-tab {
     padding: 4px 6px;
