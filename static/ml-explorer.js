@@ -2760,50 +2760,268 @@
   }
 
   function bindFeedFilters() {
+    var TAB_ALIASES = {
+      all: 'all', paper: 'paper', papers: 'paper',
+      opinion: 'opinion', opinions: 'opinion',
+      systems: 'systems', system: 'systems',
+      education: 'education', guide: 'education', guides: 'education',
+      podcast: 'podcast', podcasts: 'podcast',
+      eval: 'eval', evals: 'eval',
+      release: 'release', releases: 'release'
+    };
+    var TAB_META = {
+      paper:     { title: 'ML Papers', sub: 'Curated arXiv papers paired with 5-slide visual SmallDocs explainers.' },
+      opinion:   { title: 'Researcher Opinions', sub: 'Broad-ML essays & analysis across robotics, RL, vision, theory, systems & AI.' },
+      systems:   { title: 'ML Systems & Infrastructure', sub: 'Inference engines, kernels, compilers, and production ML engineering.' },
+      education: { title: 'Guides & Tutorials', sub: 'Deep technical guides, lectures, and visual walk-throughs.' },
+      podcast:   { title: 'ML Podcasts', sub: 'Long-form researcher & founder interviews (Spotify + Apple Podcasts quick-jump).' },
+      eval:      { title: 'Benchmarks & Evals', sub: 'Evaluation releases, harness updates, and frontier benchmark analysis.' },
+      release:   { title: 'Model Releases', sub: 'Frontier API and open-weights model launches.' }
+    };
+    var PER_PAGE = 20;
     var activeTab = 'all';
+    var boardPage = 1;
     var feedQuery = '';
-    try {
-      var initTab = new URLSearchParams(window.location.search).get('tab');
-      if (initTab && ['all', 'paper', 'opinion', 'systems', 'education', 'podcast', 'eval', 'release'].indexOf(initTab) >= 0) {
-        activeTab = initTab;
+    var corpusCache = { articles: null, promise: null };
+
+    function normTab(raw) {
+      var k = String(raw || '').trim().toLowerCase();
+      return TAB_ALIASES[k] || 'all';
+    }
+
+    function readFeedUrl() {
+      try {
+        var sp = new URLSearchParams(window.location.search || '');
+        activeTab = normTab(sp.get('tab'));
+        var p = parseInt(sp.get('p') || '1', 10);
+        boardPage = (!isNaN(p) && p >= 1) ? p : 1;
+      } catch (_) {
+        activeTab = 'all';
+        boardPage = 1;
       }
-    } catch (_) {}
+    }
+
+    function syncFeedUrl(mode) {
+      try {
+        if (!window.history || (window.location.pathname !== '/' && window.location.pathname !== '/news')) return;
+        var u = new URL(window.location.href);
+        if (activeTab === 'all') {
+          u.searchParams.delete('tab');
+        } else {
+          u.searchParams.set('tab', activeTab);
+          if (boardPage > 1) u.searchParams.set('p', String(boardPage));
+          else u.searchParams.delete('p');
+        }
+        var target = u.pathname + (u.searchParams.toString() ? '?' + u.searchParams.toString() : '') + u.hash;
+        var cur = window.location.pathname + window.location.search + window.location.hash;
+        if (target === cur) return;
+        if (mode === 'replace') window.history.replaceState(null, '', target);
+        else window.history.pushState(null, '', target);
+      } catch (_) {}
+    }
+
+    function ensureCorpus() {
+      if (corpusCache.articles) return Promise.resolve(corpusCache.articles);
+      if (corpusCache.promise) return corpusCache.promise;
+      corpusCache.promise = fetch('/articles.json?limit=500', { credentials: 'same-origin' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          var list = (d && Array.isArray(d.articles)) ? d.articles : [];
+          corpusCache.articles = list;
+          corpusCache.promise = null;
+          return list;
+        })
+        .catch(function () {
+          corpusCache.promise = null;
+          return [];
+        });
+      return corpusCache.promise;
+    }
+
+    function ensureBoardPanel() {
+      var panel = document.getElementById('ml-filtered-board');
+      if (panel) return panel;
+      var intro = document.getElementById('feed-intro');
+      if (!intro || !intro.parentNode) return null;
+      panel = document.createElement('div');
+      panel.id = 'ml-filtered-board';
+      panel.className = 'ml-filtered-board';
+      intro.parentNode.insertBefore(panel, intro.nextSibling);
+      return panel;
+    }
+
+    function relTime(ts) {
+      if (!ts) return '';
+      var sec = Math.max(0, Math.floor(Date.now() / 1000) - Number(ts));
+      if (sec < 3600) return Math.max(1, Math.floor(sec / 60)) + 'm';
+      if (sec < 86400) return Math.floor(sec / 3600) + 'h';
+      return Math.floor(sec / 86400) + 'd';
+    }
+
+    function domainOf(url) {
+      try { return new URL(url, window.location.origin).hostname.replace(/^www\./i, ''); } catch (_) { return ''; }
+    }
+
+    function matchesArticle(a) {
+      if (!a || !a.title) return false;
+      var cat = String(a.category || '').toLowerCase();
+      var tags = Array.isArray(a.tags) ? a.tags.map(function (t) { return String(t).toLowerCase(); }) : [];
+      var matchTab = activeTab === 'all' || cat === activeTab || tags.indexOf(activeTab) >= 0;
+      if (!matchTab) return false;
+      if (!feedQuery) return true;
+      var hay = (a.title + ' ' + (a.source || '') + ' ' + (a.url || '') + ' ' + tags.join(' ')).toLowerCase();
+      return hay.indexOf(feedQuery) >= 0;
+    }
+
+    function buildPaginationHtml(total, cur, per) {
+      var pages = Math.max(1, Math.ceil(total / per));
+      if (pages <= 1) return '';
+      var pts = [];
+      if (pages <= 7) {
+        for (var i = 1; i <= pages; i++) pts.push(i);
+      } else {
+        var raw = [1, 2, cur - 1, cur, cur + 1, pages - 1, pages].filter(function (n) { return n >= 1 && n <= pages; });
+        raw.sort(function (a, b) { return a - b; });
+        var uniq = raw.filter(function (v, idx, arr) { return idx === 0 || arr[idx - 1] !== v; });
+        for (var j = 0; j < uniq.length; j++) {
+          if (j > 0 && uniq[j] - uniq[j - 1] > 1) pts.push('gap');
+          pts.push(uniq[j]);
+        }
+      }
+      var prevSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+      var nextSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+      var html = '<nav class="feed-pagination" aria-label="Board pagination"><div class="feed-pag-controls">';
+      if (cur > 1) html += '<button type="button" class="feed-pag-btn is-nav" data-ml-page="' + (cur - 1) + '">' + prevSvg + '<span>Prev</span></button>';
+      else html += '<span class="feed-pag-btn is-nav is-disabled" aria-disabled="true">' + prevSvg + '<span>Prev</span></span>';
+      pts.forEach(function (tok) {
+        if (tok === 'gap') html += '<span class="feed-pag-gap" aria-hidden="true">…</span>';
+        else if (tok === cur) html += '<span class="feed-pag-btn is-page is-active" aria-current="page">' + tok + '</span>';
+        else html += '<button type="button" class="feed-pag-btn is-page" data-ml-page="' + tok + '">' + tok + '</button>';
+      });
+      if (cur < pages) html += '<button type="button" class="feed-pag-btn is-nav" data-ml-page="' + (cur + 1) + '"><span>Next</span>' + nextSvg + '</button>';
+      else html += '<span class="feed-pag-btn is-nav is-disabled" aria-disabled="true"><span>Next</span>' + nextSvg + '</span>';
+      var start = (cur - 1) * per + 1;
+      var stop = Math.min(total, cur * per);
+      html += '</div><span class="feed-pag-meta">' + start + '–' + stop + ' of ' + total + '</span></nav>';
+      return html;
+    }
+
+    function renderFilteredBoard(articles) {
+      var box = document.getElementById('bigbox');
+      var panel = ensureBoardPanel();
+      if (!box || !panel) return;
+      box.classList.add('is-ml-filtered');
+      panel.style.display = 'block';
+
+      var filtered = (articles || []).filter(matchesArticle);
+      filtered.sort(function (a, b) { return (Number(b.time) || 0) - (Number(a.time) || 0); });
+      var totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+      if (boardPage > totalPages) boardPage = totalPages;
+      if (boardPage < 1) boardPage = 1;
+      var slice = filtered.slice((boardPage - 1) * PER_PAGE, boardPage * PER_PAGE);
+      var meta = TAB_META[activeTab] || { title: 'Matching ML Stories', sub: 'Filtered across the full ML News archive.' };
+
+      var rowsHtml = '';
+      if (!slice.length) {
+        rowsHtml = '<div class="company-articles-note" style="padding:18px 6px">No matching stories found in this category yet.</div>';
+      } else {
+        rowsHtml = slice.map(function (a) {
+          var dom = domainOf(a.url) || a.source || '';
+          var expl = String(a.explainerUrl || a.explainerurl || '').trim();
+          var cat = String(a.category || 'paper').toLowerCase();
+          var explHtml = expl.indexOf('https://smalldocs.org/p/') === 0
+            ? ' <a class="ml-sdoc-pill" href="' + esc(expl) + '" target="_blank" rel="noopener" title="Read the visual SmallDocs explainer">' +
+              '<svg class="ml-sdoc-ico" width="13" height="13" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="currentColor" fill-opacity=".14"/><rect x="2" y="2" width="28" height="28" rx="7" stroke="currentColor" stroke-width="2.4"/><path d="M9 11h14M9 16h11M9 21h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>' +
+              '<span>SmallDocs explainer</span><span class="ml-sdoc-ext" aria-hidden="true">↗</span></a>'
+            : '';
+          var itemLink = a.id ? ('<a class="feed-foot-link" href="/item?id=' + esc(a.id) + '">' + (a.comments ? (a.comments + ' comment' + (a.comments === 1 ? '' : 's')) : 'comments') + '</a>') : '';
+          var age = relTime(a.time);
+          return '<article class="feed-card ml-board-card">' +
+            '<div class="feed-card-inner">' +
+              '<div class="feed-hl"><a href="' + esc(a.url || ('/item?id=' + a.id)) + '" target="_blank" rel="noopener">' + esc(a.title) + '</a>' + explHtml + '</div>' +
+              '<div class="feed-foot subline">' +
+                '<span class="ml-feed-pill is-' + esc(cat) + '">' + esc(cat) + '</span>' +
+                (dom ? '<span class="feed-dot"> · </span><span class="feed-foot-domain">' + esc(dom) + '</span>' : '') +
+                (age ? '<span class="feed-dot"> · </span><span>' + esc(age) + '</span>' : '') +
+                (itemLink ? '<span class="feed-dot"> · </span>' + itemLink : '') +
+              '</div>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+
+      panel.innerHTML =
+        '<div class="company-articles-head"><div><h2>' + esc(meta.title) + ' (' + filtered.length + ')</h2>' +
+        '<p class="company-articles-note">' + esc(meta.sub) + '</p></div></div>' +
+        '<div class="ml-board-list">' + rowsHtml + '</div>' +
+        buildPaginationHtml(filtered.length, boardPage, PER_PAGE);
+
+      panel.querySelectorAll('[data-ml-page]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var next = parseInt(btn.getAttribute('data-ml-page'), 10);
+          if (!isNaN(next) && next >= 1) {
+            boardPage = next;
+            syncFeedUrl('push');
+            renderFilteredBoard(articles);
+            var intro = document.getElementById('feed-intro');
+            if (intro && intro.scrollIntoView) intro.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+
+      applyVisitedClasses(panel);
+    }
 
     function applyFeedFilter() {
-      var rows = document.querySelectorAll('tr.athing.submission');
-      rows.forEach(function (tr) {
-        var txt = (tr.textContent || '').toLowerCase();
-        var pill = tr.querySelector('.ml-feed-pill, .feed-pill');
-        var kind = pill ? (pill.textContent || '').trim().toLowerCase() : '';
-        var matchTab = activeTab === 'all' || kind === activeTab;
-        var matchQ = !feedQuery || txt.indexOf(feedQuery) >= 0;
-        tr.style.display = (matchTab && matchQ) ? '' : 'none';
-      });
       document.querySelectorAll('[data-ml-feed-tab]').forEach(function (b) {
         b.classList.toggle('is-active', (b.getAttribute('data-ml-feed-tab') || 'all') === activeTab);
       });
+      var box = document.getElementById('bigbox');
+      var panel = document.getElementById('ml-filtered-board');
+      if (activeTab === 'all' && !feedQuery) {
+        if (box) box.classList.remove('is-ml-filtered');
+        if (panel) panel.style.display = 'none';
+        return;
+      }
+      if (corpusCache.articles) {
+        renderFilteredBoard(corpusCache.articles);
+      } else {
+        var p = ensureBoardPanel();
+        if (box) box.classList.add('is-ml-filtered');
+        if (p) {
+          p.style.display = 'block';
+          p.innerHTML = '<div class="company-articles-loading">Loading stories…</div>';
+        }
+        ensureCorpus().then(function (list) {
+          if (activeTab !== 'all' || feedQuery) renderFilteredBoard(list);
+        });
+      }
     }
+
     document.addEventListener('click', function (ev) {
       var btn = ev.target && ev.target.closest ? ev.target.closest('[data-ml-feed-tab]') : null;
       if (!btn) return;
-      activeTab = btn.getAttribute('data-ml-feed-tab') || 'all';
+      activeTab = normTab(btn.getAttribute('data-ml-feed-tab'));
+      boardPage = 1;
+      syncFeedUrl('push');
       applyFeedFilter();
-      try {
-        if (window.history && window.history.replaceState && (window.location.pathname === '/' || window.location.pathname === '/news')) {
-          var u = new URL(window.location.href);
-          if (activeTab === 'all') u.searchParams.delete('tab');
-          else u.searchParams.set('tab', activeTab);
-          window.history.replaceState(null, '', u.pathname + (u.searchParams.toString() ? '?' + u.searchParams.toString() : '') + u.hash);
-        }
-      } catch (_) {}
     });
+
+    window.addEventListener('popstate', function () {
+      readFeedUrl();
+      applyFeedFilter();
+    });
+
     var feedSearch = document.getElementById('uf-search');
     if (feedSearch) {
       feedSearch.addEventListener('input', function () {
         feedQuery = (feedSearch.value || '').trim().toLowerCase();
+        boardPage = 1;
         applyFeedFilter();
       });
     }
+
+    readFeedUrl();
     if (activeTab !== 'all') applyFeedFilter();
   }
 

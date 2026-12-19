@@ -14281,3 +14281,28 @@ html[data-theme="dark"] .la-cohort-badge {
   color: var(--ink, #1a1a18);
 }
 html[data-theme="dark"] .la-ch-any { color: #e2e8f0; }
+
+/* ==== ML News Full-Archive Paginated Tab Board ==== */
+#bigbox.is-ml-filtered > td > table,
+#bigbox.is-ml-filtered > td > nav.feed-pagination,
+#bigbox.is-ml-filtered > td > .latest-home-section {
+  display: none !important;
+}
+.ml-filtered-board {
+  margin-top: 8px;
+}
+.ml-board-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ml-board-card {
+  border: 1px solid var(--line, #e3dfd3);
+  border-radius: 10px;
+  padding: 10px 13px;
+  background: var(--card, #ffffff);
+}
+html[data-theme="dark"] .ml-board-card {
+  background: #141a26;
+  border-color: #273145;
+}
