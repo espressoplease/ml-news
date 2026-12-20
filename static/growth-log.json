@@ -1,7 +1,44 @@
 {
   "site": "ML News",
-  "updatedAt": "2026-12-19 11:15 GMT",
+  "updatedAt": "2026-12-20 11:45 GMT",
   "entries": [
+    {
+      "day": 3,
+      "date": "2026-12-20",
+      "status": "watching",
+      "statusLabel": "Shipped \u00b7 Watching",
+      "category": "Retention + Internal SEO",
+      "title": "Homepage Explainers/Digest/RSS Quick-Strip, 1-Click RSS Modal, Returning-Reader NEW Catch-Up & Full Footer Hub Directory",
+      "thoughts": "ML News exploded to 2,842 human visitors (3,804 pv, 46.1% bounce, 66.4s avg duration, 705 outbound clicks, 31 D1 returning humans from Dec 19's 1,742 cohort). Looking closely at top pages, 95% of traffic stayed on / \u2014 our 29 bespoke SmallDocs Paper Explainers (/explainers), /this-week digest, and 202 sitemap eval/lab hubs had zero internal links from the homepage or footer! Today we fix both retention and PageRank flow: (1) an above-the-fold This Week \u00b7 Explainers \u00b7 RSS strip, (2) a 1-click RSS Subscribe modal (HN/ML readers love RSS for daily follow), (3) returning-reader \"New since your last visit\" badges + Show-New-Only catch-up bar, and (4) a complete SSR Explore Hubs footer directory linking /explainers, /this-week, /evals, /open-weights, top benchmarks, labs, /rss, and /llms.txt.",
+      "shipped": [
+        {
+          "label": "Above-the-fold This Week \u00b7 Explainers \u00b7 RSS quick-links strip on homepage",
+          "href": "/"
+        },
+        {
+          "label": "1-Click RSS Subscribe Modal (Copy URL, Feedly, Inoreader, Raw XML)",
+          "href": "/rss"
+        },
+        {
+          "label": "Returning-Reader \"New since last visit\" badges & Show-New-Only catch-up bar",
+          "href": "/"
+        },
+        {
+          "label": "Full SSR Explore Hubs Footer Directory linking /explainers, /this-week, top evals & labs",
+          "href": "/explainers"
+        }
+      ],
+      "baseline": {
+        "visitors7d": 2842,
+        "pageviews7d": 3804,
+        "searchVisitors7d": 36,
+        "aiVisitors7d": 0,
+        "bounceRate": 46.1,
+        "avgDurationSec": 66.4,
+        "outboundClicks7d": 705
+      },
+      "evaluations": []
+    },
     {
       "day": 2,
       "date": "2026-12-19",
@@ -84,7 +121,7 @@
       "day": 0,
       "date": "2026-12-17",
       "status": "early_positive",
-      "statusLabel": "Breakout Launch (+2d)",
+      "statusLabel": "Strong Launch (+3d)",
       "category": "SEO + AEO + Feeds",
       "title": "Programmatic ML Eval & Model Hubs, /llms.txt, RSS 2.0 & Visual SmallDocs Paper Explainers",
       "thoughts": "Launching mlnews.fyi at full parity with Trader News and Venture News growth plumbing from Day 0: server-rendered /eval/<slug>, /model/<slug>, /lab/<slug>, /traffic, and /pricing hubs with FAQPage + ItemList JSON-LD, live /llms.txt and /llms-full.txt for AI search engines, RSS 2.0 feeds per category, visited-link tracking, and public 5-slide SmallDocs paper explainers.",
@@ -135,6 +172,12 @@
           "daysAfter": 2,
           "verdict": "Breakout Launch (+2d)",
           "note": "Fixed ANALYTICS.record() ingest bug last night \u2014 immediately captured an explosive Hacker News wave: 855 human visitors, 1,019 pv, 50.8% bounce (lowest across all 3 sites!), 45.6s avg duration, 161 outbound clicks, 5 signed-in accounts, 12 Google referrals, and first programmatic SEO hits (/model/intellect-4, /releases). Also sent 7 cross-site referrals to TN/VN! Formal +3d check tomorrow (Dec 20)."
+        },
+        {
+          "date": "2026-12-20",
+          "window": "+3d",
+          "verdict": "Strong positive \u2014 2,842 human visitors, 3,804 pageviews, 46.1% bounce, 66.4s avg duration, 705 outbound clicks, 16 signed-in accounts, 36 Google referrals (3x in 24h), and 31 D1 returning humans (1.8% early D1) plus 59 cross-site referrals sent to TN & VN.",
+          "note": "Major gap spotted in +3d data: /explainers (29 visual paper decks) and /this-week had 0 homepage clicks because ml-news/news.arc footer did not link to ANY SEO hub or RSS! Fixing that immediately today so homepage traffic & PageRank flow directly into /explainers, /this-week, /eval/*, and /lab/*."
         }
       ]
     }

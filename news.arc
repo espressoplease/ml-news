@@ -915,17 +915,55 @@
 (def footer ()
   (when (me) (referral-banner))
   (tag (div class "site-footer")
+    (pr "<div class=\"footer-hub-dir\" aria-label=\"Explore ML News hubs\">"
+        "<div class=\"footer-hub-row\"><span class=\"footer-hub-k\">Digests &amp; Guides</span>"
+          "<a href=\"/this-week\" data-hub-link=\"footer:this-week\">This Week</a>"
+          "<a href=\"/explainers\" data-hub-link=\"footer:explainers\">Paper Explainers</a>"
+          "<a href=\"/evals\" data-hub-link=\"footer:evals\">All Evals</a>"
+          "<a href=\"/open-weights\" data-hub-link=\"footer:open-weights\">Open-Weight Models</a>"
+          "<a href=\"/traffic\" data-hub-link=\"footer:traffic\">Token Traffic</a>"
+          "<a href=\"/pricing\" data-hub-link=\"footer:pricing\">API Pricing</a>"
+          "<a href=\"/releases\" data-hub-link=\"footer:releases\">Releases</a>"
+          "<a href=\"/rss\" data-rss-modal=\"1\" data-hub-link=\"footer:rss\">RSS Feed</a>"
+          "<a href=\"/llms.txt\" data-hub-link=\"footer:llms\">llms.txt</a>"
+        "</div>"
+        "<div class=\"footer-hub-row\"><span class=\"footer-hub-k\">Benchmarks</span>"
+          "<a href=\"/eval/epoch-eci\" data-hub-link=\"footer:eval-eci\">Epoch Index</a>"
+          "<a href=\"/eval/critpt-v2\" data-hub-link=\"footer:eval-critpt\">CritPt v2</a>"
+          "<a href=\"/eval/cursorbench\" data-hub-link=\"footer:eval-cursor\">CursorBench</a>"
+          "<a href=\"/eval/gpqa-diamond\" data-hub-link=\"footer:eval-gpqa\">GPQA Diamond</a>"
+          "<a href=\"/eval/arc-agi-2\" data-hub-link=\"footer:eval-arc\">ARC-AGI-2</a>"
+          "<a href=\"/eval/vending-bench-2\" data-hub-link=\"footer:eval-vending\">Vending-Bench 2</a>"
+        "</div>"
+        "<div class=\"footer-hub-row\"><span class=\"footer-hub-k\">Labs &amp; Models</span>"
+          "<a href=\"/lab/openai\" data-hub-link=\"footer:lab-openai\">OpenAI</a>"
+          "<a href=\"/lab/anthropic\" data-hub-link=\"footer:lab-anthropic\">Anthropic</a>"
+          "<a href=\"/lab/google\" data-hub-link=\"footer:lab-google\">Google DeepMind</a>"
+          "<a href=\"/lab/deepseek\" data-hub-link=\"footer:lab-deepseek\">DeepSeek</a>"
+          "<a href=\"/lab/meta\" data-hub-link=\"footer:lab-meta\">Meta</a>"
+          "<a href=\"/lab/qwen\" data-hub-link=\"footer:lab-qwen\">Qwen</a>"
+          "<a href=\"/labs\" data-hub-link=\"footer:labs\">All Labs</a>"
+          "<a href=\"/models\" data-hub-link=\"footer:models\">All Models</a>"
+        "</div>"
+        "</div>")
     (spanclass yclinks
       (w/bars
-        (link "Home"      "/")
-        (link "Chat"      "chat")
-        (link "Submit"    "submit")
-        (link "Analytics" "analytics")
-        (link "Advertise" "advertise")
-        (link "Terms"     "terms")
-        (link "Security"  "security.html")
-        (link "DMCA"      "dmca.html")
-        (link "Contact"   "mailto:@site-email*")))
+        (link "Home"       "/")
+        (link "This Week"  "/this-week")
+        (link "Explainers" "/explainers")
+        (link "Evals"      "/evals")
+        (link "Labs"       "/labs")
+        (link "Models"     "/models")
+        (link "Pricing"    "/pricing")
+        (link "RSS"        "/rss")
+        (link "Chat"       "chat")
+        (link "Submit"     "submit")
+        (link "Analytics"  "analytics")
+        (link "Advertise"  "advertise")
+        (link "Terms"      "terms")
+        (link "Security"   "security.html")
+        (link "DMCA"       "dmca.html")
+        (link "Contact"    "mailto:@site-email*")))
     (tag (div class "site-footer-credit")
       (tag (a href hn-url* target "_blank" rel "noopener")
         (pr "Inspired by Hacker News"))
@@ -1453,7 +1491,11 @@
           (pr "Evals"))
         (tag (button id "feed-mode-releases" class "feed-mode-btn" type "button" data-ml-feed-tab "release")
           (pr "Releases")))
-      (tag (span class "vn-intro-quiet") (pr "Updated daily · No login to upvote")))
+      (pr "<div class=\"feed-quick-links\" aria-label=\"Digests and feeds\">"
+          "<a class=\"feed-ql-pill\" href=\"/this-week\" data-hub-link=\"top:this-week\">This Week</a>"
+          "<a class=\"feed-ql-pill\" href=\"/explainers\" data-hub-link=\"top:explainers\">Explainers</a>"
+          "<button type=\"button\" class=\"feed-ql-pill feed-rss-btn\" data-rss-modal=\"1\" title=\"Subscribe via RSS\" aria-label=\"Subscribe via RSS\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 11a9 9 0 0 1 9 9\"/><path d=\"M4 4a16 16 0 0 1 16 16\"/><circle cx=\"5\" cy=\"19\" r=\"1\"/></svg><span>RSS</span></button>"
+          "</div>"))
     (pr "<div id=\"universal-filter-shell\" class=\"uf-shell\">"
         "<div class=\"uf-bar\">"
           "<div id=\"uf-search-wrap\" class=\"uf-search-wrap\" role=\"search\" aria-label=\"Search stories\">"
