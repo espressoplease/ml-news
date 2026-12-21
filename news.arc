@@ -920,6 +920,7 @@
           "<a href=\"/this-week\" data-hub-link=\"footer:this-week\">This Week</a>"
           "<a href=\"/explainers\" data-hub-link=\"footer:explainers\">Paper Explainers</a>"
           "<a href=\"/evals\" data-hub-link=\"footer:evals\">All Evals</a>"
+          "<a href=\"/compare\" data-hub-link=\"footer:compare\">Model Compare</a>"
           "<a href=\"/open-weights\" data-hub-link=\"footer:open-weights\">Open-Weight Models</a>"
           "<a href=\"/traffic\" data-hub-link=\"footer:traffic\">Token Traffic</a>"
           "<a href=\"/pricing\" data-hub-link=\"footer:pricing\">API Pricing</a>"
@@ -954,6 +955,7 @@
         (link "Evals"      "/evals")
         (link "Labs"       "/labs")
         (link "Models"     "/models")
+        (link "Compare"    "/compare")
         (link "Pricing"    "/pricing")
         (link "RSS"        "/rss")
         (link "Chat"       "chat")

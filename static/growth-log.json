@@ -1,7 +1,48 @@
 {
   "site": "ML News",
-  "updatedAt": "2026-12-20 11:45 GMT",
+  "updatedAt": "2026-12-21 10:30 GMT",
   "entries": [
+    {
+      "day": 4,
+      "date": "2026-12-21",
+      "status": "watching",
+      "statusLabel": "Shipped \u00b7 Watching",
+      "category": "Programmatic SEO + AEO",
+      "title": "Frontier AI Model Head-to-Head Comparisons (/compare & /compare/A-vs-B)",
+      "thoughts": "ML News Google search referrals climbed 12 -> 36 -> 53 in 48 hours and human multi-day readers hit 71 (3.3% D1 on Dec 19's 1,742 cohort). One of the highest-intent organic queries in AI is 'Model A vs Model B' (e.g. Claude Fable 5.2 vs GPT-6.3 Astra, GPT-6.3 Astra vs Gemini 4 Neon, or closed frontier vs open weights). We already hold the structured Epoch AI eval scores and live OpenRouter token pricing to answer these queries better than any static blog post — and per UX feedback we keep the homepage completely uncluttered and link hubs cleanly from the footer and /model/<slug> scorecards. Today we launch /compare + dynamic canonical /compare/<slugA>-vs-<slugB> pages with shared-benchmark win tallies, exact point deltas, API cost multipliers, Markdown/X share bars, FAQPage JSON-LD, and automatic cross-links on every model page.",
+      "shipped": [
+        {
+          "label": "Head-to-Head Model Comparisons Directory (/compare — 24 top frontier matchups)",
+          "href": "/compare"
+        },
+        {
+          "label": "Dynamic canonical /compare/<slugA>-vs-<slugB> scorecards with exact deltas & API cost ratios",
+          "href": "/compare/claude-fable-5-2-vs-gpt-6-3-astra"
+        },
+        {
+          "label": "Rival comparison cross-links on every /model/<slug> scorecard + footer hub directory",
+          "href": "/models"
+        },
+        {
+          "label": "Added /compare + 24 featured matchups to /sitemap.xml, /llms.txt & pinged IndexNow",
+          "href": "/sitemap.xml"
+        },
+        {
+          "label": "UX cleanup: removed homepage quick-strip & NEW banner; compacted mobile story cards",
+          "href": "/"
+        }
+      ],
+      "baseline": {
+        "visitors7d": 3116,
+        "pageviews7d": 4185,
+        "searchVisitors7d": 53,
+        "aiVisitors7d": 0,
+        "bounceRate": 46.7,
+        "avgDurationSec": 68.0,
+        "outboundClicks7d": 773
+      },
+      "evaluations": []
+    },
     {
       "day": 3,
       "date": "2026-12-20",
@@ -79,8 +120,8 @@
     {
       "day": 1,
       "date": "2026-12-18",
-      "status": "watching",
-      "statusLabel": "Shipped \u00b7 Watching",
+      "status": "early_positive",
+      "statusLabel": "Strong Signal (+3d)",
       "category": "Parity + Visual Hub + Retention",
       "title": "Visual Paper Explainers Library (/explainers), /this-week Digest, Dynamic PNG OG Cards & Saved Reading List",
       "thoughts": "ML News's biggest unfair growth wedge is our 100% visual 5-slide SmallDocs paper explainer library (21 live decks already!) paired with broad-ML coverage beyond LLMs \u2014 yet those explainers were only visible inline on the homepage, and shared links had no rich PNG preview card. Today we bring ML News to full network parity and unlock its signature SEO asset: (1) a dedicated /explainers Visual ML Paper Explainers directory + /this-week rolling 7-day ML digest with 1-click Copy Markdown Brief & Share on X, (2) server-rendered 1200x630 PNG OG cards (/og/default.png, /og/this-week.png, /og/explainers.png, /og/eval/<slug>.png, /og/model/<slug>.png, /og/lab/<slug>.png), (3) 1-click Save bookmarking (/saved.json) + j/k/o/c/s/? keyboard navigation, and (4) universal ?utm_source=mlnews.fyi + preserved Referer attribution.",
@@ -115,7 +156,14 @@
         "avgDurationSec": 0.0,
         "outboundClicks7d": 0
       },
-      "evaluations": []
+      "evaluations": [
+        {
+          "date": "2026-12-21",
+          "window": "+3d",
+          "verdict": "Strong positive \u2014 3,116 human visitors, 4,185 pageviews, 46.7% bounce, 68.0s avg duration, 773 outbound clicks, 19 signed-in accounts, 53 Google referrals (up from 12 in 48h), and 71 multi-day human readers (3.3% D1 & 0.9% D2 on Dec 19; 1.9% D1 on Dec 20).",
+          "note": "Explainers library now has 33 public 5-slide SmallDocs decks (100% paper coverage, 4 new today). On Dec 21 we removed Day 3's top homepage quick-strip & NEW banner per UX feedback to keep the front page clean while keeping all hubs in the footer directory."
+        }
+      ]
     },
     {
       "day": 0,

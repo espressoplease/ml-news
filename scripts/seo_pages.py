@@ -254,6 +254,7 @@ def render_shell(
         ("/pricing", "Pricing", "pricing"),
         ("/labs", "Labs", "labs"),
         ("/models", "Models", "models"),
+        ("/compare", "Compare", "compare"),
         ("/rss", "RSS", "rss"),
     ]
     nav_links = "".join(
@@ -358,6 +359,7 @@ def render_sitemap_xml(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str,
         ("/releases", "0.85", "daily"),
         ("/labs", "0.85", "daily"),
         ("/models", "0.85", "daily"),
+        ("/compare", "0.9", "daily"),
         ("/llms.txt", "0.7", "daily"),
         ("/rss", "0.7", "hourly"),
     ]
@@ -381,6 +383,8 @@ def render_sitemap_xml(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str,
         if ms and ms not in seen_models:
             seen_models.add(ms)
             urls.append((f"/model/{ms}", "0.75", "weekly"))
+    for pair in _featured_compare_pairs(conn):
+        urls.append((f"/compare/{pair['slug']}", "0.8", "daily"))
 
     chunks = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, prio, freq in urls:
@@ -418,6 +422,7 @@ def render_llms_txt(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, st
         f"- [Recent Frontier Model Releases]({SITE_URL}/releases)",
         f"- [AI Labs Directory]({SITE_URL}/labs)",
         f"- [Models Directory]({SITE_URL}/models)",
+        f"- [Head-to-Head Model Comparisons]({SITE_URL}/compare)",
         f"- [Full Machine-Readable Digest]({SITE_URL}/llms-full.txt)",
         f"- [RSS 2.0 Feed]({SITE_URL}/rss)",
         "",
@@ -1033,6 +1038,18 @@ def render_model_page(conn: sqlite3.Connection, ml_mod: Any, slug: str) -> tuple
             f'</tr>'
         )
     rows_html = "".join(rows_list)
+    rivals = _model_compare_rivals(conn, slug, m.get("provider") or "", limit=5)
+    compare_html = ""
+    if rivals:
+        c_links = "".join(
+            f'<a class="seo-btn is-soft" href="/compare/{esc(_canonical_pair_slug(slug, r["model_slug"]))}">vs {esc(r["model_name"])}</a>'
+            for r in rivals
+        )
+        compare_html = (
+            f'<section class="seo-card"><h2>Compare {esc(m["name"])} Head-to-Head</h2>'
+            f'<div class="seo-cta-row">{c_links}<a class="seo-btn is-soft" href="/compare">All Model Comparisons →</a></div>'
+            f'</section>'
+        )
     qa = [
         (f"How well does {m['name']} perform on LLM benchmarks?", f"{m['name']} ({m['provider']}) is evaluated on {len(scores)} benchmarks on ML News and ranks #1 on {wins} of them."),
         (f"How much does {m['name']} API cost?", f"Input pricing is {fmt_price(pricing.get('inputPrice'))} per 1M tokens and output pricing is {fmt_price(pricing.get('outputPrice'))} per 1M tokens (context window: {pricing.get('contextDisplay') or 'N/A'})." if pricing else f"Live OpenRouter API pricing is not currently listed for {m['name']}."),
@@ -1057,6 +1074,7 @@ def render_model_page(conn: sqlite3.Connection, ml_mod: Any, slug: str) -> tuple
       <h2>{esc(m['name'])} Benchmark Results</h2>
       <div style="overflow-x:auto"><table class="seo-table"><thead><tr><th>Benchmark</th><th class="num">Rank</th><th class="num">Score</th><th class="num">vs #1</th></tr></thead><tbody>{rows_html or '<tr><td colspan="4">No benchmark entries found yet.</td></tr>'}</tbody></table></div>
     </section>
+    {compare_html}
     <section class="seo-card">
       <h2>Quick Answers</h2>
       <dl class="seo-qa">{''.join(f'<dt>{esc(q)}</dt><dd>{esc(a)}</dd>' for q, a in qa)}</dl>
@@ -1070,6 +1088,388 @@ def render_model_page(conn: sqlite3.Connection, ml_mod: Any, slug: str) -> tuple
         active_nav="models",
         jsonld_blocks=[_faq_jsonld(qa)],
         og_image_path=f"/og/model/{slug}.png",
+    )
+
+
+def _canonical_pair_slug(slug_a: str, slug_b: str) -> str:
+    a, b = sorted((slug_a.strip().lower(), slug_b.strip().lower()))
+    return f"{a}-vs-{b}"
+
+
+def _top_comparable_models(conn: sqlite3.Connection, limit: int = 24) -> list[dict[str, Any]]:
+    rows = conn.execute(
+        """
+        WITH ranked AS (
+            SELECT eval_slug, model_slug, model_name, provider, is_open, release_date,
+                   ROW_NUMBER() OVER (PARTITION BY eval_slug ORDER BY score DESC) AS rk
+            FROM eval_entries
+        )
+        SELECT model_slug, MAX(model_name) AS model_name, MAX(provider) AS provider,
+               MAX(is_open) AS is_open, COUNT(DISTINCT eval_slug) AS eval_count,
+               SUM(CASE WHEN rk = 1 THEN 1 ELSE 0 END) AS wins,
+               MAX(release_date) AS rel_date
+        FROM ranked
+        GROUP BY model_slug
+        HAVING eval_count >= 5
+        ORDER BY wins DESC, eval_count DESC, rel_date DESC
+        LIMIT ?
+        """,
+        (limit,),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def _model_compare_rivals(conn: sqlite3.Connection, slug: str, provider: str, limit: int = 5) -> list[dict[str, Any]]:
+    top = _top_comparable_models(conn, limit=30)
+    rivals: list[dict[str, Any]] = []
+    seen_prov: set[str] = set()
+    # First pick top flagship from distinct rival labs
+    for r in top:
+        if r["model_slug"] == slug:
+            continue
+        p = r.get("provider") or ""
+        if p == provider or p in seen_prov:
+            continue
+        seen_prov.add(p)
+        rivals.append(r)
+        if len(rivals) >= limit:
+            return rivals
+    # Ensure at least one top open-weights rival if not already included
+    for r in top:
+        if r["model_slug"] == slug or r in rivals:
+            continue
+        rivals.append(r)
+        if len(rivals) >= limit:
+            break
+    return rivals
+
+
+def _featured_compare_pairs(conn: sqlite3.Connection, max_pairs: int = 24) -> list[dict[str, Any]]:
+    top = _top_comparable_models(conn, limit=32)
+    # Pick top 1-2 flagship models per lab + top open-weights models
+    selected: list[dict[str, Any]] = []
+    prov_counts: dict[str, int] = {}
+    for r in top:
+        p = r.get("provider") or "Other"
+        cap = 2 if p in ("OpenAI", "Anthropic", "Google") else 1
+        if prov_counts.get(p, 0) >= cap:
+            continue
+        prov_counts[p] = prov_counts.get(p, 0) + 1
+        selected.append(r)
+        if len(selected) >= 10:
+            break
+    # Make sure top open-weights models are represented
+    for r in top:
+        if r.get("is_open") and r not in selected:
+            selected.append(r)
+            if len([x for x in selected if x.get("is_open")]) >= 3:
+                break
+
+    # Pre-fetch eval sets per selected model so we only feature rich matchups (>= 4 shared evals)
+    eval_sets: dict[str, set[str]] = {}
+    if selected:
+        ph = ",".join("?" for _ in selected)
+        for row in conn.execute(
+            f"SELECT model_slug, eval_slug FROM eval_entries WHERE model_slug IN ({ph})",
+            [m["model_slug"] for m in selected],
+        ).fetchall():
+            eval_sets.setdefault(row["model_slug"], set()).add(row["eval_slug"])
+
+    pairs: list[dict[str, Any]] = []
+    seen_slugs: set[str] = set()
+    for i in range(len(selected)):
+        for j in range(i + 1, len(selected)):
+            a, b = selected[i], selected[j]
+            if a.get("provider") == b.get("provider") and len(pairs) >= 6:
+                continue
+            shared = len(eval_sets.get(a["model_slug"], set()) & eval_sets.get(b["model_slug"], set()))
+            if shared < 4:
+                continue
+            ps = _canonical_pair_slug(a["model_slug"], b["model_slug"])
+            if ps in seen_slugs:
+                continue
+            seen_slugs.add(ps)
+            # Keep deterministic order matching canonical slug
+            left, right = (a, b) if a["model_slug"] < b["model_slug"] else (b, a)
+            pairs.append({
+                "slug": ps,
+                "a": left,
+                "b": right,
+                "shared": shared,
+                "priority": (left["wins"] + right["wins"]) * 3 + shared + (3 if left.get("provider") != right.get("provider") else 0),
+            })
+    pairs.sort(key=lambda x: (-x["priority"], -x["shared"], x["slug"]))
+    return pairs[:max_pairs]
+
+
+def _resolve_compare_pair(conn: sqlite3.Connection, pair_slug: str) -> Optional[tuple[str, str]]:
+    raw = (pair_slug or "").strip().lower()
+    if "-vs-" not in raw:
+        return None
+    # Split on "-vs-"; handle rare slugs containing "-vs-" by checking valid model_slugs in DB
+    all_slugs = {
+        r["model_slug"]
+        for r in conn.execute("SELECT DISTINCT model_slug FROM eval_entries").fetchall()
+    }
+    idx = 0
+    while True:
+        pos = raw.find("-vs-", idx)
+        if pos < 0:
+            break
+        sa = raw[:pos]
+        sb = raw[pos + 4 :]
+        if sa in all_slugs and sb in all_slugs and sa != sb:
+            return sa, sb
+        idx = pos + 4
+    return None
+
+
+def render_compare_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
+    pairs = _featured_compare_pairs(conn, max_pairs=24)
+    cards = []
+    ld_items = []
+    for idx, p in enumerate(pairs, 1):
+        a, b = p["a"], p["b"]
+        a_tag = "Open" if a.get("is_open") else a.get("provider", "")
+        b_tag = "Open" if b.get("is_open") else b.get("provider", "")
+        cards.append(
+            f'<a class="seo-tile" href="/compare/{esc(p["slug"])}">'
+            f'<div style="font-size:15.5px;font-weight:800;line-height:1.3">{esc(a["model_name"])} <span style="color:var(--muted);font-weight:500">vs</span> {esc(b["model_name"])}</div>'
+            f'<div style="font-size:12.5px;color:var(--muted);margin-top:6px">'
+            f'<span class="seo-pill">{esc(a_tag)}</span> vs <span class="seo-pill">{esc(b_tag)}</span>'
+            f' · <b>{p["shared"]}</b> shared evals</div>'
+            f'</a>'
+        )
+        ld_items.append({
+            "@type": "ListItem",
+            "position": idx,
+            "name": f"{a['model_name']} vs {b['model_name']}",
+            "url": f"{SITE_URL}/compare/{p['slug']}",
+        })
+    qa = [
+        (
+            "How does ML News compare AI models head-to-head?",
+            "Every head-to-head comparison pairs live Epoch AI benchmark evaluations across every shared eval (coding, reasoning, math, science, and long-horizon agents) alongside live OpenRouter API input/output token pricing and context limits.",
+        ),
+        (
+            "Which frontier models are compared most often?",
+            "Popular matchups include flagship proprietary models from Anthropic, OpenAI, Google, and xAI as well as closed-vs-open comparisons against leading open-weights models like Mistral, Moonshot Kimi, DeepSeek, and Qwen.",
+        ),
+    ]
+    body = f"""
+    <div class="seo-crumbs"><a href="/">ML News</a> / Model Compare</div>
+    <section class="seo-hero">
+      <div style="margin-bottom:8px"><span class="seo-pill is-indigo">{len(pairs)} Frontier Matchups</span> <span class="seo-pill is-open">Live Evals + Pricing</span></div>
+      <h1>Frontier AI Model Head-to-Head Comparisons</h1>
+      <p class="seo-lead">Side-by-side benchmark scorecards, exact point deltas, win tallies, and API token pricing across today's leading proprietary and open-weights LLMs.</p>
+      <div class="seo-cta-row">
+        <a class="seo-btn" href="/evals">All 20 Benchmarks →</a>
+        <a class="seo-btn is-soft" href="/pricing">Live API Pricing</a>
+        <a class="seo-btn is-soft" href="/open-weights">Open-Weights Leaders</a>
+      </div>
+    </section>
+    <div class="seo-grid">{''.join(cards)}</div>
+    <section class="seo-card" style="margin-top:18px">
+      <h2>Quick Answers</h2>
+      <dl class="seo-qa">{''.join(f'<dt>{esc(q)}</dt><dd>{esc(a)}</dd>' for q, a in qa)}</dl>
+    </section>
+    """
+    ld = [
+        _jsonld_script({"@context": "https://schema.org", "@type": "ItemList", "name": "AI Model Head-to-Head Comparisons", "itemListElement": ld_items}),
+        _faq_jsonld(qa),
+    ]
+    return 200, "text/html; charset=utf-8", render_shell(
+        "AI Model Head-to-Head Comparisons — Benchmarks & Pricing | ML News",
+        "Compare frontier LLMs head-to-head across shared Epoch AI benchmarks, score deltas, win counts, context windows, and live API token pricing.",
+        "/compare",
+        body,
+        active_nav="compare",
+        jsonld_blocks=ld,
+    )
+
+
+def render_compare_page(conn: sqlite3.Connection, ml_mod: Any, pair_slug: str) -> tuple[int, str, str]:
+    resolved = _resolve_compare_pair(conn, pair_slug)
+    if not resolved:
+        return render_not_found(f"/compare/{pair_slug}")
+    sa, sb = resolved
+    da = ml_mod.query_model_detail(conn, model_slug=sa)
+    db = ml_mod.query_model_detail(conn, model_slug=sb)
+    ma, mb = da.get("model"), db.get("model")
+    if not ma or not mb:
+        return render_not_found(f"/compare/{pair_slug}")
+
+    pa = da.get("pricing") or {}
+    pb = db.get("pricing") or {}
+    scores_a = {s.get("evalSlug"): s for s in (da.get("scores") or []) if s.get("evalSlug")}
+    scores_b = {s.get("evalSlug"): s for s in (db.get("scores") or []) if s.get("evalSlug")}
+    shared_slugs = [k for k in scores_a if k in scores_b]
+
+    a_wins = 0
+    b_wins = 0
+    ties = 0
+    shared_rows = []
+    a_best_ev: list[str] = []
+    b_best_ev: list[str] = []
+
+    def _raw_num(s: dict[str, Any]) -> Optional[float]:
+        for key in ("score", "rawScore"):
+            v = s.get(key)
+            if isinstance(v, (int, float)):
+                return float(v)
+        # Fallback parse from scoreDisplay
+        m_num = re.search(r"-?\d+(?:\.\d+)?", str(s.get("scoreDisplay") or ""))
+        return float(m_num.group(0)) if m_num else None
+
+    for ev_slug in shared_slugs:
+        xa, xb = scores_a[ev_slug], scores_b[ev_slug]
+        va, vb = _raw_num(xa), _raw_num(xb)
+        delta_str = "—"
+        win_badge = '<span class="seo-pill">Tie</span>'
+        if va is not None and vb is not None:
+            diff = va - vb
+            unit = "%" if "%" in str(xa.get("scoreDisplay") or "") else " pts"
+            if abs(diff) < 0.05:
+                ties += 1
+                delta_str = "0.0"
+            elif diff > 0:
+                a_wins += 1
+                a_best_ev.append(f"{xa.get('evalName')} ({xa.get('scoreDisplay')} vs {xb.get('scoreDisplay')})")
+                delta_str = f"+{diff:.1f}{unit}"
+                win_badge = f'<span class="seo-pill is-open">{esc(ma["name"])}</span>'
+            else:
+                b_wins += 1
+                b_best_ev.append(f"{xb.get('evalName')} ({xb.get('scoreDisplay')} vs {xa.get('scoreDisplay')})")
+                delta_str = f"{diff:.1f}{unit}"
+                win_badge = f'<span class="seo-pill is-indigo">{esc(mb["name"])}</span>'
+        shared_rows.append(
+            f'<tr>'
+            f'<td><a href="/eval/{esc(ev_slug)}"><strong>{esc(xa.get("evalName") or ev_slug)}</strong></a>'
+            f'<div style="font-size:12px;color:#68645a">{esc(xa.get("category") or "")}</div></td>'
+            f'<td class="num"><strong>{esc(xa.get("scoreDisplay", "—"))}</strong> <span style="color:#68645a;font-size:12px">#{xa.get("rank", "—")}</span></td>'
+            f'<td class="num"><strong>{esc(xb.get("scoreDisplay", "—"))}</strong> <span style="color:#68645a;font-size:12px">#{xb.get("rank", "—")}</span></td>'
+            f'<td class="num">{esc(delta_str)}</td>'
+            f'<td>{win_badge}</td>'
+            f'</tr>'
+        )
+
+    # Price comparison
+    out_a = pa.get("outputPrice")
+    out_b = pb.get("outputPrice")
+    price_note = "Live API pricing unavailable for one or both models."
+    if isinstance(out_a, (int, float)) and isinstance(out_b, (int, float)) and out_a > 0 and out_b > 0:
+        if abs(out_a - out_b) < 0.01:
+            price_note = f"Both models cost {fmt_price(out_a)} per 1M output tokens."
+        elif out_a < out_b:
+            price_note = f"{ma['name']} is {out_b / out_a:.1f}× cheaper on output tokens ({fmt_price(out_a)} vs {fmt_price(out_b)} per 1M)."
+        else:
+            price_note = f"{mb['name']} is {out_a / out_b:.1f}× cheaper on output tokens ({fmt_price(out_b)} vs {fmt_price(out_a)} per 1M)."
+
+    canon_slug = _canonical_pair_slug(sa, sb)
+    leader_summary = (
+        f"{ma['name']} leads {a_wins}–{b_wins}" if a_wins > b_wins
+        else f"{mb['name']} leads {b_wins}–{a_wins}" if b_wins > a_wins
+        else f"Tied {a_wins}–{b_wins}"
+    )
+    if ties:
+        leader_summary += f" ({ties} tied)"
+
+    qa = [
+        (
+            f"Which is better: {ma['name']} or {mb['name']}?",
+            f"Across {len(shared_slugs)} shared Epoch AI benchmarks on ML News, {leader_summary}. "
+            + (f"{ma['name']} stands out on {', '.join(a_best_ev[:3])}. " if a_best_ev else "")
+            + (f"{mb['name']} stands out on {', '.join(b_best_ev[:3])}." if b_best_ev else ""),
+        ),
+        (
+            f"How do {ma['name']} and {mb['name']} API prices compare?",
+            f"{ma['name']} is priced at {fmt_price(pa.get('inputPrice'))} input / {fmt_price(pa.get('outputPrice'))} output per 1M tokens (context: {pa.get('contextDisplay') or 'N/A'}), while {mb['name']} is {fmt_price(pb.get('inputPrice'))} input / {fmt_price(pb.get('outputPrice'))} output per 1M tokens (context: {pb.get('contextDisplay') or 'N/A'}). {price_note}",
+        ),
+        (
+            f"Are {ma['name']} or {mb['name']} open weights?",
+            f"{ma['name']} ({ma['provider']}) is {'open weights' if ma.get('isOpen') else 'proprietary API'}, and {mb['name']} ({mb['provider']}) is {'open weights' if mb.get('isOpen') else 'proprietary API'}.",
+        ),
+    ]
+
+    md_lines = [
+        f"## {ma['name']} vs {mb['name']} — ML News",
+        f"- Shared Benchmarks: **{leader_summary}** ({len(shared_slugs)} shared evals)",
+        f"- {ma['name']} ({ma['provider']}): {fmt_price(pa.get('inputPrice'))} / {fmt_price(pa.get('outputPrice'))} per 1M tokens · {pa.get('contextDisplay') or '—'} ctx",
+        f"- {mb['name']} ({mb['provider']}): {fmt_price(pb.get('inputPrice'))} / {fmt_price(pb.get('outputPrice'))} per 1M tokens · {pb.get('contextDisplay') or '—'} ctx",
+        f"\nFull scorecard: {SITE_URL}/compare/{canon_slug}",
+    ]
+    share = render_share_bar(
+        f"{SITE_URL}/compare/{canon_slug}",
+        f"{ma['name']} vs {mb['name']}: {leader_summary} across {len(shared_slugs)} frontier benchmarks on ML News",
+        "\n".join(md_lines),
+    )
+
+    related_pairs = [p for p in _featured_compare_pairs(conn, max_pairs=12) if p["slug"] != canon_slug][:6]
+    related_html = "".join(
+        f'<a class="seo-btn is-soft" href="/compare/{esc(p["slug"])}">{esc(p["a"]["model_name"])} vs {esc(p["b"]["model_name"])}</a>'
+        for p in related_pairs
+    )
+
+    body = f"""
+    <div class="seo-crumbs"><a href="/">ML News</a> / <a href="/compare">Compare</a> / {esc(ma['name'])} vs {esc(mb['name'])}</div>
+    <section class="seo-hero">
+      <div style="margin-bottom:8px">
+        <a class="seo-pill is-open" href="/lab/{slugify(ma['provider'])}">{esc(ma['provider'])}</a>
+        <span style="color:var(--muted);margin:0 4px">vs</span>
+        <a class="seo-pill is-indigo" href="/lab/{slugify(mb['provider'])}">{esc(mb['provider'])}</a>
+      </div>
+      <h1>{esc(ma['name'])} vs {esc(mb['name'])}</h1>
+      <p class="seo-lead">{esc(leader_summary)} across {len(shared_slugs)} shared Epoch AI benchmarks. {esc(price_note)}</p>
+      <div class="seo-cta-row">
+        <a class="seo-btn" href="/model/{esc(sa)}">{esc(ma['name'])} Scorecard</a>
+        <a class="seo-btn is-soft" href="/model/{esc(sb)}">{esc(mb['name'])} Scorecard</a>
+        <a class="seo-btn is-soft" href="/compare">All Comparisons</a>
+      </div>
+      {share}
+    </section>
+    <div class="seo-kpis">
+      <div class="seo-kpi"><div class="seo-kpi-v">{a_wins} – {b_wins}</div><div class="seo-kpi-k">Shared Eval Wins ({esc(ma['name'])} vs {esc(mb['name'])})</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{len(shared_slugs)}</div><div class="seo-kpi-k">Shared Benchmarks Evaluated</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{fmt_price(pa.get('inputPrice'))} / {fmt_price(pa.get('outputPrice'))}</div><div class="seo-kpi-k">{esc(ma['name'])} In/Out (1M)</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{fmt_price(pb.get('inputPrice'))} / {fmt_price(pb.get('outputPrice'))}</div><div class="seo-kpi-k">{esc(mb['name'])} In/Out (1M)</div></div>
+    </div>
+    <section class="seo-card">
+      <h2>Side-by-Side Specs &amp; Pricing</h2>
+      <div style="overflow-x:auto">
+        <table class="seo-table">
+          <thead><tr><th>Spec</th><th><a href="/model/{esc(sa)}">{esc(ma['name'])}</a></th><th><a href="/model/{esc(sb)}">{esc(mb['name'])}</a></th></tr></thead>
+          <tbody>
+            <tr><td>Lab</td><td><a href="/lab/{slugify(ma['provider'])}">{esc(ma['provider'])}</a></td><td><a href="/lab/{slugify(mb['provider'])}">{esc(mb['provider'])}</a></td></tr>
+            <tr><td>Access</td><td>{'<span class="seo-pill is-open">Open Weights</span>' if ma.get('isOpen') else '<span class="seo-pill">Proprietary API</span>'}</td><td>{'<span class="seo-pill is-open">Open Weights</span>' if mb.get('isOpen') else '<span class="seo-pill">Proprietary API</span>'}</td></tr>
+            <tr><td>Input / Output (1M)</td><td>{fmt_price(pa.get('inputPrice'))} / {fmt_price(pa.get('outputPrice'))}</td><td>{fmt_price(pb.get('inputPrice'))} / {fmt_price(pb.get('outputPrice'))}</td></tr>
+            <tr><td>Context Window</td><td>{esc(pa.get('contextDisplay') or '—')}</td><td>{esc(pb.get('contextDisplay') or '—')}</td></tr>
+            <tr><td>Evaluated Benchmarks</td><td>{len(scores_a)}</td><td>{len(scores_b)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="seo-card">
+      <h2>Shared Benchmark Comparison ({len(shared_slugs)} Evals)</h2>
+      <div style="overflow-x:auto">
+        <table class="seo-table">
+          <thead><tr><th>Benchmark</th><th class="num">{esc(ma['name'])}</th><th class="num">{esc(mb['name'])}</th><th class="num">Delta (A−B)</th><th>Leader</th></tr></thead>
+          <tbody>{''.join(shared_rows) or '<tr><td colspan="5">No overlapping benchmarks evaluated yet.</td></tr>'}</tbody>
+        </table>
+      </div>
+    </section>
+    <section class="seo-card">
+      <h2>Quick Answers</h2>
+      <dl class="seo-qa">{''.join(f'<dt>{esc(q)}</dt><dd>{esc(a)}</dd>' for q, a in qa)}</dl>
+    </section>
+    {f'<section class="seo-card"><h2>More Frontier Model Comparisons</h2><div class="seo-cta-row">{related_html}</div></section>' if related_html else ''}
+    """
+    return 200, "text/html; charset=utf-8", render_shell(
+        f"{ma['name']} vs {mb['name']} — Benchmarks & Pricing Comparison | ML News",
+        f"Head-to-head comparison of {ma['name']} ({ma['provider']}) vs {mb['name']} ({mb['provider']}): {leader_summary} across {len(shared_slugs)} shared benchmarks plus live API pricing.",
+        f"/compare/{canon_slug}",
+        body,
+        active_nav="compare",
+        jsonld_blocks=[_faq_jsonld(qa)],
     )
 
 
@@ -1449,4 +1849,8 @@ def dispatch_seo_request(path: str, conn: sqlite3.Connection, ml_mod: Any) -> Op
         return render_models_hub(conn, ml_mod)
     if p.startswith("/model/"):
         return render_model_page(conn, ml_mod, p.split("/model/", 1)[1])
+    if p == "/compare":
+        return render_compare_hub(conn, ml_mod)
+    if p.startswith("/compare/"):
+        return render_compare_page(conn, ml_mod, p.split("/compare/", 1)[1])
     return None
