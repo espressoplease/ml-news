@@ -3208,16 +3208,6 @@
         var row = buildListenRow(hl.textContent, showName, href);
         var host = card.querySelector('.feed-content') || card.querySelector('.feed-body');
         if (row && host) host.appendChild(row);
-      } else if (isEdu && isVideoUrl(href)) {
-        var subRow = card.querySelector('.feed-foot, .feed-sub');
-        if (subRow && !subRow.querySelector('.ml-video-pill')) {
-          var badge = document.createElement('span');
-          badge.className = 'ml-video-pill';
-          badge.textContent = '▶ Video';
-          var topicRow = subRow.querySelector('.feed-topic-row');
-          if (topicRow) subRow.insertBefore(badge, topicRow);
-          else subRow.appendChild(badge);
-        }
       }
     }
     var fat = root.querySelector ? root.querySelector('table.fatitem') : null;
