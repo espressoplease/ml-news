@@ -15552,11 +15552,14 @@ html[data-theme="dark"] .ml-feed-pill.is-systems   { background: rgba(148, 163, 
     flex-shrink: 0;
   }
 
-  /* Collapsed mobile row: uniform quiet 11px register + visible Spotify/Apple links on podcasts */
+  /* Collapsed mobile row: single-line nowrap except podcast rows with Spotify/Apple links */
   .feed-card:not(.is-mob-expanded) .feed-foot {
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important;
     gap: 5px !important;
     margin-top: 4.5px !important;
+  }
+  .feed-card:not(.is-mob-expanded) .feed-foot:has(.pod-listen-row) {
+    flex-wrap: wrap !important;
   }
   .feed-card:not(.is-mob-expanded) .feed-foot > *:not(.mob-cat-pill):not(.ml-feed-pill):not(.feed-foot-link):not(.rk-save-btn):not(.feed-topic-row):not(.pod-listen-row):not(.mob-age):not(.mob-more-btn) {
     display: none !important;
