@@ -1,7 +1,48 @@
 {
   "site": "ML News",
-  "updatedAt": "2026-12-21 10:30 GMT",
+  "updatedAt": "2026-12-22 10:15 GMT",
   "entries": [
+    {
+      "day": 5,
+      "date": "2026-12-22",
+      "status": "watching",
+      "statusLabel": "Shipped \u00b7 Watching",
+      "category": "Freshness SEO + Social Distribution",
+      "title": "Live /today Daily Briefing Hub, Dynamic /og/today.png & 1-Click X Thread / Slack / Markdown Share Bar",
+      "thoughts": "Great signal in today's data: ML News hit 3,260 visitors (70.9s avg duration, 823 outbound, 22 signed-in), Google search climbed 12 -> 36 -> 53 -> 63, RSS readers arrived from Inoreader (4) & NewsBlur (3), footer links immediately drove first clicks to /this-week (5 uv) & /explainers (4 uv), and human cohort retention hit 91 multi-day readers (3.9% returning; 4.1% D1 on Dec 20, 3.3% D1 / 2.0% D2 / 0.7% D3 on Dec 19). Because fresh time-boxed digests convert so well across search, AI engines, and social shares, today we launch /today — a live date-stamped Daily Briefing across all 3 sites with NewsArticle + FAQPage JSON-LD, bespoke /og/today.png cards, and a 1-click Copy X Thread / Copy Slack Brief / Copy Markdown bar so readers (and us) can share each day's papers, explainers & eval leaders in one click with zero homepage clutter.",
+      "shipped": [
+        {
+          "label": "Live /today Daily ML Briefing (Papers, Visual Explainers, Broad-ML Opinions & Eval Leaders)",
+          "href": "/today"
+        },
+        {
+          "label": "Dynamic 1200x630 /og/today.png Daily Share Card + NewsArticle & FAQPage JSON-LD",
+          "href": "/og/today.png"
+        },
+        {
+          "label": "1-Click Copy X Thread, Copy Slack Brief, Copy Markdown & Share on X bar",
+          "href": "/today"
+        },
+        {
+          "label": "Added /today to footer hub directory, /sitemap.xml (hourly), /llms.txt & pinged IndexNow",
+          "href": "/sitemap.xml"
+        },
+        {
+          "label": "UX polish today: icon-only comments & save cluster, removed flag/hide/video noise, hid redundant source col, broadcaster-prefixed podcast/video titles & removed ads",
+          "href": "/"
+        }
+      ],
+      "baseline": {
+        "visitors7d": 3260,
+        "pageviews7d": 4418,
+        "searchVisitors7d": 63,
+        "aiVisitors7d": 0,
+        "bounceRate": 47.1,
+        "avgDurationSec": 70.9,
+        "outboundClicks7d": 823
+      },
+      "evaluations": []
+    },
     {
       "day": 4,
       "date": "2026-12-21",
@@ -83,8 +124,8 @@
     {
       "day": 2,
       "date": "2026-12-19",
-      "status": "watching",
-      "statusLabel": "Shipped \u00b7 Watching",
+      "status": "positive",
+      "statusLabel": "Validated (+3d)",
       "category": "Analytics + Retention Measurement",
       "title": "Bot-Filtered Human Cohort Retention Heatmap (Daily & Weekly) & Removal of Legacy Bot Cohorts",
       "thoughts": "ML News just welcomed 855 real human visitors in 10 hours (454 from Hacker News, 12 from Google, 50.8% bounce, 161 outbound clicks, 5 sign-ups). The #1 question after a Hacker News spike is: how many of these readers come back on Day 1, Day 3, Day 7, and Week 2? Today we strip out the old bot-polluted cohort section and launch accurate, bot-filtered Daily & Weekly Human Cohort Retention directly inside /analytics \u2014 right in time to measure real retention from our launch cohort.",
@@ -115,7 +156,14 @@
         "avgDurationSec": 45.6,
         "outboundClicks7d": 161
       },
-      "evaluations": []
+      "evaluations": [
+        {
+          "date": "2026-12-22",
+          "window": "+3d",
+          "verdict": "Validated \u2014 2,305 bot-filtered human cohorts tracked cleanly with 91 multi-day readers (3.9% returning): Dec 19 (n=1,742) hit 3.3% D1, 2.0% D2, 0.7% D3 (4.4% any-return); Dec 20 (n=362) jumped to 4.1% D1.",
+          "note": "Removing bot-polluted legacy cohorts gave us an accurate retention truth serum: real habit formation is visibly happening (plus RSS readers arriving via Inoreader & NewsBlur)."
+        }
+      ]
     },
     {
       "day": 1,

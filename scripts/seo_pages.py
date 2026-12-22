@@ -246,6 +246,7 @@ def render_shell(
     og_img = f"{SITE_URL}{og_image_path}"
     nav_items = [
         ("/", "Live Feed", ""),
+        ("/today", "Today", "today"),
         ("/this-week", "This Week", "week"),
         ("/explainers", "Explainers", "explainers"),
         ("/evals", "Evals", "evals"),
@@ -350,6 +351,7 @@ def render_sitemap_xml(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str,
     today = datetime.date.today().isoformat()
     urls: list[tuple[str, str, str]] = [
         ("/", "1.0", "hourly"),
+        ("/today", "0.95", "hourly"),
         ("/this-week", "0.95", "daily"),
         ("/explainers", "0.95", "daily"),
         ("/evals", "0.95", "daily"),
@@ -413,6 +415,7 @@ def render_llms_txt(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, st
         "",
         "## Key Hubs",
         f"- [Live Front Page & Interactive Explorer]({SITE_URL}/)",
+        f"- [Today in ML — Live Daily Briefing]({SITE_URL}/today)",
         f"- [This Week in ML — Weekly Digest]({SITE_URL}/this-week)",
         f"- [Visual ML Paper Explainers Library (SmallDocs 5-Slide Decks)]({SITE_URL}/explainers)",
         f"- [All 20 LLM Benchmarks]({SITE_URL}/evals)",
@@ -1570,6 +1573,160 @@ def render_explainers_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, s
     )
 
 
+def render_today(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
+    arts = fetch_arc_articles()
+    today_dt = datetime.date.today()
+    today_iso = today_dt.isoformat()
+    today_label = today_dt.strftime("%b %d, %Y").replace(" 0", " ")
+    cutoff_36h = time.time() - 36 * 3600
+    recent = [a for a in arts if int(a.get("time") or 0) >= cutoff_36h] or arts[:15]
+    recent.sort(key=lambda x: int(x.get("time") or 0), reverse=True)
+
+    papers = [a for a in recent if a.get("category") == "paper" or "paper" in (a.get("tags") or [])]
+    explainers = [a for a in recent if _explainer_of(a).startswith("https://smalldocs.org/p/")]
+    other = [a for a in recent if a not in papers]
+
+    evals_data = ml_mod.query_all_evals(conn, range_key="1y")
+    evals = evals_data.get("evals") or []
+    traffic = ml_mod.query_traffic(conn, range_key="1y")
+    tsum = traffic.get("summary") or {}
+
+    def _row(a: dict[str, Any]) -> str:
+        t = str(a.get("title") or "").strip()
+        u = str(a.get("url") or "").strip()
+        src = str(a.get("source") or "").strip()
+        cat = str(a.get("category") or "ml").strip()
+        expl = _explainer_of(a)
+        discuss = f'<a href="/item?id={a["id"]}">Discuss</a>' if a.get("id") else ""
+        expl_btn = (
+            f'<a class="seo-sdoc-btn" href="{esc(with_ref(expl))}" target="_blank" rel="noopener">5-Slide Explainer ↗</a>'
+            if expl.startswith("https://smalldocs.org/p/")
+            else ""
+        )
+        return (
+            '<div class="seo-row-card"><div>'
+            f'<div class="seo-row-title"><a href="{esc(with_ref(u))}" target="_blank" rel="noopener">{esc(t)}</a></div>'
+            f'<div class="seo-row-meta"><span class="seo-pill">{esc(cat)}</span><span>{esc(src)}</span>{discuss}</div>'
+            f'</div>{expl_btn}</div>'
+        )
+
+    eval_rows = []
+    for ev in evals[:6]:
+        ld = ev.get("leader") or {}
+        op = ev.get("openLeader") or {}
+        op_cell = f'<a href="/model/{esc(op.get("modelSlug", ""))}">{esc(op.get("modelName", ""))}</a> ({esc(op.get("scoreDisplay", ""))})' if op.get("modelName") else "—"
+        eval_rows.append(
+            f'<tr><td><a href="/eval/{esc(ev["slug"])}"><strong>{esc(ev["shortName"])}</strong></a></td>'
+            f'<td><a href="/model/{esc(ld.get("modelSlug", ""))}">{esc(ld.get("modelName", "—"))}</a> ({esc(ld.get("scoreDisplay", ""))})</td>'
+            f'<td>{op_cell}</td></tr>'
+        )
+
+    top_ev = evals[0] if evals else {}
+    top_ld = top_ev.get("leader") or {}
+    x_lines = [
+        f"Today in ML ({today_label}) on ML News:",
+        "",
+    ]
+    for i, a in enumerate(recent[:5], 1):
+        ex = f" + 5-slide explainer" if _explainer_of(a).startswith("https://smalldocs.org/p/") else ""
+        x_lines.append(f"{i}/ {a.get('title')} ({a.get('category') or 'ml'}{ex})")
+    if top_ev:
+        x_lines.append("")
+        x_lines.append(f"Latest #1 eval leader: {top_ld.get('modelName', '')} leads {top_ev.get('shortName', '')} at {top_ld.get('scoreDisplay', '')}.")
+    x_lines.append(f"\nFull live briefing + visual explainers: {SITE_URL}/today")
+    x_thread = "\n".join(x_lines)
+
+    slack_lines = [f"*Today in ML ({today_label})* — {len(recent)} curated stories · {len(explainers)} visual explainers"]
+    for a in recent[:6]:
+        ex = f" | <{_explainer_of(a)}|5-Slide Explainer>" if _explainer_of(a).startswith("https://smalldocs.org/p/") else ""
+        slack_lines.append(f"• <{a.get('url')}|{a.get('title')}> ({a.get('category') or 'ml'}){ex}")
+    slack_lines.append(f"Full briefing: {SITE_URL}/today")
+    slack_brief = "\n".join(slack_lines)
+
+    md_brief = "\n".join(
+        [f"## Today in ML ({today_label}) — ML News", ""]
+        + [
+            f"- [{a.get('title')}]({a.get('url')}) ({a.get('category') or 'ml'})"
+            + (f" — [5-Slide Explainer]({_explainer_of(a)})" if _explainer_of(a).startswith("https://smalldocs.org/p/") else "")
+            for a in recent[:8]
+        ]
+        + [f"\nLive daily briefing: {SITE_URL}/today"]
+    )
+    x_href = f"https://x.com/intent/tweet?text={quote(f'Today in ML ({today_label}): {len(recent)} curated papers, opinions & live evals on ML News')}&url={quote(f'{SITE_URL}/today')}"
+    share_bar = (
+        '<div class="seo-share-bar">'
+        f'<button type="button" class="seo-share-btn" data-copy-text="{esc(x_thread)}">Copy X Thread</button>'
+        f'<button type="button" class="seo-share-btn" data-copy-text="{esc(slack_brief)}">Copy Slack Brief</button>'
+        f'<button type="button" class="seo-share-btn" data-copy-text="{esc(md_brief)}">Copy Markdown</button>'
+        f'<a class="seo-share-btn" href="{esc(x_href)}" target="_blank" rel="noopener" data-no-ref="1">Share on X ↗</a>'
+        '</div>'
+    )
+
+    qa = [
+        (
+            f"What are the top machine learning stories today ({today_label})?",
+            f"Today's ML News briefing highlights {len(recent)} curated stories including " + "; ".join(str(a.get("title") or "") for a in recent[:4]) + ".",
+        ),
+        (
+            "Which frontier LLM evals changed leadership most recently?",
+            f"{top_ev.get('shortName', 'Frontier benchmarks')} is led by {top_ld.get('modelName', 'the current leader')} ({top_ld.get('scoreDisplay', '')}), alongside {len(evals)} live benchmarks tracked on ML News.",
+        ),
+    ]
+    news_ld = _jsonld_script({
+        "@context": "https://schema.org",
+        "@type": "NewsArticle",
+        "headline": f"Today in Machine Learning — {today_label}",
+        "datePublished": f"{today_iso}T09:00:00Z",
+        "dateModified": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "mainEntityOfPage": f"{SITE_URL}/today",
+        "image": [f"{SITE_URL}/og/today.png"],
+        "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
+    })
+
+    body = f"""
+    <div class="seo-crumbs"><a href="/">ML News</a> / Today</div>
+    <section class="seo-hero">
+      <div style="margin-bottom:8px"><span class="seo-pill is-open">Daily Briefing</span> <span class="seo-pill">{esc(today_label)}</span></div>
+      <h1>Today in Machine Learning — {esc(today_label)}</h1>
+      <p class="seo-lead">Today's newly published arXiv papers with 5-slide visual SmallDocs explainers, broad-ML researcher essays, systems guides, and live frontier eval leaders.</p>
+      <div class="seo-cta-row">
+        <a class="seo-btn" href="/">Open Live ML Feed →</a>
+        <a class="seo-btn is-soft" href="/this-week">This Week Digest</a>
+        <a class="seo-btn is-soft" href="/compare">Compare Models</a>
+      </div>
+      {share_bar}
+    </section>
+    <div class="seo-kpis">
+      <div class="seo-kpi"><div class="seo-kpi-v">{len(recent)}</div><div class="seo-kpi-k">Fresh Stories (Today)</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{len(explainers)}</div><div class="seo-kpi-k">Visual Explainers Ready</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{len(evals)}</div><div class="seo-kpi-k">Live Frontier Evals</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{esc(tsum.get('totalTokensDisplay') or '—')}</div><div class="seo-kpi-k">OpenRouter Weekly Tokens</div></div>
+    </div>
+    {f'<section class="seo-card"><h2>Papers &amp; Visual Explainers Today ({len(papers)})</h2><div class="seo-list">{"".join(_row(a) for a in papers[:10])}</div></section>' if papers else ''}
+    <section class="seo-card">
+      <h2>Opinions, Systems, Releases &amp; Podcasts Today ({len(other)})</h2>
+      <div class="seo-list">{"".join(_row(a) for a in other[:12]) or '<p>Fresh stories sync daily at 08:35 UTC.</p>'}</div>
+    </section>
+    <section class="seo-card">
+      <h2>Latest Frontier Eval Leaders</h2>
+      <div style="overflow-x:auto"><table class="seo-table"><thead><tr><th>Benchmark</th><th>#1 Overall</th><th>#1 Open Weights</th></tr></thead><tbody>{"".join(eval_rows)}</tbody></table></div>
+    </section>
+    <section class="seo-card">
+      <h2>Quick Answers</h2>
+      <dl class="seo-qa">{"".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in qa)}</dl>
+    </section>
+    """
+    return 200, "text/html; charset=utf-8", render_shell(
+        f"Today in ML ({today_label}) — Papers, Visual Explainers & Live Evals | ML News",
+        f"Daily machine learning briefing for {today_label}: {len(recent)} curated ML stories, {len(explainers)} visual 5-slide paper explainers, and live frontier eval leaders.",
+        "/today",
+        body,
+        active_nav="today",
+        jsonld_blocks=[news_ld, _faq_jsonld(qa)],
+        og_image_path="/og/today.png",
+    )
+
+
 def render_this_week(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
     arts = fetch_arc_articles()
     cutoff = time.time() - 7 * 86400
@@ -1703,6 +1860,19 @@ def render_og_image(path: str, conn: sqlite3.Connection, ml_mod: Any) -> Optiona
         png = og_cards.render_default_card(len(evals), int(model_cnt or 0), expl_cnt, top_lab)
         return (200, "image/png", png) if png else None
 
+    if path == "/og/today.png":
+        arts = fetch_arc_articles()
+        cutoff = time.time() - 36 * 3600
+        recent = [a for a in arts if int(a.get("time") or 0) >= cutoff] or arts[:15]
+        papers = [a for a in recent if a.get("category") == "paper" or "paper" in (a.get("tags") or [])]
+        explainers = [a for a in recent if _explainer_of(a).startswith("https://smalldocs.org/p/")]
+        opinions = [a for a in recent if a.get("category") == "opinion" or "opinion" in (a.get("tags") or [])]
+        today_label = datetime.date.today().strftime("%b %d, %Y").replace(" 0", " ")
+        evals = (ml_mod.query_all_evals(conn, range_key="1y").get("evals") or [])[:3]
+        highlights = [f"{ev['shortName']}: #1 {(ev.get('leader') or {}).get('modelName', 'N/A')} ({(ev.get('leader') or {}).get('scoreDisplay', '')})" for ev in evals]
+        png = og_cards.render_this_week_card(f"Today · {today_label}", len(papers), len(explainers), len(opinions), highlights)
+        return (200, "image/png", png) if png else None
+
     if path == "/og/this-week.png":
         arts = fetch_arc_articles()
         cutoff = time.time() - 7 * 86400
@@ -1825,6 +1995,8 @@ def dispatch_seo_request(path: str, conn: sqlite3.Connection, ml_mod: Any) -> Op
         return render_rss("")
     if p.startswith("/rss/"):
         return render_rss(p.split("/rss/", 1)[1])
+    if p == "/today":
+        return render_today(conn, ml_mod)
     if p == "/this-week":
         return render_this_week(conn, ml_mod)
     if p == "/explainers":
