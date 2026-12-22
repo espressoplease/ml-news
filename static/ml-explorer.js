@@ -2957,9 +2957,19 @@
             : '';
           var itemLink = a.id ? ('<a class="feed-foot-link" href="/item?id=' + esc(a.id) + '">' + (a.comments ? (a.comments + ' comment' + (a.comments === 1 ? '' : 's')) : 'comments') + '</a>') : '';
           var age = relTime(a.time);
+          var dispTitle = (function () {
+            var t = String(a.title || '');
+            var src = String(a.source || '').replace(/\s*\((?:youtube|apple(?:\s+podcasts)?|spotify|podcast|video|audio)\)\s*$/i, '').trim();
+            var isGenericHost = /^(?:youtube\.com|youtu\.be|podcasts\.apple\.com|open\.spotify\.com|spotify\.com|overcast\.fm|pocketcasts\.com|transistor\.fm|simplecast\.com|megaphone\.fm|omny\.fm|anchor\.fm|vimeo\.com|medium\.com|substack\.com)$/i.test(dom);
+            if (!src || (!isGenericHost && cat !== 'podcast')) return t;
+            if (/^(?:podcast|podcasts|episode|video|youtube|apple podcasts|spotify|substack|medium|ml news)$/i.test(src)) return t;
+            var tl = t.toLowerCase(), sl = src.toLowerCase(), fw = sl.split(/\s+/)[0] || '';
+            if (tl.indexOf(sl) >= 0 || (fw.length >= 5 && tl.indexOf(fw) === 0)) return t;
+            return src + ': ' + t;
+          })();
           return '<article class="feed-card ml-board-card">' +
             '<div class="feed-card-inner">' +
-              '<div class="feed-hl"><a href="' + esc(a.url || ('/item?id=' + a.id)) + '" target="_blank" rel="noopener">' + esc(a.title) + '</a>' + explHtml + '</div>' +
+              '<div class="feed-hl"><a href="' + esc(a.url || ('/item?id=' + a.id)) + '" target="_blank" rel="noopener">' + esc(dispTitle) + '</a>' + explHtml + '</div>' +
               '<div class="feed-foot subline">' +
                 '<span class="ml-feed-pill is-' + esc(cat) + '">' + esc(cat) + '</span>' +
                 (dom ? '<span class="feed-dot"> · </span><span class="feed-foot-domain">' + esc(dom) + '</span>' : '') +
@@ -3139,7 +3149,7 @@
     var t = String(title || '').replace(/\s+/g, ' ').trim();
     if (t.indexOf(' | ') > 18) t = t.split(' | ')[0].trim();
     t = t.replace(/\s+[—–-]\s+(?:podcast|episode)$/i, '').replace(/["“”]/g, '').trim();
-    var show = String(showName || '').replace(/\s+/g, ' ').trim();
+    var show = String(showName || '').replace(/\s*\((?:youtube|apple(?:\s+podcasts)?|spotify|podcast|video|audio)\)\s*$/i, '').replace(/\s+/g, ' ').trim();
     if (show && /^(?:episode|podcast|guide|video|ml news)$/i.test(show)) show = '';
     var q = t;
     if (show && t.toLowerCase().indexOf(show.toLowerCase()) < 0) q = show + ' ' + t;
