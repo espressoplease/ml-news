@@ -2967,14 +2967,22 @@
             if (tl.indexOf(sl) >= 0 || (fw.length >= 5 && tl.indexOf(fw) === 0)) return t;
             return src + ': ' + t;
           })();
+          var catLabels = { paper: 'Paper', opinion: 'Opinion', systems: 'Systems', education: 'Education', podcast: 'Podcast', eval: 'Eval', release: 'Release' };
+          var catLabel = catLabels[cat] || (cat.charAt(0).toUpperCase() + cat.slice(1));
           return '<article class="feed-card ml-board-card">' +
             '<div class="feed-card-inner">' +
-              '<div class="feed-hl"><a href="' + esc(a.url || ('/item?id=' + a.id)) + '" target="_blank" rel="noopener">' + esc(dispTitle) + '</a>' + explHtml + '</div>' +
-              '<div class="feed-foot subline">' +
-                '<span class="ml-feed-pill is-' + esc(cat) + '">' + esc(cat) + '</span>' +
-                (dom ? '<span class="feed-dot"> · </span><span class="feed-foot-domain">' + esc(dom) + '</span>' : '') +
-                (age ? '<span class="feed-dot"> · </span><span>' + esc(age) + '</span>' : '') +
-                (itemLink ? '<span class="feed-dot"> · </span>' + itemLink : '') +
+              '<div class="feed-body"><div class="feed-content">' +
+                '<div class="feed-hl"><a href="' + esc(a.url || ('/item?id=' + a.id)) + '" target="_blank" rel="noopener">' + esc(dispTitle) + '</a></div>' +
+                '<div class="feed-foot subline">' +
+                  '<span class="feed-pill ml-feed-pill is-' + esc(cat) + ' mob-cat-pill">' + esc(catLabel) + '</span>' +
+                  (dom ? '<span class="feed-foot-domain">' + esc(dom) + '</span>' : '') +
+                  (itemLink ? '<span class="feed-dot"> · </span>' + itemLink : '') +
+                  explHtml +
+                '</div>' +
+              '</div></div>' +
+              '<div class="feed-meta-col">' +
+                '<span class="feed-pill ml-feed-pill is-' + esc(cat) + '">' + esc(catLabel) + '</span>' +
+                (age ? '<div class="feed-meta-bot"><span class="age feed-meta-age">' + esc(age) + '</span></div>' : '') +
               '</div>' +
             '</div>' +
           '</article>';
@@ -3216,8 +3224,21 @@
         var showEl = card.querySelector('.feed-meta-sub');
         var showName = showEl ? showEl.textContent : '';
         var row = buildListenRow(hl.textContent, showName, href);
-        var host = card.querySelector('.feed-content') || card.querySelector('.feed-body');
-        if (row && host) host.appendChild(row);
+        var foot = card.querySelector('.feed-foot');
+        if (row && foot) {
+          row.classList.add('is-inline-foot');
+          var moreBtn = foot.querySelector('.mob-more-btn');
+          var mobAge = foot.querySelector('.mob-age');
+          var anchor = mobAge || moreBtn;
+          if (anchor && anchor.parentNode === foot) {
+            foot.insertBefore(row, anchor);
+          } else {
+            foot.appendChild(row);
+          }
+        } else {
+          var host = card.querySelector('.feed-content') || card.querySelector('.feed-body');
+          if (row && host) host.appendChild(row);
+        }
       }
     }
     var fat = root.querySelector ? root.querySelector('table.fatitem') : null;

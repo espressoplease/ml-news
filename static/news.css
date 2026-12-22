@@ -14938,7 +14938,7 @@ html[data-theme="dark"] .footer-hub-row a:hover {
     line-height: 1 !important;
     min-width: 0 !important;
   }
-  .feed-card:not(.is-mob-expanded) .feed-foot > *:not(.feed-foot-link):not(.rk-save-btn):not(.feed-topic-row):not(.mob-age):not(.mob-more-btn) {
+  .feed-card:not(.is-mob-expanded) .feed-foot > *:not(.mob-cat-pill):not(.ml-feed-pill):not(.feed-foot-link):not(.rk-save-btn):not(.feed-topic-row):not(.mob-age):not(.mob-more-btn) {
     display: none !important;
   }
   .feed-card:not(.is-mob-expanded) .feed-foot .rk-save-btn {
@@ -15041,5 +15041,566 @@ html[data-theme="dark"] .footer-hub-row a:hover {
   }
   html[data-theme="dark"] .feed-card:not(.is-mob-expanded) .mob-age {
     color: #8490aa;
+  }
+}
+
+/* =========================================================================
+   CONNECTED HIGH-DENSITY EDITORIAL STREAM (LOCALHOST PROTOTYPE)
+   - Unified hairline-separated list (no floating card gaps)
+   - Tighter rhythm for more stories above the fold (desktop & mobile)
+   - Colored category pills ALWAYS visible on both desktop and mobile
+   ========================================================================= */
+.mob-cat-pill {
+  display: none;
+}
+
+/* Tighten intro & filter bar vertical dead air slightly */
+.feed-intro {
+  margin: 0 0 10px !important;
+  padding: 0 0 10px !important;
+}
+.feed-intro-desc {
+  margin: 0 0 8px !important;
+  font-size: 13.5px !important;
+  line-height: 1.4 !important;
+}
+.uf-shell {
+  margin-top: 8px !important;
+}
+
+/* Remove floating card gaps and table row seams — unify into a crisp connected sheet */
+#bigbox > td > table:has(td.feed-card-cell) {
+  border-collapse: collapse !important;
+  border-spacing: 0 !important;
+}
+#bigbox > td > table > tbody > tr.spacer,
+tr.athing.submission + tr.spacer {
+  display: none !important;
+  height: 0 !important;
+}
+tr.athing.submission > td.feed-card-cell {
+  padding: 0 !important;
+}
+
+.feed-card {
+  gap: 8px;
+  padding: 9.5px 13px 9.5px 6px;
+  background: #ffffff;
+  border: 0;
+  border-left: 1px solid #dfe2ec;
+  border-right: 1px solid #dfe2ec;
+  border-bottom: 1px solid #eceef5;
+  border-radius: 0;
+  box-shadow: none !important;
+  transition: background-color 100ms ease;
+}
+.feed-card:hover {
+  background: #f6f8fc;
+  border-color: #dfe2ec;
+  border-bottom-color: #e4e7f2;
+  box-shadow: none !important;
+}
+
+/* Top border + top corners on the first visible article row */
+tr.athing.submission:not([style*="display: none"]) > td.feed-card-cell > .feed-card {
+  border-top: 1px solid #dfe2ec;
+  border-top-left-radius: 10px;
+  border-top-right-radius: 10px;
+}
+tr.athing.submission:not([style*="display: none"]) ~ tr.athing.submission > td.feed-card-cell > .feed-card {
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+/* Bottom border + bottom corners on the last visible article row */
+tr.athing.submission:not([style*="display: none"]):not(:has(~ tr.athing.submission:not([style*="display: none"]))) > td.feed-card-cell > .feed-card {
+  border-bottom: 1px solid #dfe2ec;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+}
+
+/* Compact upvote stub */
+.feed-card .feed-stub {
+  flex: 0 0 32px;
+  width: 32px;
+  min-height: 28px;
+  padding: 2px 2px;
+  gap: 1px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+.feed-card .feed-stub-ico {
+  width: 10px;
+  height: 10px;
+}
+.feed-card .feed-vote-count {
+  font-size: 11px;
+}
+
+/* Larger crisp headlines + calm, uniform-size metadata sub-row */
+.feed-card-inner {
+  gap: 12px;
+}
+.feed-hl,
+.feed-hl.titleline,
+.feed-hl.titleline > a {
+  font-size: 15.5px !important;
+  line-height: 1.32 !important;
+  letter-spacing: -0.012em;
+}
+.feed-foot {
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.25;
+  gap: 3px 6px;
+  color: #70778c;
+}
+.feed-foot-domain,
+.feed-foot-domain a {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #676e83;
+}
+.feed-foot .feed-fav {
+  width: 13px;
+  height: 13px;
+  opacity: 0.88;
+}
+.feed-comment-btn,
+.rk-save-btn {
+  opacity: 0.78;
+}
+.feed-comment-btn:hover,
+.rk-save-btn:hover,
+.rk-save-btn.is-saved {
+  opacity: 1;
+}
+.feed-comment-btn .feed-act-cnt {
+  font-size: 11.5px;
+}
+
+/* Uniform 11.5px, quiet & cohesive topic / explainer / podcast pills */
+.feed-topic-pill {
+  padding: 1px 6px !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  border-radius: 5px !important;
+  background: rgba(100, 110, 135, 0.055) !important;
+  border: 1px solid rgba(100, 110, 135, 0.16) !important;
+  color: #5e667a !important;
+}
+.feed-topic-pill:hover {
+  background: rgba(100, 110, 135, 0.11) !important;
+  border-color: rgba(100, 110, 135, 0.26) !important;
+  color: #2f3545 !important;
+}
+html[data-theme="dark"] .feed-topic-pill {
+  background: rgba(148, 163, 184, 0.08) !important;
+  border-color: rgba(148, 163, 184, 0.18) !important;
+  color: #9ba6be !important;
+}
+html[data-theme="dark"] .feed-topic-pill:hover {
+  background: rgba(148, 163, 184, 0.15) !important;
+  color: #dce4f5 !important;
+}
+
+.feed-foot .ml-sdoc-pill {
+  padding: 1px 7px !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  border-radius: 5px !important;
+  background: rgba(37, 99, 235, 0.06) !important;
+  border-color: rgba(37, 99, 235, 0.18) !important;
+  color: rgba(29, 78, 216, 0.88) !important;
+}
+.feed-foot .ml-sdoc-pill:hover {
+  background: rgba(37, 99, 235, 0.12) !important;
+  border-color: rgba(37, 99, 235, 0.32) !important;
+  color: #1d4ed8 !important;
+}
+html[data-theme="dark"] .feed-foot .ml-sdoc-pill {
+  background: rgba(59, 130, 246, 0.10) !important;
+  border-color: rgba(96, 165, 250, 0.22) !important;
+  color: rgba(147, 197, 253, 0.88) !important;
+}
+html[data-theme="dark"] .feed-foot .ml-sdoc-pill:hover {
+  background: rgba(59, 130, 246, 0.18) !important;
+  color: #bfdbfe !important;
+}
+
+/* Inline compact, softer & semi-transparent Spotify / Apple Podcasts pills */
+.feed-foot .pod-listen-row.is-inline-foot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 0 1px;
+}
+.feed-foot .pod-listen-row.is-inline-foot .pod-listen-lbl {
+  display: none;
+}
+.feed-foot .pod-listen-row.is-inline-foot .pod-listen-pill {
+  padding: 1px 6.5px !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  border-radius: 5px !important;
+  gap: 4px;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, opacity 120ms ease;
+}
+.feed-foot .pod-listen-row.is-inline-foot .pod-listen-pill svg {
+  width: 11px;
+  height: 11px;
+  opacity: 0.78;
+}
+.feed-foot .pod-listen-row.is-inline-foot .pod-listen-pill:hover svg {
+  opacity: 1;
+}
+.feed-foot .pod-listen-row.is-inline-foot .pod-listen-pill.is-spotify {
+  background: rgba(22, 163, 74, 0.055) !important;
+  border-color: rgba(22, 163, 74, 0.17) !important;
+  color: rgba(21, 115, 62, 0.84) !important;
+}
+.feed-foot .pod-listen-row.is-inline-foot .pod-listen-pill.is-spotify:hover {
+  background: rgba(22, 163, 74, 0.12) !important;
+  border-color: rgba(22, 163, 74, 0.30) !important;
+  color: #15733e !important;
+}
+.feed-foot .pod-listen-row.is-inline-foot .pod-listen-pill.is-apple {
+  background: rgba(124, 58, 237, 0.05) !important;
+  border-color: rgba(124, 58, 237, 0.16) !important;
+  color: rgba(101, 48, 184, 0.84) !important;
+}
+.feed-foot .pod-listen-row.is-inline-foot .pod-listen-pill.is-apple:hover {
+  background: rgba(124, 58, 237, 0.11) !important;
+  border-color: rgba(124, 58, 237, 0.28) !important;
+  color: #6530b8 !important;
+}
+html[data-theme="dark"] .feed-foot .pod-listen-row.is-inline-foot .pod-listen-pill.is-spotify {
+  background: rgba(34, 197, 94, 0.08) !important;
+  border-color: rgba(74, 222, 128, 0.18) !important;
+  color: rgba(134, 239, 172, 0.82) !important;
+}
+html[data-theme="dark"] .feed-foot .pod-listen-row.is-inline-foot .pod-listen-pill.is-spotify:hover {
+  background: rgba(34, 197, 94, 0.16) !important;
+  color: #86efac !important;
+}
+html[data-theme="dark"] .feed-foot .pod-listen-row.is-inline-foot .pod-listen-pill.is-apple {
+  background: rgba(168, 85, 247, 0.08) !important;
+  border-color: rgba(192, 132, 252, 0.18) !important;
+  color: rgba(216, 180, 254, 0.82) !important;
+}
+html[data-theme="dark"] .feed-foot .pod-listen-row.is-inline-foot .pod-listen-pill.is-apple:hover {
+  background: rgba(168, 85, 247, 0.16) !important;
+  color: #d8b4fe !important;
+}
+
+/* Right-hand colored tag rail: single tight horizontal row [COLORED PILL] [AGE] */
+.feed-meta-col {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  max-width: none;
+  flex-shrink: 0;
+}
+.feed-pill {
+  padding: 2px 7px;
+  font-size: 10.5px;
+  line-height: 1.22;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+.feed-meta-bot {
+  width: auto;
+  min-width: 24px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+.feed-meta-age,
+.feed-meta-age a {
+  font-size: 11px;
+  color: #8f96ad;
+}
+
+/* Client-rendered category tabs (.ml-board-list) use the exact same connected sheet */
+.ml-board-list {
+  gap: 0 !important;
+  border: 1px solid #e1e4ee;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+}
+.ml-board-card {
+  border: 0 !important;
+  border-bottom: 1px solid #eef0f6 !important;
+  border-radius: 0 !important;
+  padding: 7px 12px !important;
+  background: #ffffff;
+}
+.ml-board-card:last-child {
+  border-bottom: 0 !important;
+}
+.ml-board-card:hover {
+  background: #f7f8fc;
+}
+.ml-board-card .feed-card-inner {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Visited & keyboard-focus inside connected sheet */
+.feed-card.is-visited-card {
+  background: #fafbfd;
+  border-left-color: #e1e4ee;
+  border-right-color: #e1e4ee;
+  border-bottom-color: #eef0f6;
+}
+.feed-card.is-kb-focus {
+  border-radius: 0;
+  outline: 2px solid #3b82f6;
+  outline-offset: -2px;
+  position: relative;
+  z-index: 2;
+}
+
+/* Dark mode for connected hairline stream */
+html[data-theme="dark"] .feed-card {
+  background: #151a26 !important;
+  border-left-color: #252e42 !important;
+  border-right-color: #252e42 !important;
+  border-bottom-color: #1f2738 !important;
+}
+html[data-theme="dark"] .feed-card:hover {
+  background: #1a2132 !important;
+  border-left-color: #252e42 !important;
+  border-right-color: #252e42 !important;
+  border-bottom-color: #28334a !important;
+}
+html[data-theme="dark"] tr.athing.submission:not([style*="display: none"]) > td.feed-card-cell > .feed-card {
+  border-top-color: #252e42 !important;
+}
+html[data-theme="dark"] tr.athing.submission:not([style*="display: none"]):not(:has(~ tr.athing.submission:not([style*="display: none"]))) > td.feed-card-cell > .feed-card {
+  border-bottom-color: #252e42 !important;
+}
+html[data-theme="dark"] .feed-card.is-visited-card {
+  background: #121722 !important;
+}
+html[data-theme="dark"] .ml-board-list {
+  border-color: #252e42;
+  background: #151a26;
+}
+html[data-theme="dark"] .ml-board-card {
+  background: #151a26 !important;
+  border-bottom-color: #1f2738 !important;
+}
+html[data-theme="dark"] .ml-board-card:hover {
+  background: #1a2132 !important;
+}
+html[data-theme="dark"] .ml-feed-pill.is-paper     { background: rgba(99, 102, 241, 0.22); color: #a5b4fc; border-color: rgba(129, 140, 248, 0.35); }
+html[data-theme="dark"] .ml-feed-pill.is-release   { background: rgba(16, 185, 129, 0.20); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.35); }
+html[data-theme="dark"] .ml-feed-pill.is-eval      { background: rgba(245, 158, 11, 0.20); color: #fcd34d; border-color: rgba(251, 191, 36, 0.35); }
+html[data-theme="dark"] .ml-feed-pill.is-systems   { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; border-color: rgba(148, 163, 184, 0.32); }
+
+/* Mobile: slim top strip + connected hairline list + ALWAYS-VISIBLE colored category pills */
+@media only screen and (max-width: 680px) {
+  /* Slimmer, narrower, lower-padding collapsed mobile Evals strip */
+  .ml-strip {
+    padding: 0 !important;
+    border-radius: 10px !important;
+  }
+  .ml-mob-collapsed {
+    padding: 6px 8px 6px !important;
+  }
+  .ml-mob-bar {
+    gap: 6px !important;
+    margin-bottom: 5px !important;
+  }
+  .ml-mob-dot {
+    width: 6px !important;
+    height: 6px !important;
+  }
+  .ml-mob-title {
+    font-size: 12px !important;
+  }
+  .ml-mob-meta {
+    font-size: 11px !important;
+  }
+  .ml-mob-toggle {
+    padding: 2.5px 8px !important;
+    font-size: 11px !important;
+    border-radius: 7px !important;
+  }
+  .ml-mob-rail {
+    gap: 6px !important;
+    padding: 0 12px 2px 0 !important;
+  }
+  .ml-mob-chip {
+    min-width: 138px !important;
+    max-width: 164px !important;
+    padding: 5px 7px !important;
+    gap: 2px !important;
+    border-radius: 8px !important;
+  }
+  .ml-mob-chip-top {
+    gap: 4px !important;
+  }
+  .ml-mob-chip-top .ml-cat-ico {
+    width: 17px !important;
+    height: 17px !important;
+    border-radius: 5px !important;
+  }
+  .ml-mob-chip-top .ml-cat-ico svg {
+    width: 10px !important;
+    height: 10px !important;
+  }
+  .ml-mob-chip-name {
+    font-size: 11.5px !important;
+  }
+  .ml-mob-chip-tests {
+    display: none !important;
+  }
+  .ml-mob-chip-score {
+    font-size: 13px !important;
+  }
+  .ml-mob-chip-delta {
+    font-size: 10px !important;
+  }
+  .ml-mob-chip-bot {
+    font-size: 10.5px !important;
+    gap: 4px !important;
+  }
+  .ml-mob-chip-bot svg,
+  .ml-mob-chip-bot img {
+    width: 12px !important;
+    height: 12px !important;
+  }
+  .ml-mob-chip-foot {
+    margin-top: 1px !important;
+    padding: 1.5px 5px !important;
+    font-size: 9.5px !important;
+    border-radius: 5px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .feed-intro {
+    margin: 0 0 8px !important;
+    padding: 0 0 8px !important;
+  }
+  .feed-intro-desc {
+    font-size: 12.5px !important;
+    margin: 0 0 6px !important;
+  }
+  .uf-shell {
+    margin-top: 6px !important;
+  }
+
+  tr.athing.submission > td.feed-card-cell {
+    padding: 0 !important;
+  }
+  .feed-card {
+    align-items: flex-start !important;
+    gap: 5px !important;
+    padding: 8.5px 10px 8.5px 5px !important;
+    border-radius: 0 !important;
+  }
+  tr.athing.submission:not([style*="display: none"]) > td.feed-card-cell > .feed-card {
+    border-top-left-radius: 9px !important;
+    border-top-right-radius: 9px !important;
+  }
+  tr.athing.submission:not([style*="display: none"]) ~ tr.athing.submission > td.feed-card-cell > .feed-card {
+    border-top-left-radius: 0 !important;
+    border-top-right-radius: 0 !important;
+  }
+  tr.athing.submission:not([style*="display: none"]):not(:has(~ tr.athing.submission:not([style*="display: none"]))) > td.feed-card-cell > .feed-card {
+    border-bottom-left-radius: 9px !important;
+    border-bottom-right-radius: 9px !important;
+  }
+
+  #bigbox > td > table > tbody > tr.spacer {
+    display: none !important;
+    height: 0 !important;
+  }
+  .feed-card .feed-stub {
+    flex: 0 0 26px !important;
+    width: 26px !important;
+    min-height: 24px !important;
+    padding: 2px 0 !important;
+  }
+  .feed-hl,
+  .feed-hl.titleline,
+  .feed-hl.titleline > a {
+    font-size: 14.75px !important;
+    line-height: 1.30 !important;
+  }
+
+  /* Show colored category pill inline on mobile ALWAYS (collapsed AND expanded) */
+  .feed-card .feed-foot > .mob-cat-pill,
+  .feed-card:not(.is-mob-expanded) .feed-foot > .mob-cat-pill,
+  .feed-card .feed-foot > .ml-feed-pill {
+    display: inline-flex !important;
+    align-items: center;
+    padding: 1.5px 6px !important;
+    font-size: 10.5px !important;
+    line-height: 1.2 !important;
+    border-radius: 4px !important;
+    max-width: 112px !important;
+    flex-shrink: 0;
+  }
+
+  /* Collapsed mobile row: uniform quiet 11px register */
+  .feed-card:not(.is-mob-expanded) .feed-foot {
+    gap: 5px !important;
+    margin-top: 4.5px !important;
+  }
+  .feed-card:not(.is-mob-expanded) .feed-foot > *:not(.mob-cat-pill):not(.ml-feed-pill):not(.feed-foot-link):not(.rk-save-btn):not(.feed-topic-row):not(.mob-age):not(.mob-more-btn) {
+    display: none !important;
+  }
+  .feed-card:not(.is-mob-expanded) .pod-listen-row,
+  .feed-card:not(.is-mob-expanded) .podcast-listen-row,
+  .feed-card:not(.is-mob-expanded) .vn-sub-meta-row {
+    display: none !important;
+  }
+  .feed-card:not(.is-mob-expanded) .feed-foot .feed-topic-pill:first-child {
+    max-width: 96px;
+    font-size: 11px !important;
+    padding: 1px 5.5px !important;
+  }
+  .feed-card:not(.is-mob-expanded) .mob-age {
+    font-size: 11px !important;
+  }
+  .mob-more-btn {
+    padding: 1.5px 6.5px !important;
+    font-size: 10.5px !important;
+  }
+
+  /* Expanded mobile row: keep colored pill in foot & reveal domain, Spotify/Apple, explainer, all topics without duplicating pill */
+  .feed-card.is-mob-expanded .feed-meta-col {
+    display: none !important;
+  }
+  .feed-card.is-mob-expanded .feed-foot {
+    margin-top: 5px !important;
+    gap: 4px 6px !important;
+    font-size: 11px !important;
+  }
+  .feed-card.is-mob-expanded .feed-foot-domain,
+  .feed-card.is-mob-expanded .feed-foot-domain a,
+  .feed-card.is-mob-expanded .feed-topic-pill,
+  .feed-card.is-mob-expanded .ml-sdoc-pill,
+  .feed-card.is-mob-expanded .pod-listen-pill {
+    font-size: 11px !important;
+  }
+  .feed-card.is-mob-expanded .mob-age {
+    display: inline-flex !important;
+    font: 500 11px/1.2 var(--font-mono, ui-monospace, monospace) !important;
+    color: #8b91a0;
+  }
+  .feed-card.is-mob-expanded .pod-listen-row.is-inline-foot {
+    display: inline-flex !important;
+    margin-left: 0;
   }
 }
