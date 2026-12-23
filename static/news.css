@@ -15439,9 +15439,6 @@ html[data-theme="dark"] .ml-feed-pill.is-systems   { background: rgba(148, 163, 
   .feed-card:not(.is-mob-expanded) .feed-foot:has(.pod-listen-row) {
     flex-wrap: wrap !important;
   }
-  .feed-card:not(.is-mob-expanded) .feed-foot > *:not(.mob-cat-pill):not(.ml-feed-pill):not(.feed-foot-link):not(.rk-save-btn):not(.feed-topic-row):not(.pod-listen-row):not(.mob-age):not(.mob-more-btn) {
-    display: none !important;
-  }
   .feed-card:not(.is-mob-expanded) .feed-foot > .pod-listen-row,
   .feed-card:not(.is-mob-expanded) .pod-listen-row.is-inline-foot {
     display: flex !important;
