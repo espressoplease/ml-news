@@ -1,7 +1,48 @@
 {
   "site": "ML News",
-  "updatedAt": "2026-12-22 10:15 GMT",
+  "updatedAt": "2026-12-23 10:15 GMT",
   "entries": [
+    {
+      "day": 6,
+      "date": "2026-12-23",
+      "status": "watching",
+      "statusLabel": "Shipped \u00b7 Watching",
+      "category": "Programmatic SEO + Retention RSS",
+      "title": "Curated ML Research Topic Hubs (/topics & /topic/<slug>), Per-Topic RSS Feeds & Feed Card Polish",
+      "thoughts": "ML News continues to lead the network on both volume and retention (3,356 7d visitors, 47.4% bounce, 76.2s avg duration, 106 multi-day human readers at 4.5% returning / 3.2% D1, 72 Google organic visitors, 100% of Dec 23 papers backed by public 5-slide SmallDocs explainers). Today we unlock long-tail ML search and specialist RSS retention by launching /topics + dedicated /topic/<slug> hubs (agents, robotics, inference, world-models, theory, vision, evals, interpretability, open-weights, safety, reasoning) featuring inline 5-slide SmallDocs explainer links, co-occurring related-topic chips, CollectionPage + FAQPage JSON-LD, and per-topic RSS feeds (/rss/topic/<slug>), alongside today's approved article card spacing & SmallDocs explainer pill sizing polish.",
+      "shipped": [
+        {
+          "label": "ML Research Topics Directory (/topics \u2014 20+ active ML areas with explainer counts)",
+          "href": "/topics"
+        },
+        {
+          "label": "Dedicated /topic/<slug> SEO/AEO Hubs (e.g. /topic/agents, /topic/world-models, /topic/inference, /topic/robotics)",
+          "href": "/topic/agents"
+        },
+        {
+          "label": "Per-Topic RSS 2.0 Feeds (/rss/topic/<slug>) with embedded SmallDocs explainer URLs",
+          "href": "/rss/topic/agents"
+        },
+        {
+          "label": "Added /topics + /topic/<slug> hubs to /sitemap.xml, /llms.txt, footer & pinged IndexNow",
+          "href": "/sitemap.xml"
+        },
+        {
+          "label": "Article card spacing polish (.feed-card / .feed-stub padding) & SmallDocs explainer pill font parity",
+          "href": "/"
+        }
+      ],
+      "baseline": {
+        "visitors7d": 3356,
+        "pageviews7d": 4547,
+        "searchVisitors7d": 72,
+        "aiVisitors7d": 0,
+        "bounceRate": 47.4,
+        "avgDurationSec": 76.2,
+        "outboundClicks7d": 865
+      },
+      "evaluations": []
+    },
     {
       "day": 5,
       "date": "2026-12-22",
@@ -9,7 +50,7 @@
       "statusLabel": "Shipped \u00b7 Watching",
       "category": "Freshness SEO + Social Distribution",
       "title": "Live /today Daily Briefing Hub, Dynamic /og/today.png & 1-Click X Thread / Slack / Markdown Share Bar",
-      "thoughts": "Great signal in today's data: ML News hit 3,260 visitors (70.9s avg duration, 823 outbound, 22 signed-in), Google search climbed 12 -> 36 -> 53 -> 63, RSS readers arrived from Inoreader (4) & NewsBlur (3), footer links immediately drove first clicks to /this-week (5 uv) & /explainers (4 uv), and human cohort retention hit 91 multi-day readers (3.9% returning; 4.1% D1 on Dec 20, 3.3% D1 / 2.0% D2 / 0.7% D3 on Dec 19). Because fresh time-boxed digests convert so well across search, AI engines, and social shares, today we launch /today — a live date-stamped Daily Briefing across all 3 sites with NewsArticle + FAQPage JSON-LD, bespoke /og/today.png cards, and a 1-click Copy X Thread / Copy Slack Brief / Copy Markdown bar so readers (and us) can share each day's papers, explainers & eval leaders in one click with zero homepage clutter.",
+      "thoughts": "Great signal in today's data: ML News hit 3,260 visitors (70.9s avg duration, 823 outbound, 22 signed-in), Google search climbed 12 -> 36 -> 53 -> 63, RSS readers arrived from Inoreader (4) & NewsBlur (3), footer links immediately drove first clicks to /this-week (5 uv) & /explainers (4 uv), and human cohort retention hit 91 multi-day readers (3.9% returning; 4.1% D1 on Dec 20, 3.3% D1 / 2.0% D2 / 0.7% D3 on Dec 19). Because fresh time-boxed digests convert so well across search, AI engines, and social shares, today we launch /today \u2014 a live date-stamped Daily Briefing across all 3 sites with NewsArticle + FAQPage JSON-LD, bespoke /og/today.png cards, and a 1-click Copy X Thread / Copy Slack Brief / Copy Markdown bar so readers (and us) can share each day's papers, explainers & eval leaders in one click with zero homepage clutter.",
       "shipped": [
         {
           "label": "Live /today Daily ML Briefing (Papers, Visual Explainers, Broad-ML Opinions & Eval Leaders)",
@@ -50,10 +91,10 @@
       "statusLabel": "Shipped \u00b7 Watching",
       "category": "Programmatic SEO + AEO",
       "title": "Frontier AI Model Head-to-Head Comparisons (/compare & /compare/A-vs-B)",
-      "thoughts": "ML News Google search referrals climbed 12 -> 36 -> 53 in 48 hours and human multi-day readers hit 71 (3.3% D1 on Dec 19's 1,742 cohort). One of the highest-intent organic queries in AI is 'Model A vs Model B' (e.g. Claude Fable 5.2 vs GPT-6.3 Astra, GPT-6.3 Astra vs Gemini 4 Neon, or closed frontier vs open weights). We already hold the structured Epoch AI eval scores and live OpenRouter token pricing to answer these queries better than any static blog post — and per UX feedback we keep the homepage completely uncluttered and link hubs cleanly from the footer and /model/<slug> scorecards. Today we launch /compare + dynamic canonical /compare/<slugA>-vs-<slugB> pages with shared-benchmark win tallies, exact point deltas, API cost multipliers, Markdown/X share bars, FAQPage JSON-LD, and automatic cross-links on every model page.",
+      "thoughts": "ML News Google search referrals climbed 12 -> 36 -> 53 in 48 hours and human multi-day readers hit 71 (3.3% D1 on Dec 19's 1,742 cohort). One of the highest-intent organic queries in AI is 'Model A vs Model B' (e.g. Claude Fable 5.2 vs GPT-6.3 Astra, GPT-6.3 Astra vs Gemini 4 Neon, or closed frontier vs open weights). We already hold the structured Epoch AI eval scores and live OpenRouter token pricing to answer these queries better than any static blog post \u2014 and per UX feedback we keep the homepage completely uncluttered and link hubs cleanly from the footer and /model/<slug> scorecards. Today we launch /compare + dynamic canonical /compare/<slugA>-vs-<slugB> pages with shared-benchmark win tallies, exact point deltas, API cost multipliers, Markdown/X share bars, FAQPage JSON-LD, and automatic cross-links on every model page.",
       "shipped": [
         {
-          "label": "Head-to-Head Model Comparisons Directory (/compare — 24 top frontier matchups)",
+          "label": "Head-to-Head Model Comparisons Directory (/compare \u2014 24 top frontier matchups)",
           "href": "/compare"
         },
         {
@@ -119,7 +160,14 @@
         "avgDurationSec": 66.4,
         "outboundClicks7d": 705
       },
-      "evaluations": []
+      "evaluations": [
+        {
+          "date": "2026-12-23",
+          "window": "+3d",
+          "verdict": "Strong retention & engagement \u2014 3,356 7d visitors, 47.4% bounce, 76.2s avg duration, 865 outbound clicks, 24 signed-in, and 4.5% human returning rate (106 multi-day readers, 3.2% D1).",
+          "note": "Top quick-strip & NEW banner were removed per Dec 21 UX cleanup while SSR footer directory remains. ML News also drove 42 cross-site referrals to Trader News and 26 to Venture News in 7d."
+        }
+      ]
     },
     {
       "day": 2,

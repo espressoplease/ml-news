@@ -9,6 +9,7 @@ ml_service query functions and fetches curated stories from the local Arc server
 
 from __future__ import annotations
 
+from collections import Counter
 import datetime
 import email.utils
 import html
@@ -93,6 +94,30 @@ _ARTICLES_CACHE: dict[str, Any] = {"ts": 0.0, "items": []}
 def esc(val: Any) -> str:
     return html.escape(str(val or ""), quote=True)
 
+
+
+_TOPIC_ACRONYMS = {
+    "ai": "AI", "ml": "ML", "llm": "LLM", "llms": "LLMs", "gpu": "GPU", "gpus": "GPUs",
+    "cpu": "CPU", "tpu": "TPU", "npu": "NPU", "ev": "EV", "evs": "EVs", "etf": "ETF",
+    "etfs": "ETFs", "ipo": "IPO", "vc": "VC", "pe": "PE", "fx": "FX", "fed": "Fed",
+    "ecb": "ECB", "boe": "BoE", "boj": "BoJ", "bis": "BIS", "sec": "SEC", "fda": "FDA",
+    "us": "US", "uk": "UK", "eu": "EU", "gdp": "GDP", "cpi": "CPI", "pce": "PCE",
+    "saas": "SaaS", "b2b": "B2B", "b2c": "B2C", "api": "API", "sdk": "SDK", "rag": "RAG",
+    "rl": "RL", "rlhf": "RLHF", "nlp": "NLP", "cv": "CV", "3d": "3D", "vlm": "VLM",
+    "vlms": "VLMs", "moe": "MoE", "kv": "KV", "cuda": "CUDA", "fp8": "FP8", "fp4": "FP4",
+    "lng": "LNG", "esg": "ESG", "defi": "DeFi", "web3": "Web3", "bci": "BCI", "dna": "DNA",
+    "rna": "RNA", "m-and-a": "M&A", "r-and-d": "R&D", "glp-1": "GLP-1", "s-and-p": "S&P",
+}
+
+def format_topic_label(slug: str) -> str:
+    s = (slug or "").strip().lower()
+    if s in _TOPIC_ACRONYMS:
+        return _TOPIC_ACRONYMS[s]
+    parts = [p for p in re.split(r"[-_]+", s) if p]
+    out = []
+    for p in parts:
+        out.append(_TOPIC_ACRONYMS.get(p, p.capitalize()))
+    return " ".join(out) or s.title()
 
 def slugify(text: str) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")
@@ -362,6 +387,7 @@ def render_sitemap_xml(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str,
         ("/labs", "0.85", "daily"),
         ("/models", "0.85", "daily"),
         ("/compare", "0.9", "daily"),
+        ("/topics", "0.85", "daily"),
         ("/llms.txt", "0.7", "daily"),
         ("/rss", "0.7", "hourly"),
     ]
@@ -387,6 +413,8 @@ def render_sitemap_xml(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str,
             urls.append((f"/model/{ms}", "0.75", "weekly"))
     for pair in _featured_compare_pairs(conn):
         urls.append((f"/compare/{pair['slug']}", "0.8", "daily"))
+    for tslug, tinfo in _top_topics(min_count=2, limit=80):
+        urls.append((f"/topic/{quote(tslug)}", "0.75", "daily"))
 
     chunks = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, prio, freq in urls:
@@ -426,6 +454,7 @@ def render_llms_txt(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, st
         f"- [AI Labs Directory]({SITE_URL}/labs)",
         f"- [Models Directory]({SITE_URL}/models)",
         f"- [Head-to-Head Model Comparisons]({SITE_URL}/compare)",
+        f"- [Curated ML Research Topics]({SITE_URL}/topics) (`/topic/<slug>` & `/rss/topic/<slug>` across agents, robotics, inference, world models, interpretability, evals, and theory)",
         f"- [Full Machine-Readable Digest]({SITE_URL}/llms-full.txt)",
         f"- [RSS 2.0 Feed]({SITE_URL}/rss)",
         "",
@@ -1573,6 +1602,238 @@ def render_explainers_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, s
     )
 
 
+
+def _build_topic_index() -> dict[str, dict[str, Any]]:
+    skip = {"paper", "opinion", "systems", "education", "release", "podcast", "eval", "video", "ml", "news"}
+    arts = fetch_arc_articles()
+    topics: dict[str, dict[str, Any]] = {}
+    for a in arts:
+        tags = [str(t).strip().lower() for t in (a.get("tags") or []) if str(t).strip()]
+        clean = [t for t in tags if t not in skip and re.match(r"^[a-z0-9][a-z0-9-]{1,48}$", t)]
+        ts = int(a.get("time") or 0)
+        dt = datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).strftime("%Y-%m-%d") if ts else ""
+        for t in set(clean):
+            entry = topics.setdefault(t, {"slug": t, "label": format_topic_label(t), "articles": [], "related": Counter(), "latest_ts": 0, "latest_date": "", "explainer_count": 0})
+            entry["articles"].append(a)
+            if _explainer_of(a).startswith("https://smalldocs.org/p/"):
+                entry["explainer_count"] += 1
+            if ts > entry["latest_ts"]:
+                entry["latest_ts"] = ts
+                entry["latest_date"] = dt
+            for other in set(clean):
+                if other != t:
+                    entry["related"][other] += 1
+    for entry in topics.values():
+        entry["articles"].sort(key=lambda x: int(x.get("time") or 0), reverse=True)
+    return topics
+
+
+def _top_topics(min_count: int = 2, limit: int = 80) -> list[tuple[str, dict[str, Any]]]:
+    tmap = _build_topic_index()
+    ranked = [(k, v) for k, v in tmap.items() if len(v["articles"]) >= min_count]
+    ranked.sort(key=lambda kv: (len(kv[1]["articles"]), kv[1]["latest_ts"]), reverse=True)
+    return ranked[:limit]
+
+
+def render_topic_rss(slug: str) -> tuple[int, str, str]:
+    tmap = _build_topic_index()
+    info = tmap.get(slug)
+    if not info:
+        return 404, "text/plain; charset=utf-8", "Unknown topic RSS feed"
+    now_rfc = email.utils.formatdate(time.time(), usegmt=True)
+    xml_items = []
+    for a in info["articles"][:50]:
+        t = a.get("title") or "ML News Story"
+        url = a.get("url") or (f"{SITE_URL}/item?id={a['id']}" if a.get("id") else SITE_URL)
+        disc = f"{SITE_URL}/item?id={a['id']}" if a.get("id") else url
+        ts = int(a.get("time") or time.time())
+        pub = email.utils.formatdate(ts, usegmt=True)
+        expl = _explainer_of(a)
+        desc = f"{a.get('source') or 'ML News'} — {info['label']} coverage on ML News."
+        if expl.startswith("https://smalldocs.org/p/"):
+            desc += f" Visual 5-slide explainer: {expl}"
+        xml_items.append("\n".join([
+            "  <item>",
+            f"    <title>{esc(t)}</title>",
+            f"    <link>{esc(url)}</link>",
+            f'    <guid isPermaLink="false">{esc(url)}</guid>',
+            f"    <pubDate>{esc(pub)}</pubDate>",
+            f"    <comments>{esc(disc)}</comments>",
+            f"    <description>{esc(desc)}</description>",
+            "  </item>",
+        ]))
+    xml = "\n".join([
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">',
+        "<channel>",
+        f"  <title>{esc(info['label'])} — {SITE_NAME}</title>",
+        f"  <link>{SITE_URL}/topic/{esc(quote(slug))}</link>",
+        f'  <atom:link href="{SITE_URL}/rss/topic/{esc(quote(slug))}" rel="self" type="application/rss+xml"/>',
+        f"  <description>Curated {esc(info['label'])} ML papers, visual explainers, essays, and systems guides on {SITE_NAME}.</description>",
+        f"  <lastBuildDate>{esc(now_rfc)}</lastBuildDate>",
+        *xml_items,
+        "</channel>",
+        "</rss>",
+        "",
+    ])
+    return 200, "application/rss+xml; charset=utf-8", xml
+
+
+def render_topics_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
+    ranked = _top_topics(min_count=2, limit=100)
+    chips = "".join(
+        f'<a class="seo-pill" style="margin:3px;padding:5px 10px" href="/topic/{esc(quote(slug))}">'
+        f'<strong>{esc(info["label"])}</strong> ({len(info["articles"])})</a>'
+        for slug, info in ranked
+    )
+    rows = "".join(
+        f'<tr><td><a href="/topic/{esc(quote(slug))}"><strong>{esc(info["label"])}</strong></a></td>'
+        f'<td>{len(info["articles"])}</td>'
+        f'<td>{info["explainer_count"]}</td>'
+        f'<td>{esc(info["latest_date"] or "—")}</td>'
+        f'<td><a href="/rss/topic/{esc(quote(slug))}">RSS ↗</a></td></tr>'
+        for slug, info in ranked[:40]
+    )
+    ld = _jsonld_script({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": f"Machine Learning Research Topics | {SITE_NAME}",
+        "url": f"{SITE_URL}/topics",
+        "description": f"Browse {len(ranked)} curated ML research topics with visual paper explainers and dedicated RSS feeds.",
+    })
+    body = f"""
+    <div class="seo-crumbs"><a href="/">ML News</a> / Topics</div>
+    <section class="seo-hero">
+      <h1>Machine Learning Topics Directory</h1>
+      <p class="seo-lead">Browse {len(ranked)} curated ML research areas—including agents, robotics, inference, world models, vision, theory, interpretability, and open weights—each with visual explainers and a dedicated RSS feed.</p>
+      <div class="seo-cta-row">
+        <a class="seo-btn" href="/">Open Live ML Feed →</a>
+        <a class="seo-btn is-soft" href="/explainers">All Paper Explainers</a>
+        <a class="seo-btn is-soft" href="/today">Today in ML</a>
+      </div>
+    </section>
+    <div class="seo-kpis">
+      <div class="seo-kpi"><div class="seo-kpi-v">{len(ranked)}</div><div class="seo-kpi-k">Active ML Topics</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{esc(ranked[0][1]["label"]) if ranked else "—"}</div><div class="seo-kpi-k">Most Active Area</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">100%</div><div class="seo-kpi-k">Per-Topic RSS Feeds</div></div>
+    </div>
+    <section class="seo-card">
+      <h2>All ML Topics ({len(ranked)})</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:4px">{chips}</div>
+    </section>
+    <section class="seo-card">
+      <h2>Topic Coverage &amp; Visual Explainers</h2>
+      <div style="overflow-x:auto"><table class="seo-table"><thead><tr><th>Topic</th><th>Stories</th><th>Explainers</th><th>Latest</th><th>RSS</th></tr></thead><tbody>{rows}</tbody></table></div>
+    </section>
+    """
+    return 200, "text/html; charset=utf-8", render_shell(
+        f"ML Research Topics Directory ({len(ranked)} Areas) | {SITE_NAME}",
+        f"Browse {len(ranked)} curated machine learning topics on ML News with visual paper explainers, researcher opinions, and per-topic RSS feeds.",
+        "/topics",
+        body,
+        active_nav="topics",
+        jsonld_blocks=[ld],
+    )
+
+
+def render_topic_page(conn: sqlite3.Connection, ml_mod: Any, raw_slug: str) -> tuple[int, str, str]:
+    slug = unquote(raw_slug or "").strip().lower()
+    tmap = _build_topic_index()
+    info = tmap.get(slug)
+    if not info:
+        return render_not_found(f"/topic/{slug}")
+    label = info["label"]
+    arts = info["articles"]
+    expl_cnt = info["explainer_count"]
+    rel = [(rs, c) for rs, c in info["related"].most_common(12) if rs in tmap and len(tmap[rs]["articles"]) >= 2]
+    rel_chips = "".join(
+        f'<a class="seo-pill" style="margin:3px;padding:4px 9px" href="/topic/{esc(quote(rs))}">{esc(tmap[rs]["label"])} ({len(tmap[rs]["articles"])})</a>'
+        for rs, _ in rel
+    )
+
+    def _row(a: dict[str, Any]) -> str:
+        t = str(a.get("title") or "").strip()
+        u = str(a.get("url") or "").strip()
+        src = str(a.get("source") or "").strip()
+        cat = str(a.get("category") or "ml").strip()
+        expl = _explainer_of(a)
+        discuss = f'<a href="/item?id={a["id"]}">Discuss</a>' if a.get("id") else ""
+        expl_btn = (
+            f'<a class="seo-sdoc-btn" href="{esc(with_ref(expl))}" target="_blank" rel="noopener">5-Slide Explainer ↗</a>'
+            if expl.startswith("https://smalldocs.org/p/")
+            else ""
+        )
+        return (
+            '<div class="seo-row-card"><div>'
+            f'<div class="seo-row-title"><a href="{esc(with_ref(u))}" target="_blank" rel="noopener">{esc(t)}</a></div>'
+            f'<div class="seo-row-meta"><span class="seo-pill">{esc(cat)}</span><span>{esc(src)}</span>{discuss}</div>'
+            f'</div>{expl_btn}</div>'
+        )
+
+    md_brief = "\n".join(
+        [f"## {label} — ML News", ""]
+        + [
+            f"- [{a.get('title', '')}]({a.get('url', '')}) ({a.get('category') or 'ml'})"
+            + (f" — [5-Slide Explainer]({_explainer_of(a)})" if _explainer_of(a).startswith("https://smalldocs.org/p/") else "")
+            for a in arts[:8]
+        ]
+        + [f"\nFull archive: {SITE_URL}/topic/{slug}"]
+    )
+    qa = [
+        (f"What are the latest {label} papers and ML reads?", f"ML News tracks {len(arts)} curated {label} papers, essays, and systems guides ({expl_cnt} with 5-slide visual explainers), led by: " + "; ".join(str(a.get("title") or "") for a in arts[:3]) + "."),
+        (f"How can I follow {label} machine learning updates via RSS?", f"Subscribe directly to {SITE_URL}/rss/topic/{slug} or filter live on {SITE_URL}/?q={slug}."),
+    ]
+    col_ld = _jsonld_script({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": f"{label} — ML Papers, Visual Explainers & Research",
+        "url": f"{SITE_URL}/topic/{slug}",
+        "dateModified": info["latest_date"] or datetime.date.today().isoformat(),
+        "mainEntity": {
+            "@type": "ItemList",
+            "numberOfItems": len(arts),
+            "itemListElement": [
+                {"@type": "ListItem", "position": i, "name": a.get("title") or "", "url": a.get("url") or f"{SITE_URL}/topic/{slug}"}
+                for i, a in enumerate(arts[:15], 1)
+            ],
+        },
+    })
+    body = f"""
+    <div class="seo-crumbs"><a href="/">ML News</a> / <a href="/topics">Topics</a> / {esc(label)}</div>
+    <section class="seo-hero">
+      <h1>{esc(label)} — ML Papers, Explainers &amp; Research</h1>
+      <p class="seo-lead">Curated {esc(label)} arXiv papers with 5-slide visual SmallDocs explainers, researcher opinions, and engineering guides on ML News.</p>
+      <div class="seo-share-bar">
+        <a class="seo-share-btn" href="/rss/topic/{esc(quote(slug))}">Topic RSS Feed</a>
+        <a class="seo-share-btn" href="/?q={esc(quote(slug))}">Filter on Live Feed →</a>
+        <button type="button" class="seo-share-btn" data-copy-text="{esc(md_brief)}">Copy Markdown Brief</button>
+      </div>
+    </section>
+    <div class="seo-kpis">
+      <div class="seo-kpi"><div class="seo-kpi-v">{len(arts)}</div><div class="seo-kpi-k">Curated Stories</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{expl_cnt}</div><div class="seo-kpi-k">Visual Explainers</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{esc(info["latest_date"] or "—")}</div><div class="seo-kpi-k">Latest Update</div></div>
+    </div>
+    <section class="seo-card">
+      <h2>Curated {esc(label)} Coverage ({len(arts)})</h2>
+      <div class="seo-list">{"".join(_row(a) for a in arts[:60])}</div>
+    </section>
+    {f'<section class="seo-card"><h2>Related ML Topics</h2><div style="display:flex;flex-wrap:wrap;gap:4px">{rel_chips}</div></section>' if rel_chips else ''}
+    <section class="seo-card">
+      <h2>Quick Answers</h2>
+      <dl class="seo-qa">{"".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in qa)}</dl>
+    </section>
+    """
+    return 200, "text/html; charset=utf-8", render_shell(
+        f"{label} — ML Papers, Visual Explainers & Research ({len(arts)} Stories) | {SITE_NAME}",
+        f"Explore {len(arts)} curated {label} machine learning papers ({expl_cnt} with 5-slide visual explainers), opinions, and systems guides on ML News.",
+        f"/topic/{slug}",
+        body,
+        active_nav="topics",
+        jsonld_blocks=[col_ld, _faq_jsonld(qa)],
+    )
+
+
 def render_today(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
     arts = fetch_arc_articles()
     today_dt = datetime.date.today()
@@ -1993,8 +2254,17 @@ def dispatch_seo_request(path: str, conn: sqlite3.Connection, ml_mod: Any) -> Op
         return render_llms_full_txt(conn, ml_mod)
     if p in ("/rss", "/feed", "/feed.xml"):
         return render_rss("")
+    if p.startswith("/rss/topic/"):
+        tslug = unquote(p.split("/rss/topic/", 1)[1]).strip().lower()
+        if tslug.endswith(".xml"):
+            tslug = tslug[:-4]
+        return render_topic_rss(tslug)
     if p.startswith("/rss/"):
         return render_rss(p.split("/rss/", 1)[1])
+    if p == "/topics":
+        return render_topics_hub(conn, ml_mod)
+    if p.startswith("/topic/"):
+        return render_topic_page(conn, ml_mod, p.split("/topic/", 1)[1])
     if p == "/today":
         return render_today(conn, ml_mod)
     if p == "/this-week":

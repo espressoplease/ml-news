@@ -919,6 +919,7 @@
     (pr "<div class=\"footer-hub-dir\" aria-label=\"Explore ML News hubs\">"
         "<div class=\"footer-hub-row\"><span class=\"footer-hub-k\">Digests &amp; Guides</span>"
           "<a href=\"/today\" data-hub-link=\"footer:today\">Today</a>"
+          "<a href=\"/topics\" data-hub-link=\"footer:topics\">Topics</a>"
           "<a href=\"/this-week\" data-hub-link=\"footer:this-week\">This Week</a>"
           "<a href=\"/explainers\" data-hub-link=\"footer:explainers\">Paper Explainers</a>"
           "<a href=\"/evals\" data-hub-link=\"footer:evals\">All Evals</a>"
