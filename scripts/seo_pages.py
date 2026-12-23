@@ -22,7 +22,7 @@ import threading
 import time
 import urllib.request
 from typing import Any, Callable, Optional, Union
-from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
+from urllib.parse import unquote, parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
 try:
     import og_cards
