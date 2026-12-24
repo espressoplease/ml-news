@@ -343,6 +343,24 @@ def render_explainers_card(explainer_count: int, sample_titles: list[str]) -> Op
     ))
 
 
+
+def render_podcasts_card(episode_count: int, show_count: int, sample_titles: list[str]) -> Optional[bytes]:
+    key = f"ml:podcasts:v2:{episode_count}:{len(sample_titles)}"
+    return _cached(key, lambda: _base_subpage(
+        badge="CURATED ML PODCASTS",
+        title="ML & AI Podcasts Directory",
+        subtitle="Daily curated ML researcher interviews & systems engineering podcasts — 1-tap Spotify & Apple Podcasts + RSS.",
+        stats=[
+            ("Public Decks", str(episode_count)),
+            ("Format", "Spotify · Apple"),
+            ("Coverage", f"{show_count} Shows"),
+            ("Cost", "/rss/podcasts"),
+        ],
+        highlights=sample_titles[:3],
+        footer_right="mlnews.fyi/podcasts",
+    ))
+
+
 def render_eval_card(
     short_name: str,
     category: str,

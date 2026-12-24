@@ -2375,8 +2375,9 @@ def render_og_image(path: str, conn: sqlite3.Connection, ml_mod: Any) -> Optiona
 
     if path == "/og/podcasts.png":
         pods = _collect_podcasts()
-        sample = [f"{p['show']}: {p['title']}" for p in pods[:4]]
-        png = og_cards.render_explainers_card(len(pods), sample)
+        shows = len(set(p["show"] for p in pods))
+        sample = [p["title"] if p["title"].lower().startswith(p["show"].lower()) else f"{p['show']}: {p['title']}" for p in pods[:3]]
+        png = og_cards.render_podcasts_card(len(pods), shows, sample)
         return (200, "image/png", png) if png else None
 
     if path == "/og/explainers.png":
