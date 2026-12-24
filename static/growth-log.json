@@ -1,18 +1,55 @@
 {
   "site": "ML News",
-  "updatedAt": "2026-12-23 10:15 GMT",
+  "updatedAt": "2026-12-24 11:55 GMT",
   "entries": [
+    {
+      "day": 7,
+      "date": "2026-12-24",
+      "status": "watching",
+      "statusLabel": "Shipped · Watching",
+      "category": "Evergreen SEO + Commute Retention",
+      "title": "Curated ML & AI Podcast Directory (/podcasts), Show Filter, Spotify & Apple Launchers & /og/podcasts.png",
+      "thoughts": "ML News finished Week 1 with breakout numbers (3,427 human visitors, 47.5% bounce, 82.2s avg duration up from 76.2s yesterday, 909 outbound clicks, 112 multi-day human readers at 4.6% returning / 3.3% D1, 74 Google referrals, and 4 Inoreader RSS referrals). Looking closely at our top outbound clicks, podcasts are literally #1 (Yann LeCun interview — 133 clicks) and #4 (Latent Space — 46 clicks) across the entire site! Yet our curated podcasts had no dedicated crawlable /podcasts hub or prominent podcasts-only RSS link. Today we ship /podcasts — a server-rendered Machine Learning & AI Podcasts directory with show filter chips, live episode search, one-tap Spotify & Apple Podcasts launchers, 1-click Markdown roundup copy, PodcastEpisode ItemList + FAQPage JSON-LD, dynamic /og/podcasts.png, and /rss/podcasts inside the RSS modal and footer.",
+      "shipped": [
+        {
+          "label": "Curated ML & AI Podcasts Hub (/podcasts — Show Index, Live Filter & Spotify/Apple Launchers)",
+          "href": "/podcasts"
+        },
+        {
+          "label": "Dynamic 1200x630 /og/podcasts.png Share Card + PodcastEpisode ItemList & FAQPage JSON-LD",
+          "href": "/og/podcasts.png"
+        },
+        {
+          "label": "Dedicated Podcasts RSS 2.0 Feed (/rss/podcasts) added to 1-Click RSS Modal & Footer",
+          "href": "/rss/podcasts"
+        },
+        {
+          "label": "Added /podcasts to /sitemap.xml, /llms.txt, nginx SEO proxy & pinged IndexNow",
+          "href": "/sitemap.xml"
+        }
+      ],
+      "baseline": {
+        "visitors7d": 3427,
+        "pageviews7d": 4693,
+        "searchVisitors7d": 74,
+        "aiVisitors7d": 0,
+        "bounceRate": 47.5,
+        "avgDurationSec": 82.2,
+        "outboundClicks7d": 909
+      },
+      "evaluations": []
+    },
     {
       "day": 6,
       "date": "2026-12-23",
       "status": "watching",
-      "statusLabel": "Shipped \u00b7 Watching",
+      "statusLabel": "Shipped · Watching",
       "category": "Programmatic SEO + Retention RSS",
       "title": "Curated ML Research Topic Hubs (/topics & /topic/<slug>), Per-Topic RSS Feeds & Feed Card Polish",
       "thoughts": "ML News continues to lead the network on both volume and retention (3,356 7d visitors, 47.4% bounce, 76.2s avg duration, 106 multi-day human readers at 4.5% returning / 3.2% D1, 72 Google organic visitors, 100% of Dec 23 papers backed by public 5-slide SmallDocs explainers). Today we unlock long-tail ML search and specialist RSS retention by launching /topics + dedicated /topic/<slug> hubs (agents, robotics, inference, world-models, theory, vision, evals, interpretability, open-weights, safety, reasoning) featuring inline 5-slide SmallDocs explainer links, co-occurring related-topic chips, CollectionPage + FAQPage JSON-LD, and per-topic RSS feeds (/rss/topic/<slug>), alongside today's approved article card spacing & SmallDocs explainer pill sizing polish.",
       "shipped": [
         {
-          "label": "ML Research Topics Directory (/topics \u2014 20+ active ML areas with explainer counts)",
+          "label": "ML Research Topics Directory (/topics — 20+ active ML areas with explainer counts)",
           "href": "/topics"
         },
         {
@@ -47,10 +84,10 @@
       "day": 5,
       "date": "2026-12-22",
       "status": "watching",
-      "statusLabel": "Shipped \u00b7 Watching",
+      "statusLabel": "Shipped · Watching",
       "category": "Freshness SEO + Social Distribution",
       "title": "Live /today Daily Briefing Hub, Dynamic /og/today.png & 1-Click X Thread / Slack / Markdown Share Bar",
-      "thoughts": "Great signal in today's data: ML News hit 3,260 visitors (70.9s avg duration, 823 outbound, 22 signed-in), Google search climbed 12 -> 36 -> 53 -> 63, RSS readers arrived from Inoreader (4) & NewsBlur (3), footer links immediately drove first clicks to /this-week (5 uv) & /explainers (4 uv), and human cohort retention hit 91 multi-day readers (3.9% returning; 4.1% D1 on Dec 20, 3.3% D1 / 2.0% D2 / 0.7% D3 on Dec 19). Because fresh time-boxed digests convert so well across search, AI engines, and social shares, today we launch /today \u2014 a live date-stamped Daily Briefing across all 3 sites with NewsArticle + FAQPage JSON-LD, bespoke /og/today.png cards, and a 1-click Copy X Thread / Copy Slack Brief / Copy Markdown bar so readers (and us) can share each day's papers, explainers & eval leaders in one click with zero homepage clutter.",
+      "thoughts": "Great signal in today's data: ML News hit 3,260 visitors (70.9s avg duration, 823 outbound, 22 signed-in), Google search climbed 12 -> 36 -> 53 -> 63, RSS readers arrived from Inoreader (4) & NewsBlur (3), footer links immediately drove first clicks to /this-week (5 uv) & /explainers (4 uv), and human cohort retention hit 91 multi-day readers (3.9% returning; 4.1% D1 on Dec 20, 3.3% D1 / 2.0% D2 / 0.7% D3 on Dec 19). Because fresh time-boxed digests convert so well across search, AI engines, and social shares, today we launch /today — a live date-stamped Daily Briefing across all 3 sites with NewsArticle + FAQPage JSON-LD, bespoke /og/today.png cards, and a 1-click Copy X Thread / Copy Slack Brief / Copy Markdown bar so readers (and us) can share each day's papers, explainers & eval leaders in one click with zero homepage clutter.",
       "shipped": [
         {
           "label": "Live /today Daily ML Briefing (Papers, Visual Explainers, Broad-ML Opinions & Eval Leaders)",
@@ -88,13 +125,13 @@
       "day": 4,
       "date": "2026-12-21",
       "status": "watching",
-      "statusLabel": "Shipped \u00b7 Watching",
+      "statusLabel": "Shipped · Watching",
       "category": "Programmatic SEO + AEO",
       "title": "Frontier AI Model Head-to-Head Comparisons (/compare & /compare/A-vs-B)",
-      "thoughts": "ML News Google search referrals climbed 12 -> 36 -> 53 in 48 hours and human multi-day readers hit 71 (3.3% D1 on Dec 19's 1,742 cohort). One of the highest-intent organic queries in AI is 'Model A vs Model B' (e.g. Claude Fable 5.2 vs GPT-6.3 Astra, GPT-6.3 Astra vs Gemini 4 Neon, or closed frontier vs open weights). We already hold the structured Epoch AI eval scores and live OpenRouter token pricing to answer these queries better than any static blog post \u2014 and per UX feedback we keep the homepage completely uncluttered and link hubs cleanly from the footer and /model/<slug> scorecards. Today we launch /compare + dynamic canonical /compare/<slugA>-vs-<slugB> pages with shared-benchmark win tallies, exact point deltas, API cost multipliers, Markdown/X share bars, FAQPage JSON-LD, and automatic cross-links on every model page.",
+      "thoughts": "ML News Google search referrals climbed 12 -> 36 -> 53 in 48 hours and human multi-day readers hit 71 (3.3% D1 on Dec 19's 1,742 cohort). One of the highest-intent organic queries in AI is 'Model A vs Model B' (e.g. Claude Fable 5.2 vs GPT-6.3 Astra, GPT-6.3 Astra vs Gemini 4 Neon, or closed frontier vs open weights). We already hold the structured Epoch AI eval scores and live OpenRouter token pricing to answer these queries better than any static blog post — and per UX feedback we keep the homepage completely uncluttered and link hubs cleanly from the footer and /model/<slug> scorecards. Today we launch /compare + dynamic canonical /compare/<slugA>-vs-<slugB> pages with shared-benchmark win tallies, exact point deltas, API cost multipliers, Markdown/X share bars, FAQPage JSON-LD, and automatic cross-links on every model page.",
       "shipped": [
         {
-          "label": "Head-to-Head Model Comparisons Directory (/compare \u2014 24 top frontier matchups)",
+          "label": "Head-to-Head Model Comparisons Directory (/compare — 24 top frontier matchups)",
           "href": "/compare"
         },
         {
@@ -123,19 +160,26 @@
         "avgDurationSec": 68.0,
         "outboundClicks7d": 773
       },
-      "evaluations": []
+      "evaluations": [
+        {
+          "date": "2026-12-24",
+          "window": "+3d",
+          "verdict": "Too Early for Long-Tail SEO — /compare/* has not yet broken into 7d top pages, while Google search overall surged 53 -> 74 visitors (+40% in 72h).",
+          "note": "Honest +3d check: ML News organic search momentum is accelerating fast (Google climbed 12 -> 36 -> 53 -> 74 in 5 days), and /pricing (8 views), /this-week (6), and /releases (5) are seeing direct hits. High-intent /compare/A-vs-B model comparison URLs need 7-21 days to climb Google SERPs — re-checking at +7d (Dec 28)."
+        }
+      ]
     },
     {
       "day": 3,
       "date": "2026-12-20",
       "status": "watching",
-      "statusLabel": "Shipped \u00b7 Watching",
+      "statusLabel": "Shipped · Watching",
       "category": "Retention + Internal SEO",
       "title": "Homepage Explainers/Digest/RSS Quick-Strip, 1-Click RSS Modal, Returning-Reader NEW Catch-Up & Full Footer Hub Directory",
-      "thoughts": "ML News exploded to 2,842 human visitors (3,804 pv, 46.1% bounce, 66.4s avg duration, 705 outbound clicks, 31 D1 returning humans from Dec 19's 1,742 cohort). Looking closely at top pages, 95% of traffic stayed on / \u2014 our 29 bespoke SmallDocs Paper Explainers (/explainers), /this-week digest, and 202 sitemap eval/lab hubs had zero internal links from the homepage or footer! Today we fix both retention and PageRank flow: (1) an above-the-fold This Week \u00b7 Explainers \u00b7 RSS strip, (2) a 1-click RSS Subscribe modal (HN/ML readers love RSS for daily follow), (3) returning-reader \"New since your last visit\" badges + Show-New-Only catch-up bar, and (4) a complete SSR Explore Hubs footer directory linking /explainers, /this-week, /evals, /open-weights, top benchmarks, labs, /rss, and /llms.txt.",
+      "thoughts": "ML News exploded to 2,842 human visitors (3,804 pv, 46.1% bounce, 66.4s avg duration, 705 outbound clicks, 31 D1 returning humans from Dec 19's 1,742 cohort). Looking closely at top pages, 95% of traffic stayed on / — our 29 bespoke SmallDocs Paper Explainers (/explainers), /this-week digest, and 202 sitemap eval/lab hubs had zero internal links from the homepage or footer! Today we fix both retention and PageRank flow: (1) an above-the-fold This Week · Explainers · RSS strip, (2) a 1-click RSS Subscribe modal (HN/ML readers love RSS for daily follow), (3) returning-reader \"New since your last visit\" badges + Show-New-Only catch-up bar, and (4) a complete SSR Explore Hubs footer directory linking /explainers, /this-week, /evals, /open-weights, top benchmarks, labs, /rss, and /llms.txt.",
       "shipped": [
         {
-          "label": "Above-the-fold This Week \u00b7 Explainers \u00b7 RSS quick-links strip on homepage",
+          "label": "Above-the-fold This Week · Explainers · RSS quick-links strip on homepage",
           "href": "/"
         },
         {
@@ -164,7 +208,7 @@
         {
           "date": "2026-12-23",
           "window": "+3d",
-          "verdict": "Strong retention & engagement \u2014 3,356 7d visitors, 47.4% bounce, 76.2s avg duration, 865 outbound clicks, 24 signed-in, and 4.5% human returning rate (106 multi-day readers, 3.2% D1).",
+          "verdict": "Strong retention & engagement — 3,356 7d visitors, 47.4% bounce, 76.2s avg duration, 865 outbound clicks, 24 signed-in, and 4.5% human returning rate (106 multi-day readers, 3.2% D1).",
           "note": "Top quick-strip & NEW banner were removed per Dec 21 UX cleanup while SSR footer directory remains. ML News also drove 42 cross-site referrals to Trader News and 26 to Venture News in 7d."
         }
       ]
@@ -176,10 +220,10 @@
       "statusLabel": "Validated (+3d)",
       "category": "Analytics + Retention Measurement",
       "title": "Bot-Filtered Human Cohort Retention Heatmap (Daily & Weekly) & Removal of Legacy Bot Cohorts",
-      "thoughts": "ML News just welcomed 855 real human visitors in 10 hours (454 from Hacker News, 12 from Google, 50.8% bounce, 161 outbound clicks, 5 sign-ups). The #1 question after a Hacker News spike is: how many of these readers come back on Day 1, Day 3, Day 7, and Week 2? Today we strip out the old bot-polluted cohort section and launch accurate, bot-filtered Daily & Weekly Human Cohort Retention directly inside /analytics \u2014 right in time to measure real retention from our launch cohort.",
+      "thoughts": "ML News just welcomed 855 real human visitors in 10 hours (454 from Hacker News, 12 from Google, 50.8% bounce, 161 outbound clicks, 5 sign-ups). The #1 question after a Hacker News spike is: how many of these readers come back on Day 1, Day 3, Day 7, and Week 2? Today we strip out the old bot-polluted cohort section and launch accurate, bot-filtered Daily & Weekly Human Cohort Retention directly inside /analytics — right in time to measure real retention from our launch cohort.",
       "shipped": [
         {
-          "label": "Bot-Filtered Cohort Retention Heatmap (Daily D1\u2013D14 & Weekly W1\u2013W4) inside /analytics",
+          "label": "Bot-Filtered Cohort Retention Heatmap (Daily D1–D14 & Weekly W1–W4) inside /analytics",
           "href": "/analytics#cohort-retention"
         },
         {
@@ -208,7 +252,7 @@
         {
           "date": "2026-12-22",
           "window": "+3d",
-          "verdict": "Validated \u2014 2,305 bot-filtered human cohorts tracked cleanly with 91 multi-day readers (3.9% returning): Dec 19 (n=1,742) hit 3.3% D1, 2.0% D2, 0.7% D3 (4.4% any-return); Dec 20 (n=362) jumped to 4.1% D1.",
+          "verdict": "Validated — 2,305 bot-filtered human cohorts tracked cleanly with 91 multi-day readers (3.9% returning): Dec 19 (n=1,742) hit 3.3% D1, 2.0% D2, 0.7% D3 (4.4% any-return); Dec 20 (n=362) jumped to 4.1% D1.",
           "note": "Removing bot-polluted legacy cohorts gave us an accurate retention truth serum: real habit formation is visibly happening (plus RSS readers arriving via Inoreader & NewsBlur)."
         }
       ]
@@ -220,7 +264,7 @@
       "statusLabel": "Strong Signal (+3d)",
       "category": "Parity + Visual Hub + Retention",
       "title": "Visual Paper Explainers Library (/explainers), /this-week Digest, Dynamic PNG OG Cards & Saved Reading List",
-      "thoughts": "ML News's biggest unfair growth wedge is our 100% visual 5-slide SmallDocs paper explainer library (21 live decks already!) paired with broad-ML coverage beyond LLMs \u2014 yet those explainers were only visible inline on the homepage, and shared links had no rich PNG preview card. Today we bring ML News to full network parity and unlock its signature SEO asset: (1) a dedicated /explainers Visual ML Paper Explainers directory + /this-week rolling 7-day ML digest with 1-click Copy Markdown Brief & Share on X, (2) server-rendered 1200x630 PNG OG cards (/og/default.png, /og/this-week.png, /og/explainers.png, /og/eval/<slug>.png, /og/model/<slug>.png, /og/lab/<slug>.png), (3) 1-click Save bookmarking (/saved.json) + j/k/o/c/s/? keyboard navigation, and (4) universal ?utm_source=mlnews.fyi + preserved Referer attribution.",
+      "thoughts": "ML News's biggest unfair growth wedge is our 100% visual 5-slide SmallDocs paper explainer library (21 live decks already!) paired with broad-ML coverage beyond LLMs — yet those explainers were only visible inline on the homepage, and shared links had no rich PNG preview card. Today we bring ML News to full network parity and unlock its signature SEO asset: (1) a dedicated /explainers Visual ML Paper Explainers directory + /this-week rolling 7-day ML digest with 1-click Copy Markdown Brief & Share on X, (2) server-rendered 1200x630 PNG OG cards (/og/default.png, /og/this-week.png, /og/explainers.png, /og/eval/<slug>.png, /og/model/<slug>.png, /og/lab/<slug>.png), (3) 1-click Save bookmarking (/saved.json) + j/k/o/c/s/? keyboard navigation, and (4) universal ?utm_source=mlnews.fyi + preserved Referer attribution.",
       "shipped": [
         {
           "label": "Visual ML Paper Explainers Library (/explainers) with ItemList & FAQPage JSON-LD",
@@ -256,7 +300,7 @@
         {
           "date": "2026-12-21",
           "window": "+3d",
-          "verdict": "Strong positive \u2014 3,116 human visitors, 4,185 pageviews, 46.7% bounce, 68.0s avg duration, 773 outbound clicks, 19 signed-in accounts, 53 Google referrals (up from 12 in 48h), and 71 multi-day human readers (3.3% D1 & 0.9% D2 on Dec 19; 1.9% D1 on Dec 20).",
+          "verdict": "Strong positive — 3,116 human visitors, 4,185 pageviews, 46.7% bounce, 68.0s avg duration, 773 outbound clicks, 19 signed-in accounts, 53 Google referrals (up from 12 in 48h), and 71 multi-day human readers (3.3% D1 & 0.9% D2 on Dec 19; 1.9% D1 on Dec 20).",
           "note": "Explainers library now has 33 public 5-slide SmallDocs decks (100% paper coverage, 4 new today). On Dec 21 we removed Day 3's top homepage quick-strip & NEW banner per UX feedback to keep the front page clean while keeping all hubs in the footer directory."
         }
       ]
@@ -315,13 +359,19 @@
           "date": "2026-12-19",
           "daysAfter": 2,
           "verdict": "Breakout Launch (+2d)",
-          "note": "Fixed ANALYTICS.record() ingest bug last night \u2014 immediately captured an explosive Hacker News wave: 855 human visitors, 1,019 pv, 50.8% bounce (lowest across all 3 sites!), 45.6s avg duration, 161 outbound clicks, 5 signed-in accounts, 12 Google referrals, and first programmatic SEO hits (/model/intellect-4, /releases). Also sent 7 cross-site referrals to TN/VN! Formal +3d check tomorrow (Dec 20)."
+          "note": "Fixed ANALYTICS.record() ingest bug last night — immediately captured an explosive Hacker News wave: 855 human visitors, 1,019 pv, 50.8% bounce (lowest across all 3 sites!), 45.6s avg duration, 161 outbound clicks, 5 signed-in accounts, 12 Google referrals, and first programmatic SEO hits (/model/intellect-4, /releases). Also sent 7 cross-site referrals to TN/VN! Formal +3d check tomorrow (Dec 20)."
         },
         {
           "date": "2026-12-20",
           "window": "+3d",
-          "verdict": "Strong positive \u2014 2,842 human visitors, 3,804 pageviews, 46.1% bounce, 66.4s avg duration, 705 outbound clicks, 16 signed-in accounts, 36 Google referrals (3x in 24h), and 31 D1 returning humans (1.8% early D1) plus 59 cross-site referrals sent to TN & VN.",
+          "verdict": "Strong positive — 2,842 human visitors, 3,804 pageviews, 46.1% bounce, 66.4s avg duration, 705 outbound clicks, 16 signed-in accounts, 36 Google referrals (3x in 24h), and 31 D1 returning humans (1.8% early D1) plus 59 cross-site referrals sent to TN & VN.",
           "note": "Major gap spotted in +3d data: /explainers (29 visual paper decks) and /this-week had 0 homepage clicks because ml-news/news.arc footer did not link to ANY SEO hub or RSS! Fixing that immediately today so homepage traffic & PageRank flow directly into /explainers, /this-week, /eval/*, and /lab/*."
+        },
+        {
+          "date": "2026-12-24",
+          "window": "+7d",
+          "verdict": "Breakout Week 1 — 3,427 human visitors, 4,693 pageviews, 47.5% bounce (network best), 82.2s avg duration, 909 outbound clicks, 26 signed-in users & 112 multi-day returning humans (4.6% returning / 3.3% D1).",
+          "note": "Honest +7d readout: ML News has become the flagship growth engine of the network — driving 74 Google referrals, 4 Inoreader RSS referrals, 25 Brutalist Report referrals, and sending 68 cross-site referrals to Trader News (42) and Venture News (26). Top outbound clicks (#1 Yann LeCun podcast at 133 clicks, #4 Latent Space podcast at 46 clicks) prove technical ML podcasts are a breakout engagement driver."
         }
       ]
     }

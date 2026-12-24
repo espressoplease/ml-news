@@ -388,6 +388,7 @@ def render_sitemap_xml(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str,
         ("/models", "0.85", "daily"),
         ("/compare", "0.9", "daily"),
         ("/topics", "0.85", "daily"),
+        ("/podcasts", "0.85", "daily"),
         ("/llms.txt", "0.7", "daily"),
         ("/rss", "0.7", "hourly"),
     ]
@@ -454,6 +455,7 @@ def render_llms_txt(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, st
         f"- [AI Labs Directory]({SITE_URL}/labs)",
         f"- [Models Directory]({SITE_URL}/models)",
         f"- [Head-to-Head Model Comparisons]({SITE_URL}/compare)",
+        f"- [Curated ML & AI Podcasts]({SITE_URL}/podcasts) (curated researcher interviews & systems podcasts with Spotify/Apple launchers and `/rss/podcasts`)",
         f"- [Curated ML Research Topics]({SITE_URL}/topics) (`/topic/<slug>` & `/rss/topic/<slug>` across agents, robotics, inference, world models, interpretability, evals, and theory)",
         f"- [Full Machine-Readable Digest]({SITE_URL}/llms-full.txt)",
         f"- [RSS 2.0 Feed]({SITE_URL}/rss)",
@@ -1679,6 +1681,227 @@ def render_topic_rss(slug: str) -> tuple[int, str, str]:
     return 200, "application/rss+xml; charset=utf-8", xml
 
 
+def _collect_podcasts() -> list[dict[str, Any]]:
+    articles = fetch_arc_articles()
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for a in articles:
+        cat = str(a.get("category") or "").strip().lower()
+        tags = [str(t).strip().lower() for t in (a.get("tags") or [])]
+        url = str(a.get("url") or "").strip()
+        ul = url.lower()
+        is_pod = (
+            cat == "podcast"
+            or "podcast" in tags
+            or "podcasts.apple.com" in ul
+            or "open.spotify.com/episode/" in ul
+            or "open.spotify.com/show/" in ul
+        )
+        if not is_pod:
+            continue
+        key = url or str(a.get("id") or a.get("title") or "")
+        if key in seen:
+            continue
+        seen.add(key)
+        title = str(a.get("title") or "Untitled Episode").strip()
+        src = str(a.get("source") or "").strip()
+        show = ""
+        if ":" in title:
+            prefix = title.split(":", 1)[0].strip()
+            if 2 <= len(prefix) <= 44 and len(prefix.split()) <= 6:
+                show = prefix
+        if not show and src:
+            cleaned_src = re.sub(r"\s*\((?:Apple Podcasts|Spotify|YouTube|Podcast)\)\s*$", "", src, flags=re.I).strip()
+            if cleaned_src and cleaned_src.lower() not in ("youtube", "youtube.com", "apple podcasts", "spotify"):
+                show = cleaned_src
+        if not show:
+            m_dom = re.search(r"https?://(?:www\.)?([^/]+)", url)
+            show = m_dom.group(1) if m_dom else "ML Podcast"
+        q_title = re.sub(r"\s*[\(\[]\s*(?:podcast|video|audio|episode|ep\.?\s*\d+)\s*[\)\]]", "", title, flags=re.I).strip()
+        q = q_title if (show.lower() in q_title.lower()) else f"{show} {q_title}"
+        if len(q) > 74:
+            cut = q[:74]
+            sp = cut.rfind(" ")
+            q = (cut[:sp] if sp > 35 else cut).strip()
+        spotify_url = url if "open.spotify.com/" in ul else f"https://open.spotify.com/search/{quote(q)}/episodes"
+        apple_url = url if "podcasts.apple.com" in ul else f"https://podcasts.apple.com/us/search?term={quote(q)}"
+        ts = int(a.get("time") or 0)
+        date_str = datetime.datetime.fromtimestamp(ts, tz=datetime.timezone.utc).strftime("%b %d, %Y").replace(" 0", " ") if ts else ""
+        out.append({
+            "id": a.get("id"),
+            "title": title,
+            "url": url,
+            "show": show,
+            "show_slug": slugify(show),
+            "source": src,
+            "tags": [t for t in tags if t not in ("podcast", "paper", "opinion", "systems", "eval", "release", "education")][:3],
+            "time": ts,
+            "date_str": date_str,
+            "spotify_url": spotify_url,
+            "apple_url": apple_url,
+        })
+    out.sort(key=lambda x: x["time"], reverse=True)
+    return out
+
+
+def render_podcasts_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
+    pods = _collect_podcasts()
+    show_counts: Counter = Counter(p["show"] for p in pods)
+    top_shows = show_counts.most_common(20)
+    now_ts = time.time()
+    fresh_7d = sum(1 for p in pods if p["time"] >= now_ts - 7 * 86400)
+    sub_copy = "Curated machine learning, AI research, robotics, and systems engineering podcasts — every episode paired with one-tap Spotify and Apple Podcasts launchers plus a dedicated RSS feed."
+    show_chips = [
+        f'<button type="button" class="seo-pill is-pod-filter is-active" data-show="all" style="cursor:pointer;margin:3px;padding:5px 10px;background:var(--accent);color:#fff;border-color:var(--accent)"><strong>All Shows</strong> ({len(pods)})</button>'
+    ]
+    for sname, scnt in top_shows:
+        show_chips.append(
+            f'<button type="button" class="seo-pill is-pod-filter" data-show="{esc(slugify(sname))}" style="cursor:pointer;margin:3px;padding:5px 10px">'
+            f'<strong>{esc(sname)}</strong> ({scnt})</button>'
+        )
+    ep_cards = []
+    md_lines = [f"# {SITE_NAME} — Curated Machine Learning & AI Podcasts", f"Live hub: {SITE_URL}/podcasts | RSS: {SITE_URL}/rss/podcasts", ""]
+    for p in pods[:80]:
+        out_url = p["url"]
+        if out_url and out_url.startswith("http") and "utm_source=" not in out_url:
+            sep = "&" if "?" in out_url else "?"
+            out_url = f"{out_url}{sep}utm_source=mlnews.fyi&utm_medium=podcasts"
+        tag_html = "".join(
+            f'<a class="seo-pill" style="padding:2px 7px;font-size:11.5px" href="/topic/{esc(quote(t))}">#{esc(t)}</a>'
+            for t in p["tags"]
+        )
+        disc_html = f'<a class="seo-share-btn" style="padding:4px 9px;font-size:12px" href="/item?id={esc(str(p["id"]))}">Discuss</a>' if p.get("id") else ""
+        ep_cards.append(
+            f'<article class="seo-row-card pod-hub-item" data-show="{esc(p["show_slug"])}" data-q="{esc((p["show"] + " " + p["title"] + " " + " ".join(p["tags"])).lower())}" style="flex-direction:column;gap:8px">'
+            f'<div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;flex-wrap:wrap">'
+            f'<span style="font-size:12px;font-weight:700;color:var(--accent)">{esc(p["show"])}</span>'
+            f'<span style="font-size:12px;color:var(--muted)">{esc(p["date_str"] or "Recent")}</span>'
+            f'</div>'
+            f'<div class="seo-row-title" style="margin:0"><a href="{esc(out_url or (SITE_URL + "/"))}" target="_blank" rel="noopener" style="color:var(--ink)">{esc(p["title"])}</a></div>'
+            f'<div class="seo-row-meta" style="gap:6px">'
+            f'<a class="seo-share-btn" style="padding:4px 10px;font-size:12px;background:#edfbf2;border-color:#c6f0d6;color:#15803d" href="{esc(p["spotify_url"])}" target="_blank" rel="noopener">Spotify ↗</a>'
+            f'<a class="seo-share-btn" style="padding:4px 10px;font-size:12px;background:#f5f0ff;border-color:#e2d4ff;color:#6d28d9" href="{esc(p["apple_url"])}" target="_blank" rel="noopener">Apple Podcasts ↗</a>'
+            f'{disc_html}{tag_html}'
+            f'</div></article>'
+        )
+        if len(md_lines) < 13:
+            md_lines.append(f"- **{p['show']}**: [{p['title']}]({p['url']}) — [Spotify]({p['spotify_url']}) · [Apple]({p['apple_url']})")
+    md_blob = "\n".join(md_lines)
+    share_bar = render_share_bar(
+        f"{SITE_URL}/podcasts",
+        f"Curated Machine Learning & AI Podcasts ({len(pods)} episodes across {len(show_counts)} shows) with 1-tap Spotify & Apple links on ML News",
+        md_blob,
+    )
+    ld = _jsonld_script({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": f"Best Machine Learning & AI Podcasts | {SITE_NAME}",
+        "url": f"{SITE_URL}/podcasts",
+        "description": sub_copy,
+        "mainEntity": {
+            "@type": "ItemList",
+            "numberOfItems": len(pods[:30]),
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": idx + 1,
+                    "item": {
+                        "@type": "PodcastEpisode",
+                        "name": p["title"],
+                        "url": p["url"] or f"{SITE_URL}/podcasts",
+                        "partOfSeries": {"@type": "PodcastSeries", "name": p["show"]},
+                    },
+                }
+                for idx, p in enumerate(pods[:30])
+            ],
+        },
+    })
+    faq = _faq_jsonld([
+        (
+            "What are the best machine learning and AI podcasts tracked on ML News?",
+            f"ML News tracks {len(pods)} curated ML researcher interviews and technical podcasts across {len(show_counts)} shows including " + (", ".join(s for s, _ in top_shows[:6]) or "Dwarkesh Podcast, Latent Space, and No Priors") + ".",
+        ),
+        (
+            "Can I open ML News podcast episodes directly on Spotify or Apple Podcasts?",
+            "Yes. Every podcast episode on ML News and on /podcasts includes one-tap Spotify and Apple Podcasts launchers plus the original source link and discussion thread.",
+        ),
+        (
+            "How can I subscribe to ML News podcasts via RSS?",
+            f"Subscribe directly to {SITE_URL}/rss/podcasts in Feedly, Inoreader, NetNewsWire, or any RSS client.",
+        ),
+    ])
+    filter_script = """<script>
+(function(){
+  var chips=document.querySelectorAll(".is-pod-filter");
+  var items=document.querySelectorAll(".pod-hub-item");
+  var inp=document.getElementById("pod-hub-search");
+  var curShow="all";
+  function apply(){
+    var q=(inp&&inp.value||"").trim().toLowerCase();
+    items.forEach(function(el){
+      var okShow=(curShow==="all")||(el.getAttribute("data-show")===curShow);
+      var okQ=(!q)||(el.getAttribute("data-q")||"").indexOf(q)!==-1;
+      el.style.display=(okShow&&okQ)?"":"none";
+    });
+  }
+  chips.forEach(function(c){
+    c.addEventListener("click",function(){
+      curShow=c.getAttribute("data-show")||"all";
+      chips.forEach(function(x){
+        var on=(x===c);
+        x.classList.toggle("is-active",on);
+        x.style.background=on?"var(--accent)":"";
+        x.style.color=on?"#fff":"";
+        x.style.borderColor=on?"var(--accent)":"";
+      });
+      apply();
+    });
+  });
+  if(inp) inp.addEventListener("input",apply);
+})();
+</script>"""
+    body = f"""
+    <div class="seo-crumbs"><a href="/">ML News</a> / Podcasts</div>
+    <section class="seo-hero">
+      <h1>Curated Machine Learning &amp; AI Podcasts</h1>
+      <p class="seo-lead">{esc(sub_copy)}</p>
+      <div class="seo-cta-row">
+        <a class="seo-btn" href="/?tab=podcast">Live Podcasts Tab →</a>
+        <a class="seo-btn is-soft" href="/rss/podcasts">Podcasts RSS Feed</a>
+        <a class="seo-btn is-soft" href="/explainers">Paper Explainers</a>
+      </div>
+      {share_bar}
+    </section>
+    <div class="seo-kpis">
+      <div class="seo-kpi"><div class="seo-kpi-v">{len(pods)}</div><div class="seo-kpi-k">Curated Episodes</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{len(show_counts)}</div><div class="seo-kpi-k">Tracked Shows</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{fresh_7d}</div><div class="seo-kpi-k">Added (7D)</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v"><a href="/rss/podcasts" style="color:inherit">/rss/podcasts</a></div><div class="seo-kpi-k">Dedicated RSS</div></div>
+    </div>
+    <section class="seo-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <h2 style="margin:0">Filter by Show ({len(top_shows)})</h2>
+        <input id="pod-hub-search" type="search" placeholder="Filter episodes, guests, or shows…" aria-label="Filter podcast episodes" style="padding:7px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;min-width:220px;background:#fff;color:var(--ink)">
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px">{"".join(show_chips)}</div>
+    </section>
+    <section class="seo-card">
+      <h2>Latest Curated Episodes ({len(pods)})</h2>
+      <div class="seo-list">{"".join(ep_cards) or "<p>Fresh ML podcasts are curated daily.</p>"}</div>
+    </section>
+    {filter_script}
+    """
+    return 200, "text/html; charset=utf-8", render_shell(
+        f"Best Machine Learning & AI Podcasts ({len(pods)} Curated Episodes) | {SITE_NAME}",
+        sub_copy,
+        "/podcasts",
+        body,
+        active_nav="podcasts",
+        jsonld_blocks=[ld, faq],
+        og_image_path="/og/podcasts.png",
+    )
+
+
 def render_topics_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
     ranked = _top_topics(min_count=2, limit=100)
     chips = "".join(
@@ -2148,6 +2371,12 @@ def render_og_image(path: str, conn: sqlite3.Connection, ml_mod: Any) -> Optiona
         png = og_cards.render_this_week_card(week_label, len(papers), len(explainers), len(opinions), highlights)
         return (200, "image/png", png) if png else None
 
+    if path == "/og/podcasts.png":
+        pods = _collect_podcasts()
+        sample = [f"{p['show']}: {p['title']}" for p in pods[:4]]
+        png = og_cards.render_explainers_card(len(pods), sample)
+        return (200, "image/png", png) if png else None
+
     if path == "/og/explainers.png":
         items = _public_explainer_articles()
         titles = [str(a.get("title") or "") for a in items[:3]]
@@ -2263,6 +2492,8 @@ def dispatch_seo_request(path: str, conn: sqlite3.Connection, ml_mod: Any) -> Op
         return render_rss(p.split("/rss/", 1)[1])
     if p == "/topics":
         return render_topics_hub(conn, ml_mod)
+    if p == "/podcasts":
+        return render_podcasts_hub(conn, ml_mod)
     if p.startswith("/topic/"):
         return render_topic_page(conn, ml_mod, p.split("/topic/", 1)[1])
     if p == "/today":
