@@ -1706,9 +1706,11 @@ def _collect_podcasts() -> list[dict[str, Any]]:
         title = str(a.get("title") or "Untitled Episode").strip()
         src = str(a.get("source") or "").strip()
         show = ""
-        if ":" in title:
+        if title.upper().startswith("AI:AM"):
+            show = "AI:AM"
+        elif ":" in title:
             prefix = title.split(":", 1)[0].strip()
-            if 2 <= len(prefix) <= 44 and len(prefix.split()) <= 6:
+            if 3 <= len(prefix) <= 32 and len(prefix.split()) <= 5 and not prefix.lower().startswith(("a ", "the ", "how ", "why ", "what ", "ep ")):
                 show = prefix
         if not show and src:
             cleaned_src = re.sub(r"\s*\((?:Apple Podcasts|Spotify|YouTube|Podcast)\)\s*$", "", src, flags=re.I).strip()
@@ -1881,7 +1883,7 @@ def render_podcasts_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str
     <section class="seo-card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
         <h2 style="margin:0">Filter by Show ({len(top_shows)})</h2>
-        <input id="pod-hub-search" type="search" placeholder="Filter episodes, guests, or shows…" aria-label="Filter podcast episodes" style="padding:7px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;min-width:220px;background:#fff;color:var(--ink)">
+        <input id="pod-hub-search" type="search" placeholder="Filter episodes, guests, or shows…" aria-label="Filter podcast episodes" style="padding:7px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;min-width:0;width:100%;max-width:260px;background:#fff;color:var(--ink)">
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:4px">{"".join(show_chips)}</div>
     </section>
