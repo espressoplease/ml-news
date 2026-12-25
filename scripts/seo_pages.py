@@ -2317,7 +2317,7 @@ def render_year_review_2026(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int,
             f"Compare any two frontier models on {SITE_URL}/compare, browse all {len(evals)} evals at {SITE_URL}/evals, or inspect live OpenRouter token pricing at {SITE_URL}/pricing.",
         ),
     ]
-    news_ld = json.dumps({
+    news_ld = '<script type="application/ld+json">' + json.dumps({
         "@context": "https://schema.org",
         "@type": "Article",
         "headline": f"2026 in Machine Learning & AI — {len(evals)} Benchmarks, Frontier Models & {len(expl_arts)} Visual Paper Explainers",
@@ -2326,8 +2326,8 @@ def render_year_review_2026(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int,
         "mainEntityOfPage": f"{SITE_URL}/2026",
         "image": [f"{SITE_URL}/og/2026.png"],
         "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
-    })
-    item_ld = json.dumps({
+    }).replace("</", "<\\/") + "</script>"
+    item_ld = '<script type="application/ld+json">' + json.dumps({
         "@context": "https://schema.org",
         "@type": "ItemList",
         "name": "2026 Frontier AI Benchmarks",
@@ -2336,7 +2336,7 @@ def render_year_review_2026(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int,
             {"@type": "ListItem", "position": i + 1, "name": ev["shortName"], "url": f"{SITE_URL}/eval/{ev['slug']}"}
             for i, ev in enumerate(evals)
         ],
-    })
+    }).replace("</", "<\\/") + "</script>"
     faq_items = "".join(f"<dt><strong>{esc(q)}</strong></dt><dd style='margin:4px 0 12px;color:#555'>{esc(a)}</dd>" for q, a in qa)
     body = f"""
     <div class="seo-crumbs"><a href="/">ML News</a> / 2026 Year in Review</div>
