@@ -918,6 +918,7 @@
   (tag (div class "site-footer")
     (pr "<div class=\"footer-hub-dir\" aria-label=\"Explore ML News hubs\">"
         "<div class=\"footer-hub-row\"><span class=\"footer-hub-k\">Digests &amp; Guides</span>"
+          "<a href=\"/2026\" data-hub-link=\"footer:2026\">2026 in Review</a>"
           "<a href=\"/today\" data-hub-link=\"footer:today\">Today</a>"
           "<a href=\"/topics\" data-hub-link=\"footer:topics\">Topics</a>"
           "<a href=\"/podcasts\" data-hub-link=\"footer:podcasts\">Podcasts</a>"

@@ -376,6 +376,7 @@ def render_sitemap_xml(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str,
     today = datetime.date.today().isoformat()
     urls: list[tuple[str, str, str]] = [
         ("/", "1.0", "hourly"),
+        ("/2026", "0.95", "daily"),
         ("/today", "0.95", "hourly"),
         ("/this-week", "0.95", "daily"),
         ("/explainers", "0.95", "daily"),
@@ -444,6 +445,7 @@ def render_llms_txt(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, st
         "",
         "## Key Hubs",
         f"- [Live Front Page & Interactive Explorer]({SITE_URL}/)",
+        f"- [2026 in Machine Learning & AI — Year in Review]({SITE_URL}/2026): Frontier eval standings across 20 benchmarks, top AI labs, open-weights leaders, OpenRouter traffic & visual paper explainers.",
         f"- [Today in ML — Live Daily Briefing]({SITE_URL}/today)",
         f"- [This Week in ML — Weekly Digest]({SITE_URL}/this-week)",
         f"- [Visual ML Paper Explainers Library (SmallDocs 5-Slide Decks)]({SITE_URL}/explainers)",
@@ -2213,6 +2215,188 @@ def render_today(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
     )
 
 
+def render_year_review_2026(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
+    evals_data = ml_mod.query_all_evals(conn, range_key="1y")
+    evals = evals_data.get("evals") or []
+    traffic = ml_mod.query_traffic(conn, range_key="1y")
+    labs_traffic = (traffic.get("labs") or [])[:10]
+    summary = traffic.get("summary") or {}
+    model_cnt = int(conn.execute("SELECT COUNT(DISTINCT model_slug) FROM eval_entries").fetchone()[0] or 0)
+    expl_arts = _public_explainer_articles()
+    all_arts = fetch_arc_articles()
+
+    # Count #1 overall and #1 open-weights wins across all 20 benchmarks
+    lab_wins: Counter[str] = Counter()
+    open_wins: Counter[str] = Counter()
+    eval_rows = []
+    for ev in evals:
+        ld = ev.get("leader") or {}
+        op = ev.get("openLeader") or {}
+        if ld.get("provider"):
+            lab_wins[ld["provider"]] += 1
+        if op.get("provider"):
+            open_wins[op["provider"]] += 1
+        op_cell = (
+            f'<a href="/model/{esc(op.get("modelSlug", ""))}">{esc(op.get("modelName", ""))}</a> ({esc(op.get("scoreDisplay", ""))})'
+            if op.get("modelName")
+            else "—"
+        )
+        eval_rows.append(
+            f'<tr><td><a href="/eval/{esc(ev["slug"])}"><strong>{esc(ev["shortName"])}</strong></a>'
+            f' <span style="color:#726d62;font-size:12px">· {esc(ev.get("category") or "")}</span></td>'
+            f'<td><a href="/model/{esc(ld.get("modelSlug", ""))}"><strong>{esc(ld.get("modelName", "—"))}</strong></a>'
+            f' <span style="color:#726d62;font-size:12px">({esc(ld.get("provider", ""))})</span> · {esc(ld.get("scoreDisplay", ""))}</td>'
+            f'<td>{op_cell}</td></tr>'
+        )
+
+    top_lab_name, top_lab_wins = lab_wins.most_common(1)[0] if lab_wins else ("Frontier", 0)
+    max_wins = max(lab_wins.values()) if lab_wins else 1
+    lab_bars = "".join(
+        f'<div style="margin-bottom:10px">'
+        f'<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">'
+        f'<a href="/lab/{esc(slugify(lab))}" style="font-weight:600;color:#171614">{esc(lab)}</a>'
+        f'<span style="color:#68645a">{cnt} #1 eval{"" if cnt == 1 else "s"}</span></div>'
+        f'<div style="height:7px;background:#eceae4;border-radius:999px;overflow:hidden"><div style="width:{max(8, int(cnt / max_wins * 100))}%;height:100%;background:#6d28d9;border-radius:999px"></div></div>'
+        f'</div>'
+        for lab, cnt in lab_wins.most_common(8)
+    )
+
+    traffic_rows = "".join(
+        f'<tr><td><a href="/lab/{esc(slugify(l.get("provider", "")))}"><strong>{esc(l.get("provider", ""))}</strong></a></td>'
+        f'<td style="text-align:right;font-weight:700">{esc(l.get("shareDisplay", "—"))}</td>'
+        f'<td style="text-align:right;color:#68645a">{esc(l.get("tokensDisplay", "—"))}</td></tr>'
+        for l in labs_traffic[:8]
+    )
+
+    def _row(a: dict[str, Any]) -> str:
+        t = str(a.get("title") or "").strip()
+        u = str(a.get("url") or "").strip()
+        src = str(a.get("source") or "").strip()
+        cat = str(a.get("category") or "ml").strip()
+        expl = _explainer_of(a)
+        discuss = f'<a href="/item?id={a["id"]}">Discuss</a>' if a.get("id") else ""
+        expl_btn = (
+            f'<a class="seo-sdoc-btn" href="{esc(with_ref(expl))}" target="_blank" rel="noopener">Visual Explainer ↗</a>'
+            if expl.startswith("https://smalldocs.org/p/")
+            else ""
+        )
+        return (
+            '<div class="seo-row-card"><div>'
+            f'<div class="seo-row-title"><a href="{esc(with_ref(u))}" target="_blank" rel="noopener">{esc(t)}</a></div>'
+            f'<div class="seo-row-meta"><span class="seo-pill">{esc(cat)}</span><span>{esc(src)}</span>{discuss}</div>'
+            f'</div>{expl_btn}</div>'
+        )
+
+    opinions = [a for a in all_arts if a.get("category") in ("opinion", "podcast", "systems")]
+    opinions.sort(key=lambda x: (int(x.get("score") or 0), int(x.get("time") or 0)), reverse=True)
+
+    md_lines = [
+        f"# 2026 in Machine Learning & AI — {SITE_NAME}",
+        f"- {len(evals)} live Epoch AI frontier benchmarks · {model_cnt} tracked models · {len(expl_arts)} visual 5-slide SmallDocs paper explainers",
+        f"- #1 Overall Lab by Benchmark Wins: {top_lab_name} ({top_lab_wins}/{len(evals)} evals)",
+        "",
+        "## Frontier Benchmark Leaders Entering 2027",
+    ] + [
+        f"- {ev['shortName']}: {(ev.get('leader') or {}).get('modelName', 'N/A')} ({(ev.get('leader') or {}).get('scoreDisplay', '')}) | Open #1: {(ev.get('openLeader') or {}).get('modelName', '—')}"
+        for ev in evals[:8]
+    ] + [f"\nFull live 2026 ML report: {SITE_URL}/2026"]
+    tweet_txt = f"2026 in Machine Learning & AI: {len(evals)} frontier benchmarks, {model_cnt} models & {len(expl_arts)} visual 5-slide paper explainers. #1 eval lab: {top_lab_name} ({top_lab_wins} #1s)."
+    share = render_share_bar(f"{SITE_URL}/2026", tweet_txt, "\n".join(md_lines))
+
+    qa = [
+        (
+            "Which AI lab led frontier benchmarks at the end of 2026?",
+            f"Across {len(evals)} live Epoch AI benchmarks tracked on ML News, {top_lab_name} holds the most #1 overall positions ({top_lab_wins} benchmarks).",
+        ),
+        (
+            "How many visual ML paper explainers are in the ML News 2026 library?",
+            f"ML News hosts {len(expl_arts)} free, public 5-slide visual SmallDocs explainers covering world models, robotics, agents, interpretability, inference, and ML theory.",
+        ),
+        (
+            "Where can I compare frontier AI models head-to-head and check live API pricing?",
+            f"Compare any two frontier models on {SITE_URL}/compare, browse all {len(evals)} evals at {SITE_URL}/evals, or inspect live OpenRouter token pricing at {SITE_URL}/pricing.",
+        ),
+    ]
+    news_ld = json.dumps({
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": f"2026 in Machine Learning & AI — {len(evals)} Benchmarks, Frontier Models & {len(expl_arts)} Visual Paper Explainers",
+        "datePublished": "2026-12-25T10:00:00Z",
+        "dateModified": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "mainEntityOfPage": f"{SITE_URL}/2026",
+        "image": [f"{SITE_URL}/og/2026.png"],
+        "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
+    })
+    item_ld = json.dumps({
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": "2026 Frontier AI Benchmarks",
+        "numberOfItems": len(evals),
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": ev["shortName"], "url": f"{SITE_URL}/eval/{ev['slug']}"}
+            for i, ev in enumerate(evals)
+        ],
+    })
+    faq_items = "".join(f"<dt><strong>{esc(q)}</strong></dt><dd style='margin:4px 0 12px;color:#555'>{esc(a)}</dd>" for q, a in qa)
+    body = f"""
+    <div class="seo-crumbs"><a href="/">ML News</a> / 2026 Year in Review</div>
+    <section class="seo-hero">
+      <div style="margin-bottom:8px"><span class="seo-pill is-open">2026 Year in Review</span> <span class="seo-pill">Live Frontier Data</span></div>
+      <h1>2026 in Machine Learning &amp; AI — Year in Review</h1>
+      <p class="seo-lead">The live end-of-year snapshot of AI progress: all {len(evals)} frontier Epoch AI benchmarks, closed vs. open-weights leaders, OpenRouter real-world token market share, visual 5-slide paper explainers, and top broad-ML essays.</p>
+      <div class="seo-cta-row">
+        <a class="seo-btn" href="/evals">Explore All {len(evals)} Benchmarks →</a>
+        <a class="seo-btn is-soft" href="/compare">Head-to-Head Compare</a>
+        <a class="seo-btn is-soft" href="/explainers">All {len(expl_arts)} Paper Explainers</a>
+      </div>
+      {share}
+    </section>
+    <div class="seo-kpis">
+      <div class="seo-kpi"><div class="seo-kpi-v">{len(evals)}</div><div class="seo-kpi-k">Frontier Benchmarks</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{model_cnt}</div><div class="seo-kpi-k">Evaluated Models</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{len(expl_arts)}</div><div class="seo-kpi-k">5-Slide Explainers</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v" style="font-size:17px">{esc(top_lab_name)} ({top_lab_wins})</div><div class="seo-kpi-k">Most #1 Evals</div></div>
+    </div>
+    <section class="seo-card">
+      <h2>All {len(evals)} Frontier Benchmarks — Overall vs. Open-Weights Leaders</h2>
+      <div style="overflow-x:auto"><table class="seo-table"><thead><tr><th>Benchmark</th><th>#1 Overall</th><th>#1 Open Weights</th></tr></thead><tbody>{''.join(eval_rows)}</tbody></table></div>
+    </section>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">
+      <section class="seo-card">
+        <h2>Frontier Labs by #1 Eval Wins</h2>
+        {lab_bars}
+        <p style="margin:10px 0 0;font-size:12.5px;color:#68645a">Browse all labs &amp; model lineups on <a href="/labs">/labs</a> or <a href="/open-weights">/open-weights</a>.</p>
+      </section>
+      <section class="seo-card">
+        <h2>OpenRouter Real-World Token Share ({esc(summary.get("totalTokensDisplay", "Weekly"))})</h2>
+        <div style="overflow-x:auto"><table class="seo-table"><thead><tr><th>Lab</th><th style="text-align:right">Share</th><th style="text-align:right">Volume</th></tr></thead><tbody>{traffic_rows}</tbody></table></div>
+        <p style="margin:10px 0 0;font-size:12.5px;color:#68645a">Full traffic &amp; API cost breakdown on <a href="/traffic">/traffic</a> and <a href="/pricing">/pricing</a>.</p>
+      </section>
+    </div>
+    <section class="seo-card">
+      <h2>Standout 2026 ML Papers with Visual 5-Slide Explainers</h2>
+      <div class="seo-list">{''.join(_row(a) for a in expl_arts[:12]) or '<p>Browse all decks at <a href="/explainers">/explainers</a>.</p>'}</div>
+    </section>
+    <section class="seo-card">
+      <h2>Top Broad-ML Opinions, Systems Deep Dives &amp; Podcasts of 2026</h2>
+      <div class="seo-list">{''.join(_row(a) for a in opinions[:10]) or '<p>Explore the live feed on <a href="/">ML News</a>.</p>'}</div>
+    </section>
+    <section class="seo-card">
+      <h2>Quick Answers</h2>
+      <dl style="margin:0">{faq_items}</dl>
+    </section>
+    """
+    return 200, "text/html; charset=utf-8", render_shell(
+        f"2026 in Machine Learning & AI — {len(evals)} Benchmarks, Frontier Models & Visual Paper Explainers | ML News",
+        f"2026 AI & ML year in review: all {len(evals)} Epoch AI benchmark leaders, closed vs open-weights gap, OpenRouter market share, and {len(expl_arts)} visual 5-slide paper explainers.",
+        "/2026",
+        body,
+        active_nav="2026",
+        jsonld_blocks=[news_ld, item_ld, _faq_jsonld(qa)],
+        og_image_path="/og/2026.png",
+    )
+
+
 def render_this_week(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
     arts = fetch_arc_articles()
     cutoff = time.time() - 7 * 86400
@@ -2373,6 +2557,20 @@ def render_og_image(path: str, conn: sqlite3.Connection, ml_mod: Any) -> Optiona
         png = og_cards.render_this_week_card(week_label, len(papers), len(explainers), len(opinions), highlights)
         return (200, "image/png", png) if png else None
 
+    if path == "/og/2026.png":
+        evals_data = ml_mod.query_all_evals(conn, range_key="1y")
+        evals = evals_data.get("evals") or []
+        model_cnt = conn.execute("SELECT COUNT(DISTINCT model_slug) FROM eval_entries").fetchone()[0]
+        expl_cnt = len(_public_explainer_articles())
+        lab_wins = Counter((ev.get("leader") or {}).get("provider", "") for ev in evals if (ev.get("leader") or {}).get("provider"))
+        top_lab = lab_wins.most_common(1)[0][0] if lab_wins else "Frontier"
+        highlights = [
+            f"{ev['shortName']}: #1 {(ev.get('leader') or {}).get('modelName', 'N/A')} ({(ev.get('leader') or {}).get('scoreDisplay', '')})"
+            for ev in evals[:3]
+        ]
+        png = og_cards.render_year_review_card(len(evals), int(model_cnt or 0), expl_cnt, top_lab, highlights)
+        return (200, "image/png", png) if png else None
+
     if path == "/og/podcasts.png":
         pods = _collect_podcasts()
         shows = len(set(p["show"] for p in pods))
@@ -2501,6 +2699,8 @@ def dispatch_seo_request(path: str, conn: sqlite3.Connection, ml_mod: Any) -> Op
         return render_topic_page(conn, ml_mod, p.split("/topic/", 1)[1])
     if p == "/today":
         return render_today(conn, ml_mod)
+    if p == "/2026":
+        return render_year_review_2026(conn, ml_mod)
     if p == "/this-week":
         return render_this_week(conn, ml_mod)
     if p == "/explainers":

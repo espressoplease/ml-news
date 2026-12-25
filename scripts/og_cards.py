@@ -361,6 +361,23 @@ def render_podcasts_card(episode_count: int, show_count: int, sample_titles: lis
     ))
 
 
+def render_year_review_card(eval_count: int, model_count: int, explainer_count: int, top_lab: str, highlights: list[str]) -> Optional[bytes]:
+    key = f"ml:2026:v1:{eval_count}:{model_count}:{explainer_count}:{top_lab}"
+    return _cached(key, lambda: _base_subpage(
+        badge="2026 YEAR IN REVIEW",
+        title="2026 in Machine Learning & AI",
+        subtitle="Frontier eval leaders across 20 Epoch AI benchmarks, open-weights progress, OpenRouter traffic & visual paper explainers.",
+        stats=[
+            ("Benchmarks", str(eval_count)),
+            ("Tracked Models", str(model_count)),
+            ("Visual Explainers", str(explainer_count)),
+            ("Top Lab", top_lab or "Frontier"),
+        ],
+        highlights=highlights[:3],
+        footer_right="mlnews.fyi/2026",
+    ))
+
+
 def render_eval_card(
     short_name: str,
     category: str,
