@@ -2949,16 +2949,40 @@
       if (!slice.length) {
         rowsHtml = '<div class="company-articles-note" style="padding:18px 6px">No matching stories found in this category yet.</div>';
       } else {
+        var TRI_SVG = '<svg class="feed-stub-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/></svg>';
+        var CMT_SVG = '<svg class="feed-ico-svg" width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>';
+        var EXT_ICO = '<svg class="ml-sdoc-ext" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>';
+        var CAT_SET = { paper: 1, opinion: 1, systems: 1, education: 1, podcast: 1, eval: 1, release: 1, video: 1 };
         rowsHtml = slice.map(function (a) {
           var dom = domainOf(a.url) || a.source || '';
           var expl = String(a.explainerUrl || a.explainerurl || '').trim();
           var cat = String(a.category || 'paper').toLowerCase();
+          var score = Math.max(1, Number(a.score || 1));
+          var voteStub = '<button type="button" class="clicky vote-btn feed-stub" data-ml-vote-id="' + esc(a.id || '') + '" title="Upvote" aria-label="Upvote">' +
+            TRI_SVG + '<span class="score feed-vote-count">' + score + '</span></button>';
+          var favLetter = (dom ? dom.charAt(0) : 'M').toUpperCase();
+          var favHtml = '<span class="feed-fav" aria-hidden="true"><span class="feed-fav-fb">' + esc(favLetter) + '</span>' +
+            (dom ? '<img src="https://www.google.com/s2/favicons?domain=' + encodeURIComponent(dom) + '&sz=64" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : '') +
+            '</span>';
           var explHtml = expl.indexOf('https://smalldocs.org/p/') === 0
-            ? ' <a class="ml-sdoc-pill" href="' + esc(expl) + '" target="_blank" rel="noopener" title="Read the visual SmallDocs explainer">' +
+            ? '<a class="ml-sdoc-pill" href="' + esc(expl) + '" target="_blank" rel="noopener" title="Read the visual SmallDocs explainer">' +
               '<svg class="ml-sdoc-ico" width="13" height="13" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="currentColor" fill-opacity=".14"/><rect x="2" y="2" width="28" height="28" rx="7" stroke="currentColor" stroke-width="2.4"/><path d="M9 11h14M9 16h11M9 21h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>' +
-              '<span>SmallDocs explainer</span><span class="ml-sdoc-ext" aria-hidden="true">↗</span></a>'
+              '<span>SmallDocs explainer</span>' + EXT_ICO + '</a>'
             : '';
-          var itemLink = a.id ? ('<a class="feed-foot-link" href="/item?id=' + esc(a.id) + '">' + (a.comments ? (a.comments + ' comment' + (a.comments === 1 ? '' : 's')) : 'comments') + '</a>') : '';
+          var nCmt = Number(a.comments || 0);
+          var itemLink = a.id
+            ? ('<a class="feed-foot-link feed-comment-btn" href="/item?id=' + esc(a.id) + '" aria-label="' + (nCmt ? (nCmt + ' comments') : 'Comments') + '">' +
+                CMT_SVG + (nCmt > 0 ? '<span class="feed-act-cnt">' + nCmt + '</span>' : '') + '</a>')
+            : '';
+          var topicTags = (Array.isArray(a.tags) ? a.tags : []).filter(function (t) {
+            var low = String(t || '').toLowerCase();
+            return low && !CAT_SET[low];
+          }).slice(0, 2);
+          var topicHtml = topicTags.length
+            ? ('<span class="feed-topic-row">' + topicTags.map(function (t) {
+                return '<a class="feed-topic-pill" href="/topic/' + encodeURIComponent(String(t).toLowerCase()) + '">' + esc(t) + '</a>';
+              }).join('') + '</span>')
+            : '';
           var age = relTime(a.time);
           var dispTitle = (function () {
             var t = String(a.title || '');
@@ -2970,17 +2994,23 @@
             if (tl.indexOf(sl) >= 0 || (fw.length >= 5 && tl.indexOf(fw) === 0)) return t;
             return src + ': ' + t;
           })();
+          var outHref = a.url || ('/item?id=' + a.id);
+          if (outHref && /^https?:\/\//i.test(outHref) && outHref.indexOf('utm_source=') < 0) {
+            outHref += (outHref.indexOf('?') >= 0 ? '&' : '?') + 'utm_source=mlnews.fyi';
+          }
           var catLabels = { paper: 'Paper', opinion: 'Opinion', systems: 'Systems', education: 'Education', podcast: 'Podcast', eval: 'Eval', release: 'Release' };
           var catLabel = catLabels[cat] || (cat.charAt(0).toUpperCase() + cat.slice(1));
-          return '<article class="feed-card ml-board-card">' +
+          return '<article class="feed-card">' +
+            voteStub +
             '<div class="feed-card-inner">' +
               '<div class="feed-body"><div class="feed-content">' +
-                '<div class="feed-hl"><a href="' + esc(a.url || ('/item?id=' + a.id)) + '" target="_blank" rel="noopener">' + esc(dispTitle) + '</a></div>' +
+                '<div class="feed-hl titleline"><a href="' + esc(outHref) + '" target="_blank" rel="noopener">' + esc(dispTitle) + '</a></div>' +
                 '<div class="feed-foot subline">' +
-                  '<span class="feed-pill ml-feed-pill is-' + esc(cat) + ' mob-cat-pill">' + esc(catLabel) + '</span>' +
-                  (dom ? '<span class="feed-foot-domain">' + esc(dom) + '</span>' : '') +
-                  (itemLink ? '<span class="feed-dot"> · </span>' + itemLink : '') +
+                  favHtml +
+                  (dom ? '<span class="feed-foot-domain"><a href="/from?site=' + encodeURIComponent(dom) + '">' + esc(dom) + '</a></span><span class="feed-dot feed-foot-domain-dot"> · </span>' : '') +
+                  itemLink +
                   explHtml +
+                  topicHtml +
                 '</div>' +
               '</div></div>' +
               '<div class="feed-meta-col">' +
@@ -2997,6 +3027,22 @@
         '<p class="company-articles-note">' + esc(meta.sub) + '</p></div></div>' +
         '<div class="ml-board-list">' + rowsHtml + '</div>' +
         buildPaginationHtml(filtered.length, boardPage, PER_PAGE);
+
+      panel.querySelectorAll('[data-ml-vote-id]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var sid = btn.getAttribute('data-ml-vote-id');
+          if (!sid || btn.classList.contains('is-voted')) return;
+          btn.classList.add('is-voted');
+          var cnt = btn.querySelector('.feed-vote-count');
+          if (cnt) cnt.textContent = String((parseInt(cnt.textContent, 10) || 1) + 1);
+          fetch('/vote?id=' + encodeURIComponent(sid) + '&how=up&js=t', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: 'js=t'
+          }).catch(function () {});
+        });
+      });
 
       panel.querySelectorAll('[data-ml-page]').forEach(function (btn) {
         btn.addEventListener('click', function () {
