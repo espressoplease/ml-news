@@ -1,7 +1,42 @@
 {
   "site": "ML News",
-  "updatedAt": "2026-12-25 10:45 GMT",
+  "updatedAt": "2026-12-26 10:05 GMT",
   "entries": [
+    {
+      "day": 9,
+      "date": "2026-12-26",
+      "status": "watching",
+      "statusLabel": "Shipped \u00b7 Watching",
+      "category": "Retention UX + Podcast Deep-Linking",
+      "title": "100% Exact Spotify Episode Deep Links (21/21 Backfilled via /podcast-links) & Zero Broken /search/ Links",
+      "thoughts": "ML News hit 3,051 7d visitors (+499% WoW), 110.1s avg duration, 5.0% returning multi-day readers (124 readers), and 884 outbound clicks \u2014 with technical podcasts (Dwarkesh, Latent Space, Machine Learning Street Talk, No Priors, Lex Fridman) driving some of our highest-click stories (Yann LeCun #1 at 125 clicks, Latent Space LangChain #3 at 46 clicks). Auditing Spotify links revealed open.spotify.com/search/<query>/episodes hits a login/empty-results wall for unlogged-in browsers. Today we shipped scripts/podcast_resolver.py + Nginx-proxied POST /podcast-links + SQLite cache, achieving 21/21 (100%) exact open.spotify.com/episode/<id> deep links and 19/21 exact Apple Podcasts episode links with zero broken /search/ URLs across homepage and /podcasts. Hypothesis: 1-tap working episode links further grow ML News's already-leading 3.3% D1 retention and podcast outbound clicks.",
+      "shipped": [
+        {
+          "label": "Shared 4-Layer Podcast Deep-Link Resolver (POST /podcast-links + SQLite cache)",
+          "href": "/podcasts"
+        },
+        {
+          "label": "21/21 (100%) Exact Spotify Episode Deep Links + 19/21 Exact Apple Deep Links Live",
+          "href": "/?tab=podcast"
+        },
+        {
+          "label": "Upgraded /podcasts Hub & Homepage Pills to Lucide SVGs & Verified Deep Links",
+          "href": "/podcasts"
+        }
+      ],
+      "baseline": {
+        "window": "7d",
+        "visitors": 3051,
+        "pageviews": 4245,
+        "bounceRate": 46.3,
+        "avgDurationSec": 110.1,
+        "outboundClicks": 884,
+        "signedInVisitors": 29,
+        "googleVisitors": 75,
+        "returningReaders": 124
+      },
+      "evaluations": []
+    },
     {
       "day": 8,
       "date": "2026-12-25",
@@ -115,7 +150,14 @@
         "avgDurationSec": 76.2,
         "outboundClicks7d": 865
       },
-      "evaluations": []
+      "evaluations": [
+        {
+          "date": "2026-12-26",
+          "window": "+3d",
+          "verdict": "too_early",
+          "note": "72h post-launch: ML News 7d surged to 3,051 uv (+499% WoW) / 4,245 pv / 884 outbound clicks (+1,111% WoW) / 110.1s avg duration / 46.3% bounce / 75 Google uv (95 pv) driven by HN (1,510 uv) and Direct (1,452 uv). /topics and /topic/* haven't cracked the top 12 pages yet \u2014 re-evaluating at +7d and +14d for organic search pickup."
+        }
+      ]
     },
     {
       "day": 5,
@@ -261,7 +303,7 @@
       "day": 2,
       "date": "2026-12-19",
       "status": "positive",
-      "statusLabel": "Validated (+3d)",
+      "statusLabel": "Shipped \u00b7 Positive",
       "category": "Analytics + Retention Measurement",
       "title": "Bot-Filtered Human Cohort Retention Heatmap (Daily & Weekly) & Removal of Legacy Bot Cohorts",
       "thoughts": "ML News just welcomed 855 real human visitors in 10 hours (454 from Hacker News, 12 from Google, 50.8% bounce, 161 outbound clicks, 5 sign-ups). The #1 question after a Hacker News spike is: how many of these readers come back on Day 1, Day 3, Day 7, and Week 2? Today we strip out the old bot-polluted cohort section and launch accurate, bot-filtered Daily & Weekly Human Cohort Retention directly inside /analytics \u2014 right in time to measure real retention from our launch cohort.",
@@ -298,6 +340,12 @@
           "window": "+3d",
           "verdict": "Validated \u2014 2,305 bot-filtered human cohorts tracked cleanly with 91 multi-day readers (3.9% returning): Dec 19 (n=1,742) hit 3.3% D1, 2.0% D2, 0.7% D3 (4.4% any-return); Dec 20 (n=362) jumped to 4.1% D1.",
           "note": "Removing bot-polluted legacy cohorts gave us an accurate retention truth serum: real habit formation is visibly happening (plus RSS readers arriving via Inoreader & NewsBlur)."
+        },
+        {
+          "date": "2026-12-26",
+          "window": "+7d",
+          "verdict": "positive",
+          "note": "7-day readout confirmed ML News's strongest retention across the entire network: 2,487 tracked human cohorts, 124 returning multi-day readers (5.0% returning, 3.3% avg D1), 29 signed-in visitors, and strong cross-network halo sending 40 uv to Trader News and 25 uv to Venture News."
         }
       ]
     },
