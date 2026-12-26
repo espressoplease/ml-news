@@ -1721,14 +1721,6 @@ def _collect_podcasts() -> list[dict[str, Any]]:
         if not show:
             m_dom = re.search(r"https?://(?:www\.)?([^/]+)", url)
             show = m_dom.group(1) if m_dom else "ML Podcast"
-        q_title = re.sub(r"\s*[\(\[]\s*(?:podcast|video|audio|episode|ep\.?\s*\d+)\s*[\)\]]", "", title, flags=re.I).strip()
-        q = q_title if (show.lower() in q_title.lower()) else f"{show} {q_title}"
-        if len(q) > 74:
-            cut = q[:74]
-            sp = cut.rfind(" ")
-            q = (cut[:sp] if sp > 35 else cut).strip()
-        spotify_url = url if "open.spotify.com/" in ul else f"https://open.spotify.com/search/{quote(q)}/episodes"
-        apple_url = url if "podcasts.apple.com" in ul else f"https://podcasts.apple.com/us/search?term={quote(q)}"
         ts = int(a.get("time") or 0)
         date_str = datetime.datetime.fromtimestamp(ts, tz=datetime.timezone.utc).strftime("%b %d, %Y").replace(" 0", " ") if ts else ""
         out.append({
@@ -1741,8 +1733,8 @@ def _collect_podcasts() -> list[dict[str, Any]]:
             "tags": [t for t in tags if t not in ("podcast", "paper", "opinion", "systems", "eval", "release", "education")][:3],
             "time": ts,
             "date_str": date_str,
-            "spotify_url": spotify_url,
-            "apple_url": apple_url,
+            "spotify_url": url if "open.spotify.com/episode/" in ul else "",
+            "apple_url": url if "podcasts.apple.com/" in ul else "",
         })
     out.sort(key=lambda x: x["time"], reverse=True)
     return out
@@ -1750,6 +1742,22 @@ def _collect_podcasts() -> list[dict[str, Any]]:
 
 def render_podcasts_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
     pods = _collect_podcasts()
+    try:
+        import podcast_resolver as _pr
+        resolved = _pr.resolve_batch_cached(
+            conn,
+            [{"url": p["url"], "title": p["title"], "source": p["show"]} for p in pods[:80]],
+            max_live_resolves=4,
+        )
+        for p in pods[:80]:
+            r = resolved.get(p["url"])
+            if r:
+                if r.get("spotifyUrl"):
+                    p["spotify_url"] = r["spotifyUrl"]
+                if r.get("appleUrl"):
+                    p["apple_url"] = r["appleUrl"]
+    except Exception:
+        pass
     show_counts: Counter = Counter(p["show"] for p in pods)
     top_shows = show_counts.most_common(20)
     now_ts = time.time()
@@ -1775,6 +1783,15 @@ def render_podcasts_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str
             for t in p["tags"]
         )
         disc_html = f'<a class="seo-share-btn" style="padding:4px 9px;font-size:12px" href="/item?id={esc(str(p["id"]))}">Discuss</a>' if p.get("id") else ""
+        ext_ico = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:3px;vertical-align:-1px"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>'
+        sp_btn = (
+            f'<a class="seo-share-btn" style="padding:4px 10px;font-size:12px;background:#edfbf2;border-color:#c6f0d6;color:#15803d;display:inline-flex;align-items:center" href="{esc(p["spotify_url"])}" target="_blank" rel="noopener">Spotify{ext_ico}</a>'
+            if p.get("spotify_url") else ""
+        )
+        ap_btn = (
+            f'<a class="seo-share-btn" style="padding:4px 10px;font-size:12px;background:#f5f0ff;border-color:#e2d4ff;color:#6d28d9;display:inline-flex;align-items:center" href="{esc(p["apple_url"])}" target="_blank" rel="noopener">Apple Podcasts{ext_ico}</a>'
+            if p.get("apple_url") else ""
+        )
         ep_cards.append(
             f'<article class="seo-row-card pod-hub-item" data-show="{esc(p["show_slug"])}" data-q="{esc((p["show"] + " " + p["title"] + " " + " ".join(p["tags"])).lower())}" style="flex-direction:column;gap:8px">'
             f'<div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;flex-wrap:wrap">'
@@ -1783,13 +1800,14 @@ def render_podcasts_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str
             f'</div>'
             f'<div class="seo-row-title" style="margin:0"><a href="{esc(out_url or (SITE_URL + "/"))}" target="_blank" rel="noopener" style="color:var(--ink)">{esc(p["title"])}</a></div>'
             f'<div class="seo-row-meta" style="gap:6px">'
-            f'<a class="seo-share-btn" style="padding:4px 10px;font-size:12px;background:#edfbf2;border-color:#c6f0d6;color:#15803d" href="{esc(p["spotify_url"])}" target="_blank" rel="noopener">Spotify ↗</a>'
-            f'<a class="seo-share-btn" style="padding:4px 10px;font-size:12px;background:#f5f0ff;border-color:#e2d4ff;color:#6d28d9" href="{esc(p["apple_url"])}" target="_blank" rel="noopener">Apple Podcasts ↗</a>'
+            f'{sp_btn}{ap_btn}'
             f'{disc_html}{tag_html}'
             f'</div></article>'
         )
         if len(md_lines) < 13:
-            md_lines.append(f"- **{p['show']}**: [{p['title']}]({p['url']}) — [Spotify]({p['spotify_url']}) · [Apple]({p['apple_url']})")
+            bits = [x for x in ([f"[Spotify]({p['spotify_url']})" if p.get("spotify_url") else "", f"[Apple]({p['apple_url']})" if p.get("apple_url") else ""]) if x]
+            suffix = (" — " + " · ".join(bits)) if bits else ""
+            md_lines.append(f"- **{p['show']}**: [{p['title']}]({p['url']}){suffix}")
     md_blob = "\n".join(md_lines)
     share_bar = render_share_bar(
         f"{SITE_URL}/podcasts",

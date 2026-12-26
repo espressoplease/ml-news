@@ -1936,6 +1936,20 @@ def make_handler(db_path: Path):
                     log.warning("Analytics record failed: %s", e)
                     self.send_json({"ok": False, "error": str(e)}, status=500)
                 return
+            if path == "/podcast-links":
+                try:
+                    items = data.get("items") if isinstance(data, dict) else (data if isinstance(data, list) else [])
+                    if not isinstance(items, list):
+                        self.send_json({"ok": False, "error": "invalid_payload"}, status=400)
+                        return
+                    import podcast_resolver as _pr
+                    with connect(db_path) as conn:
+                        links = _pr.resolve_batch_cached(conn, items[:60], max_live_resolves=6)
+                    self.send_json({"ok": True, "links": links})
+                except Exception as e:
+                    log.warning("Podcast link resolve failed: %s", e)
+                    self.send_json({"ok": False, "error": str(e)}, status=500)
+                return
             self.send_json({"ok": False, "error": "Not found"}, status=404)
 
     return Handler
