@@ -155,7 +155,7 @@ def fetch_arc_articles(force: bool = False) -> list[dict[str, Any]]:
     with _ARTICLES_LOCK:
         if not force and (now_t - _ARTICLES_CACHE["ts"]) < 60 and _ARTICLES_CACHE["items"]:
             return _ARTICLES_CACHE["items"]
-    url = f"http://127.0.0.1:{ARC_PORT}/articles.json?limit=250"
+    url = f"http://127.0.0.1:{ARC_PORT}/articles.json?limit=600"
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "MLNews-SEO/1.0"})
         with urllib.request.urlopen(req, timeout=3) as resp:
@@ -327,7 +327,7 @@ def render_shell(
 {body_html}
 <footer class="seo-foot">
   <span>ML News (mlnews.fyi) · Daily ML papers, visual explainers, researcher opinions &amp; live evals</span>
-  <span><a href="/this-week">This Week</a> · <a href="/explainers">Explainers</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="https://tradernews.fyi" target="_blank" rel="noopener">Trader News ↗</a> · <a href="https://venturenews.fyi" target="_blank" rel="noopener">Venture News ↗</a></span>
+  <span><a href="/today">Today</a> · <a href="/archive">Archive</a> · <a href="/this-week">This Week</a> · <a href="/explainers">Explainers</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="https://tradernews.fyi" target="_blank" rel="noopener">Trader News</a> · <a href="https://venturenews.fyi" target="_blank" rel="noopener">Venture News</a></span>
 </footer>
 </main>
 <script>
@@ -378,6 +378,7 @@ def render_sitemap_xml(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str,
         ("/", "1.0", "hourly"),
         ("/2026", "0.95", "daily"),
         ("/today", "0.95", "hourly"),
+        ("/archive", "0.85", "daily"),
         ("/this-week", "0.95", "daily"),
         ("/explainers", "0.95", "daily"),
         ("/evals", "0.95", "daily"),
@@ -417,6 +418,8 @@ def render_sitemap_xml(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str,
         urls.append((f"/compare/{pair['slug']}", "0.8", "daily"))
     for tslug, tinfo in _top_topics(min_count=2, limit=80):
         urls.append((f"/topic/{quote(tslug)}", "0.75", "daily"))
+    for d_iso in _daily_edition_dates()[:30]:
+        urls.append((f"/daily/{d_iso}", "0.75", "weekly"))
 
     chunks = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for path, prio, freq in urls:
@@ -447,6 +450,7 @@ def render_llms_txt(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, st
         f"- [Live Front Page & Interactive Explorer]({SITE_URL}/)",
         f"- [2026 in Machine Learning & AI — Year in Review]({SITE_URL}/2026): Frontier eval standings across 20 benchmarks, top AI labs, open-weights leaders, OpenRouter traffic & visual paper explainers.",
         f"- [Today in ML — Live Daily Briefing]({SITE_URL}/today)",
+        f"- [Daily ML Briefing Archive]({SITE_URL}/archive) (permanent `/daily/YYYY-MM-DD` editions of papers, visual explainers & broad-ML opinions)",
         f"- [This Week in ML — Weekly Digest]({SITE_URL}/this-week)",
         f"- [Visual ML Paper Explainers Library (SmallDocs 5-Slide Decks)]({SITE_URL}/explainers)",
         f"- [All 20 LLM Benchmarks]({SITE_URL}/evals)",
@@ -2189,12 +2193,24 @@ def render_today(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
         "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
     })
 
+    ed_dates = _daily_edition_dates()
+    prev_ed = next((d for d in ed_dates if d < today_iso), None)
+    lucide_prev = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>'
+    lucide_cal = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>'
+    edition_nav = (
+        '<div class="seo-share-bar" style="margin-bottom:12px">'
+        + (f'<a class="seo-share-btn" href="/daily/{prev_ed}">{lucide_prev}<span>Prev Edition ({esc(prev_ed)})</span></a>' if prev_ed else '')
+        + f'<a class="seo-share-btn" href="/archive">{lucide_cal}<span>All Daily Editions</span></a>'
+        + '</div>'
+    )
+
     body = f"""
     <div class="seo-crumbs"><a href="/">ML News</a> / Today</div>
     <section class="seo-hero">
       <div style="margin-bottom:8px"><span class="seo-pill is-open">Daily Briefing</span> <span class="seo-pill">{esc(today_label)}</span></div>
       <h1>Today in Machine Learning — {esc(today_label)}</h1>
       <p class="seo-lead">Today's newly published arXiv papers with 5-slide visual SmallDocs explainers, broad-ML researcher essays, systems guides, and live frontier eval leaders.</p>
+      {edition_nav}
       <div class="seo-cta-row">
         <a class="seo-btn" href="/">Open Live ML Feed →</a>
         <a class="seo-btn is-soft" href="/this-week">This Week Digest</a>
@@ -2229,6 +2245,218 @@ def render_today(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
         body,
         active_nav="today",
         jsonld_blocks=[news_ld, _faq_jsonld(qa)],
+        og_image_path="/og/today.png",
+    )
+
+
+def _articles_by_utc_date() -> dict[str, list[dict[str, Any]]]:
+    by_day: dict[str, list[dict[str, Any]]] = {}
+    today_iso = datetime.date.today().isoformat()
+    for a in fetch_arc_articles():
+        ts = int(a.get("time") or 0)
+        if ts <= 0:
+            continue
+        d_iso = datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).date().isoformat()
+        if d_iso > today_iso:
+            continue
+        by_day.setdefault(d_iso, []).append(a)
+    for items in by_day.values():
+        items.sort(key=lambda x: int(x.get("time") or 0), reverse=True)
+    return by_day
+
+
+def _daily_edition_dates() -> list[str]:
+    return sorted(_articles_by_utc_date().keys(), reverse=True)
+
+
+def render_archive_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
+    by_day = _articles_by_utc_date()
+    dates = sorted(by_day.keys(), reverse=True)
+    lucide_cal = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>'
+    lucide_arrow = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>'
+    months: dict[str, list[str]] = {}
+    for d in dates:
+        months.setdefault(d[:7], []).append(d)
+
+    total_expl = 0
+    sections = []
+    for ym, dlist in months.items():
+        try:
+            ym_lbl = datetime.date.fromisoformat(ym + "-01").strftime("%B %Y")
+        except Exception:
+            ym_lbl = ym
+        cards = []
+        for d in dlist:
+            arts = by_day[d]
+            expl_cnt = sum(1 for a in arts if _explainer_of(a).startswith("https://smalldocs.org/p/"))
+            total_expl += expl_cnt
+            try:
+                d_lbl = datetime.date.fromisoformat(d).strftime("%a, %b %d, %Y").replace(" 0", " ")
+            except Exception:
+                d_lbl = d
+            lead_title = str(arts[0].get("title") or "") if arts else ""
+            expl_pill = f'<span class="seo-pill is-open">{expl_cnt} visual explainers</span>' if expl_cnt else ""
+            cards.append(
+                f'<a class="seo-row-card" href="/daily/{esc(d)}" style="align-items:center;text-decoration:none">'
+                f'<div style="min-width:0">'
+                f'<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;color:var(--ink)">{lucide_cal}<span>{esc(d_lbl)}</span>'
+                f'<span class="seo-pill">{len(arts)} stories</span>{expl_pill}</div>'
+                f'<div style="font-size:13px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{esc(lead_title)}</div>'
+                f'</div>'
+                f'<span style="color:var(--indigo);flex-shrink:0">{lucide_arrow}</span>'
+                f'</a>'
+            )
+        sections.append(f'<section class="seo-card"><h2>{esc(ym_lbl)} ({len(dlist)} editions)</h2><div class="seo-list">{"".join(cards)}</div></section>')
+
+    col_ld = _jsonld_script({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": f"Daily ML Briefing Archive — {SITE_NAME}",
+        "url": f"{SITE_URL}/archive",
+        "mainEntity": {
+            "@type": "ItemList",
+            "numberOfItems": len(dates),
+            "itemListElement": [
+                {"@type": "ListItem", "position": i, "name": f"ML News Daily Briefing — {d}", "url": f"{SITE_URL}/daily/{d}"}
+                for i, d in enumerate(dates[:30], 1)
+            ],
+        },
+    })
+    body = f"""
+    <div class="seo-crumbs"><a href="/">ML News</a> / Archive</div>
+    <section class="seo-hero">
+      <div style="margin-bottom:8px"><span class="seo-pill is-open">Daily Editions</span></div>
+      <h1>Daily Machine Learning Briefing Archive</h1>
+      <p class="seo-lead">Browse permanent date-stamped ML News editions — every curated arXiv paper, 5-slide visual SmallDocs explainer, broad-ML essay, and podcast organized by day.</p>
+      <div class="seo-cta-row">
+        <a class="seo-btn" href="/today">Open Today's Briefing</a>
+        <a class="seo-btn is-soft" href="/explainers">All Visual Explainers</a>
+        <a class="seo-btn is-soft" href="/this-week">This Week Digest</a>
+      </div>
+    </section>
+    <div class="seo-kpis">
+      <div class="seo-kpi"><div class="seo-kpi-v">{len(dates)}</div><div class="seo-kpi-k">Daily Editions</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{sum(len(v) for v in by_day.values())}</div><div class="seo-kpi-k">Curated Stories</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{total_expl}</div><div class="seo-kpi-k">Visual Explainers</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v" style="font-size:17px">{esc(dates[0] if dates else '—')}</div><div class="seo-kpi-k">Latest Edition</div></div>
+    </div>
+    {"".join(sections) or '<section class="seo-card"><p>No archived editions yet.</p></section>'}
+    """
+    return 200, "text/html; charset=utf-8", render_shell(
+        f"Daily ML Briefing Archive ({len(dates)} Editions) | ML News",
+        f"Browse {len(dates)} permanent daily ML News editions featuring curated arXiv papers, 5-slide visual explainers, and broad-ML researcher essays.",
+        "/archive",
+        body,
+        active_nav="today",
+        jsonld_blocks=[col_ld],
+        og_image_path="/og/today.png",
+    )
+
+
+def render_daily_edition(conn: sqlite3.Connection, ml_mod: Any, iso_date: str) -> tuple[int, str, str]:
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", iso_date or ""):
+        return render_not_found(f"/daily/{iso_date}")
+    try:
+        dt_obj = datetime.date.fromisoformat(iso_date)
+    except ValueError:
+        return render_not_found(f"/daily/{iso_date}")
+
+    by_day = _articles_by_utc_date()
+    arts = by_day.get(iso_date) or []
+    if not arts:
+        return render_not_found(f"/daily/{iso_date}")
+
+    dates = sorted(by_day.keys(), reverse=True)
+    prev_d = next((d for d in dates if d < iso_date), None)
+    next_d = next((d for d in reversed(dates) if d > iso_date), None)
+    date_label = dt_obj.strftime("%b %d, %Y").replace(" 0", " ")
+
+    papers = [a for a in arts if a.get("category") == "paper" or "paper" in (a.get("tags") or [])]
+    explainers = [a for a in arts if _explainer_of(a).startswith("https://smalldocs.org/p/")]
+    other = [a for a in arts if a not in papers]
+
+    lucide_prev = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>'
+    lucide_next = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>'
+    lucide_cal = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>'
+    lucide_ext = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>'
+
+    def _row(a: dict[str, Any]) -> str:
+        t = str(a.get("title") or "").strip()
+        u = str(a.get("url") or "").strip()
+        src = str(a.get("source") or "").strip()
+        cat = str(a.get("category") or "ml").strip()
+        expl = _explainer_of(a)
+        discuss = f'<a href="/item?id={a["id"]}">Discuss</a>' if a.get("id") else ""
+        expl_btn = (
+            f'<a class="seo-sdoc-btn" href="{esc(with_ref(expl))}" target="_blank" rel="noopener"><span>5-Slide Explainer</span>{lucide_ext}</a>'
+            if expl.startswith("https://smalldocs.org/p/")
+            else ""
+        )
+        return (
+            '<div class="seo-row-card"><div>'
+            f'<div class="seo-row-title"><a href="{esc(with_ref(u))}" target="_blank" rel="noopener">{esc(t)}</a></div>'
+            f'<div class="seo-row-meta"><span class="seo-pill">{esc(cat)}</span><span>{esc(src)}</span>{discuss}</div>'
+            f'</div>{expl_btn}</div>'
+        )
+
+    nav_bar = (
+        '<div class="seo-share-bar" style="margin-bottom:12px">'
+        + (f'<a class="seo-share-btn" href="/daily/{prev_d}">{lucide_prev}<span>{esc(prev_d)}</span></a>' if prev_d else '')
+        + f'<a class="seo-share-btn" href="/archive">{lucide_cal}<span>All Editions</span></a>'
+        + (f'<a class="seo-share-btn" href="/daily/{next_d}"><span>{esc(next_d)}</span>{lucide_next}</a>' if next_d else '')
+        + '<a class="seo-share-btn" href="/today">Live Today</a>'
+        + '</div>'
+    )
+    md_brief = "\n".join(
+        [f"## ML News Daily Edition — {date_label}", f"Permalink: {SITE_URL}/daily/{iso_date}", ""]
+        + [
+            f"- [{a.get('title')}]({a.get('url')}) ({a.get('category') or 'ml'})"
+            + (f" — [5-Slide Explainer]({_explainer_of(a)})" if _explainer_of(a).startswith("https://smalldocs.org/p/") else "")
+            for a in arts[:12]
+        ]
+    )
+    x_href = f"https://x.com/intent/tweet?text={quote(f'ML News Daily Edition ({date_label}): {len(arts)} curated papers, visual explainers & broad-ML essays')}&url={quote(f'{SITE_URL}/daily/{iso_date}')}"
+    share_bar = (
+        '<div class="seo-share-bar">'
+        f'<button type="button" class="seo-share-btn" data-copy-text="{esc(md_brief)}">Copy Markdown Brief</button>'
+        f'<button type="button" class="seo-share-btn" data-copy-text="{esc(SITE_URL + "/daily/" + iso_date)}">Copy Permalink</button>'
+        f'<a class="seo-share-btn" href="{esc(x_href)}" target="_blank" rel="noopener" data-no-ref="1">Share on X</a>'
+        '</div>'
+    )
+    news_ld = _jsonld_script({
+        "@context": "https://schema.org",
+        "@type": "NewsArticle",
+        "headline": f"ML News Daily Briefing — {date_label}",
+        "datePublished": f"{iso_date}T09:00:00Z",
+        "mainEntityOfPage": f"{SITE_URL}/daily/{iso_date}",
+        "image": [f"{SITE_URL}/og/today.png"],
+        "publisher": {"@type": "Organization", "name": SITE_NAME, "url": SITE_URL},
+    })
+    body = f"""
+    <div class="seo-crumbs"><a href="/">ML News</a> / <a href="/archive">Archive</a> / {esc(iso_date)}</div>
+    <section class="seo-hero">
+      <div style="margin-bottom:8px"><span class="seo-pill is-open">Daily Edition</span> <span class="seo-pill">{esc(date_label)}</span></div>
+      <h1>Machine Learning Briefing — {esc(date_label)}</h1>
+      <p class="seo-lead">Permanent daily edition for {esc(date_label)}: {len(arts)} curated ML stories including {len(papers)} research papers and {len(explainers)} visual 5-slide SmallDocs explainers.</p>
+      {nav_bar}
+      {share_bar}
+    </section>
+    <div class="seo-kpis">
+      <div class="seo-kpi"><div class="seo-kpi-v">{len(arts)}</div><div class="seo-kpi-k">Curated Stories</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{len(papers)}</div><div class="seo-kpi-k">Research Papers</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{len(explainers)}</div><div class="seo-kpi-k">Visual Explainers</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{len(other)}</div><div class="seo-kpi-k">Opinions, Systems &amp; Pods</div></div>
+    </div>
+    {f'<section class="seo-card"><h2>Papers &amp; Visual Explainers ({len(papers)})</h2><div class="seo-list">{"".join(_row(a) for a in papers)}</div></section>' if papers else ''}
+    {f'<section class="seo-card"><h2>Opinions, Systems, Releases &amp; Podcasts ({len(other)})</h2><div class="seo-list">{"".join(_row(a) for a in other)}</div></section>' if other else ''}
+    """
+    return 200, "text/html; charset=utf-8", render_shell(
+        f"ML News Daily Briefing ({date_label}) — {len(arts)} Stories & {len(explainers)} Visual Explainers | ML News",
+        f"Permanent daily ML News edition for {date_label}: {len(papers)} research papers, {len(explainers)} 5-slide visual explainers, and {len(other)} broad-ML opinions & podcasts.",
+        f"/daily/{iso_date}",
+        body,
+        active_nav="today",
+        jsonld_blocks=[news_ld],
         og_image_path="/og/today.png",
     )
 
@@ -2717,6 +2945,10 @@ def dispatch_seo_request(path: str, conn: sqlite3.Connection, ml_mod: Any) -> Op
         return render_topic_page(conn, ml_mod, p.split("/topic/", 1)[1])
     if p == "/today":
         return render_today(conn, ml_mod)
+    if p == "/archive":
+        return render_archive_hub(conn, ml_mod)
+    if p.startswith("/daily/"):
+        return render_daily_edition(conn, ml_mod, p.split("/daily/", 1)[1])
     if p == "/2026":
         return render_year_review_2026(conn, ml_mod)
     if p == "/this-week":

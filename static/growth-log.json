@@ -1,7 +1,47 @@
 {
   "site": "ML News",
-  "updatedAt": "2026-12-26 10:05 GMT",
+  "updatedAt": "2026-12-27 22:45 GMT",
   "entries": [
+    {
+      "day": 10,
+      "date": "2026-12-27",
+      "status": "watching",
+      "statusLabel": "Shipped \u00b7 Watching",
+      "category": "Freshness SEO + Daily Archive Retention",
+      "title": "Permanent Daily ML Briefing Editions (/daily/YYYY-MM-DD), Browsable /archive & /vote-url Security Hardening",
+      "thoughts": "ML News's post-HN baseline confirms real daily habit formation: 15.0% returning human readers (134 multi-day readers, 3.2% D1, 0.5% D7), 343.2s avg duration, 44 Google organic visitors, and our first 2 ChatGPT referrals! With Venture News /today surging 5x overnight (129 views) and readers returning across days, turning each day's curated arXiv papers, 5-slide visual SmallDocs explainers, broad-ML opinions, and podcasts into permanent /daily/YYYY-MM-DD editions + a month-grouped /archive index gives researchers a clean 'catch up on yesterday' Prev/Next Day flow and unlocks date-specific long-tail search & AI citation permalinks. Also hardened /vote-url globally so only curated stories can receive votes.",
+      "shipped": [
+        {
+          "label": "Daily ML Briefing Archive (/archive \u2014 every edition with story & visual explainer counts)",
+          "href": "/archive"
+        },
+        {
+          "label": "Permanent /daily/YYYY-MM-DD Editions (papers, 5-slide explainers, opinions & Prev/Next nav)",
+          "href": "/daily/2026-12-26"
+        },
+        {
+          "label": "Prev Edition & Archive Navigation Strip on /today + Footer, /sitemap.xml, /llms.txt & IndexNow",
+          "href": "/today"
+        },
+        {
+          "label": "Security Fix: Restricted /vote-url to existing curated stories only",
+          "href": "/"
+        }
+      ],
+      "baseline": {
+        "window": "7d",
+        "visitors": 626,
+        "pageviews": 978,
+        "bounceRate": 55.0,
+        "avgDurationSec": 343.2,
+        "outboundClicks": 254,
+        "signedInVisitors": 18,
+        "googleVisitors": 44,
+        "chatgptVisitors": 2,
+        "returningReaders": 134
+      },
+      "evaluations": []
+    },
     {
       "day": 9,
       "date": "2026-12-26",
@@ -109,7 +149,14 @@
         "avgDurationSec": 82.2,
         "outboundClicks7d": 909
       },
-      "evaluations": []
+      "evaluations": [
+        {
+          "date": "2026-12-27",
+          "window": "+3d",
+          "verdict": "too_early",
+          "note": "72h post-launch (post-HN-spike normalization): ML News 7d holds strong at 626 uv / 978 pv (3,614 uv 30d), 55.0% bounce, 343.2s avg duration, 254 outbound clicks, 134 multi-day returning readers (15.0% returning, 3.2% D1, 0.5% D7!), 44 Google uv, and first 2 ChatGPT referrals! /podcasts has not cracked top 12 pages yet \u2014 re-evaluating at +7d and +14d."
+        }
+      ]
     },
     {
       "day": 6,
@@ -258,8 +305,8 @@
     {
       "day": 3,
       "date": "2026-12-20",
-      "status": "watching",
-      "statusLabel": "Shipped \u00b7 Watching",
+      "status": "positive",
+      "statusLabel": "Strong Positive (+7d)",
       "category": "Retention + Internal SEO",
       "title": "Homepage Explainers/Digest/RSS Quick-Strip, 1-Click RSS Modal, Returning-Reader NEW Catch-Up & Full Footer Hub Directory",
       "thoughts": "ML News exploded to 2,842 human visitors (3,804 pv, 46.1% bounce, 66.4s avg duration, 705 outbound clicks, 31 D1 returning humans from Dec 19's 1,742 cohort). Looking closely at top pages, 95% of traffic stayed on / \u2014 our 29 bespoke SmallDocs Paper Explainers (/explainers), /this-week digest, and 202 sitemap eval/lab hubs had zero internal links from the homepage or footer! Today we fix both retention and PageRank flow: (1) an above-the-fold This Week \u00b7 Explainers \u00b7 RSS strip, (2) a 1-click RSS Subscribe modal (HN/ML readers love RSS for daily follow), (3) returning-reader \"New since your last visit\" badges + Show-New-Only catch-up bar, and (4) a complete SSR Explore Hubs footer directory linking /explainers, /this-week, /evals, /open-weights, top benchmarks, labs, /rss, and /llms.txt.",
@@ -296,6 +343,14 @@
           "window": "+3d",
           "verdict": "Strong retention & engagement \u2014 3,356 7d visitors, 47.4% bounce, 76.2s avg duration, 865 outbound clicks, 24 signed-in, and 4.5% human returning rate (106 multi-day readers, 3.2% D1).",
           "note": "Top quick-strip & NEW banner were removed per Dec 21 UX cleanup while SSR footer directory remains. ML News also drove 42 cross-site referrals to Trader News and 26 to Venture News in 7d."
+        },
+        {
+          "date": "2026-12-27",
+          "window": "+7d",
+          "verdict": "positive",
+          "status": "positive",
+          "statusLabel": "Strong Positive (+7d)",
+          "note": "7-day post-launch readout confirms standout habitual readership: 134 multi-day human readers (15.0% returning rate in 7d, 3.2% D1, 0.5% D7), 343.2s avg session duration, 254 outbound clicks, 18 signed-in weekly readers (35 in 30d), 44 Google organic uv (63 pv), first 2 ChatGPT referrals, and steady footer hub traffic to /eval/epoch-eci (6), /this-week (6), and /eval/gpqa-diamond (5)."
         }
       ]
     },
