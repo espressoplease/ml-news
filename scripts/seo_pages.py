@@ -39,6 +39,7 @@ SISTER_HOSTS = {
     "venturenews.fyi", "www.venturenews.fyi",
     "tradernews.fyi", "www.tradernews.fyi",
     "mlnews.fyi", "www.mlnews.fyi",
+    "f1news.fyi", "www.f1news.fyi",
 }
 SIGNED_PARAMS = {"x-amz-signature", "signature", "googleaccessid", "sig", "token"}
 
@@ -327,7 +328,7 @@ def render_shell(
 {body_html}
 <footer class="seo-foot">
   <span>ML News (mlnews.fyi) · Daily ML papers, visual explainers, researcher opinions &amp; live evals</span>
-  <span><a href="/today">Today</a> · <a href="/archive">Archive</a> · <a href="/subscribe">Subscribe</a> · <a href="/this-week">This Week</a> · <a href="/explainers">Explainers</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="https://tradernews.fyi" target="_blank" rel="noopener">Trader News</a> · <a href="https://venturenews.fyi" target="_blank" rel="noopener">Venture News</a></span>
+  <span><a href="/today">Today</a> · <a href="/archive">Archive</a> · <a href="/subscribe">Subscribe</a> · <a href="/this-week">This Week</a> · <a href="/explainers">Explainers</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="https://tradernews.fyi" target="_blank" rel="noopener">Trader News</a> · <a href="https://venturenews.fyi" target="_blank" rel="noopener">Venture News</a> · <a href="https://f1news.fyi" target="_blank" rel="noopener">F1 News</a></span>
 </footer>
 </main>
 <script>
@@ -450,7 +451,7 @@ def render_llms_txt(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, st
         "## Key Hubs",
         f"- [Live Front Page & Interactive Explorer]({SITE_URL}/)",
         f"- [2026 in Machine Learning & AI — Year in Review]({SITE_URL}/2026): Frontier eval standings across 20 benchmarks, top AI labs, open-weights leaders, OpenRouter traffic & visual paper explainers.",
-        f"- [Follow & Feeds Hub (RSS, JSON Feed & Network OPML)]({SITE_URL}/subscribe) (RSS 2.0, JSON Feed 1.1 `/feed.json`, and 3-site `/network.opml` bundle)",
+        f"- [Follow & Feeds Hub (RSS, JSON Feed & Network OPML)]({SITE_URL}/subscribe) (RSS 2.0, JSON Feed 1.1 `/feed.json`, and 4-site `/network.opml` bundle)",
         f"- [Today in ML — Live Daily Briefing]({SITE_URL}/today)",
         f"- [Daily ML Briefing Archive]({SITE_URL}/archive) (permanent `/daily/YYYY-MM-DD` editions of papers, visual explainers & broad-ML opinions)",
         f"- [This Week in ML — Weekly Digest]({SITE_URL}/this-week)",
@@ -2477,7 +2478,7 @@ def _follow_strip_html() -> str:
         '<p style="margin:0;font-size:13.5px;color:var(--muted)">Get daily arXiv papers with 5-slide visual explainers, broad-ML opinions &amp; podcasts in Feedly, Inoreader, or JSON Feed.</p></div>'
         '<div class="seo-cta-row">'
         f'<a class="seo-btn" href="/subscribe">{lucide_rss}<span>Follow &amp; Feeds</span></a>'
-        f'<a class="seo-btn is-soft" href="/network.opml">{lucide_layers}<span>3-Site OPML</span></a>'
+        f'<a class="seo-btn is-soft" href="/network.opml">{lucide_layers}<span>4-Site OPML</span></a>'
         f'<a class="seo-btn is-soft" href="/feed.json">{lucide_code}<span>JSON Feed</span></a>'
         '</div></section>'
     )
@@ -2526,7 +2527,7 @@ def render_network_opml() -> tuple[int, str, str]:
     body = f"""<?xml version="1.0" encoding="UTF-8"?>
 <opml version="2.0">
   <head>
-    <title>news.fyi Network — ML News, Trader News &amp; Venture News</title>
+    <title>news.fyi Network — ML News, Trader News, Venture News &amp; F1 News</title>
     <dateCreated>{esc(now_rfc)}</dateCreated>
   </head>
   <body>
@@ -2538,6 +2539,7 @@ def render_network_opml() -> tuple[int, str, str]:
       <outline type="rss" text="Venture News — Funding Rounds" title="Venture News — Funding Rounds" xmlUrl="https://venturenews.fyi/rss/funding" htmlUrl="https://venturenews.fyi/today"/>
       <outline type="rss" text="Trader News — All Stories" title="Trader News — All Stories" xmlUrl="https://tradernews.fyi/rss" htmlUrl="https://tradernews.fyi/"/>
       <outline type="rss" text="Trader News — Macro" title="Trader News — Macro" xmlUrl="https://tradernews.fyi/rss/macro" htmlUrl="https://tradernews.fyi/?tab=macro"/>
+      <outline type="rss" text="F1 News — All Stories &amp; Pit Wall" title="F1 News — All Stories &amp; Pit Wall" xmlUrl="https://f1news.fyi/rss" htmlUrl="https://f1news.fyi/"/>
     </outline>
   </body>
 </opml>
@@ -2572,13 +2574,13 @@ def render_subscribe_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, st
     <section class="seo-hero">
       <div style="margin-bottom:8px"><span class="seo-pill is-open">Zero Spam · Zero Tracking</span></div>
       <h1>Follow ML News — RSS, JSON Feed &amp; Network OPML</h1>
-      <p class="seo-lead">Follow daily arXiv papers with 5-slide visual explainers, broad-ML researcher essays, and frontier eval changes in Feedly, Inoreader, NetNewsWire, Slack/Discord bots, or import our full 3-site OPML bundle.</p>
+      <p class="seo-lead">Follow daily arXiv papers with 5-slide visual explainers, broad-ML researcher essays, and frontier eval changes in Feedly, Inoreader, NetNewsWire, Slack/Discord bots, or import our full 4-site OPML bundle.</p>
       <div class="seo-cta-row">
         <button type="button" class="seo-btn" data-copy-text="{esc(rss_all)}">{lucide_copy}<span>Copy Main RSS URL</span></button>
         <a class="seo-btn is-soft" href="https://feedly.com/i/subscription/feed/{quote(rss_all, safe='')}" target="_blank" rel="noopener" data-no-ref="1">Open in Feedly</a>
         <a class="seo-btn is-soft" href="https://www.inoreader.com/?add_feed={quote(rss_all, safe='')}" target="_blank" rel="noopener" data-no-ref="1">Open in Inoreader</a>
         <a class="seo-btn is-soft" href="/feed.json">{lucide_code}<span>JSON Feed 1.1</span></a>
-        <a class="seo-btn is-soft" href="/network.opml" download="news-fyi-network.opml">{lucide_layers}<span>3-Site OPML</span></a>
+        <a class="seo-btn is-soft" href="/network.opml" download="news-fyi-network.opml">{lucide_layers}<span>4-Site OPML</span></a>
       </div>
     </section>
     <section class="seo-card">
@@ -2597,7 +2599,7 @@ def render_subscribe_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, st
           <a class="seo-share-btn" href="/llms.txt">Open /llms.txt</a>
         </div>
         <div class="seo-row-card" style="align-items:center;flex-wrap:wrap">
-          <div><div class="seo-row-title">3-Site Network OPML Bundle (<code>/network.opml</code>)</div><div class="seo-row-meta">Subscribe to ML News, Venture News, and Trader News together in one click.</div></div>
+          <div><div class="seo-row-title">4-Site Network OPML Bundle (<code>/network.opml</code>)</div><div class="seo-row-meta">Subscribe to ML News, Venture News, Trader News, and F1 News together in one click.</div></div>
           <a class="seo-share-btn" href="/network.opml" download="news-fyi-network.opml">{lucide_layers}<span>Download OPML</span></a>
         </div>
       </div>
@@ -2605,7 +2607,7 @@ def render_subscribe_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, st
     """
     return 200, "text/html; charset=utf-8", render_shell(
         f"Subscribe & Feeds (RSS, JSON Feed & OPML) | {SITE_NAME}",
-        "Follow ML News daily papers, 5-slide visual SmallDocs explainers & frontier evals via RSS 2.0, JSON Feed 1.1, per-topic feeds, or the 3-site OPML bundle.",
+        "Follow ML News daily papers, 5-slide visual SmallDocs explainers & frontier evals via RSS 2.0, JSON Feed 1.1, per-topic feeds, or the 4-site OPML bundle.",
         "/subscribe",
         body,
         active_nav="rss",

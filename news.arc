@@ -2166,6 +2166,8 @@
                 (posmatch "://www.tradernews.fyi" low)
                 (posmatch "://mlnews.fyi" low)
                 (posmatch "://www.mlnews.fyi" low)
+                (posmatch "://f1news.fyi" low)
+                (posmatch "://www.f1news.fyi" low)
                 (posmatch "://x.com/intent/" low)
                 (posmatch "://twitter.com/intent/" low))
             url

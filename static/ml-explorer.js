@@ -20,7 +20,7 @@
     try {
       var u = new URL(url, location.origin);
       var src = (u.searchParams.get('utm_source') || '').toLowerCase();
-      if (src === 'venturenews.fyi' || src === 'tradernews.fyi' || src === 'mlnews.fyi') {
+      if (src === 'venturenews.fyi' || src === 'tradernews.fyi' || src === 'mlnews.fyi' || src === 'f1news.fyi') {
         u.searchParams.delete('utm_source');
       }
       var qs = u.searchParams.toString();
@@ -834,7 +834,8 @@
     var right = document.createElement('div'); right.className = 'trader-topbar-right';
     [
       { href: 'https://tradernews.fyi', label: 'Trader News', cls: 'is-trader' },
-      { href: 'https://venturenews.fyi', label: 'Venture News', cls: 'is-venture' }
+      { href: 'https://venturenews.fyi', label: 'Venture News', cls: 'is-venture' },
+      { href: 'https://f1news.fyi', label: 'F1 News', cls: 'is-f1' }
     ].forEach(function (s) {
       var sisterLink = document.createElement('a');
       sisterLink.href = s.href;
