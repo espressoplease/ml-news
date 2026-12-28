@@ -2016,7 +2016,7 @@ def render_topic_page(conn: sqlite3.Connection, ml_mod: Any, raw_slug: str) -> t
         )
         return (
             '<div class="seo-row-card"><div>'
-            f'<div class="seo-row-title"><a href="{esc(with_ref(u))}" target="_blank" rel="noopener">{esc(t)}</a></div>'
+            f'<div class="seo-row-title"><a href="{esc(with_ref(u))}" target="_blank" rel="nofollow ugc noopener">{esc(t)}</a></div>'
             f'<div class="seo-row-meta"><span class="seo-pill">{esc(cat)}</span><span>{esc(src)}</span>{discuss}</div>'
             f'</div>{expl_btn}</div>'
         )
@@ -2117,7 +2117,7 @@ def render_today(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
         )
         return (
             '<div class="seo-row-card"><div>'
-            f'<div class="seo-row-title"><a href="{esc(with_ref(u))}" target="_blank" rel="noopener">{esc(t)}</a></div>'
+            f'<div class="seo-row-title"><a href="{esc(with_ref(u))}" target="_blank" rel="nofollow ugc noopener">{esc(t)}</a></div>'
             f'<div class="seo-row-meta"><span class="seo-pill">{esc(cat)}</span><span>{esc(src)}</span>{discuss}</div>'
             f'</div>{expl_btn}</div>'
         )
@@ -2399,7 +2399,7 @@ def render_daily_edition(conn: sqlite3.Connection, ml_mod: Any, iso_date: str) -
         )
         return (
             '<div class="seo-row-card"><div>'
-            f'<div class="seo-row-title"><a href="{esc(with_ref(u))}" target="_blank" rel="noopener">{esc(t)}</a></div>'
+            f'<div class="seo-row-title"><a href="{esc(with_ref(u))}" target="_blank" rel="nofollow ugc noopener">{esc(t)}</a></div>'
             f'<div class="seo-row-meta"><span class="seo-pill">{esc(cat)}</span><span>{esc(src)}</span>{discuss}</div>'
             f'</div>{expl_btn}</div>'
         )
@@ -2680,7 +2680,7 @@ def render_year_review_2026(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int,
         )
         return (
             '<div class="seo-row-card"><div>'
-            f'<div class="seo-row-title"><a href="{esc(with_ref(u))}" target="_blank" rel="noopener">{esc(t)}</a></div>'
+            f'<div class="seo-row-title"><a href="{esc(with_ref(u))}" target="_blank" rel="nofollow ugc noopener">{esc(t)}</a></div>'
             f'<div class="seo-row-meta"><span class="seo-pill">{esc(cat)}</span><span>{esc(src)}</span>{discuss}</div>'
             f'</div>{expl_btn}</div>'
         )
@@ -2828,7 +2828,7 @@ def render_this_week(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, s
         )
         return (
             '<div class="seo-row-card"><div>'
-            f'<div class="seo-row-title"><a href="{esc(with_ref(u))}" target="_blank" rel="noopener">{esc(t)}</a></div>'
+            f'<div class="seo-row-title"><a href="{esc(with_ref(u))}" target="_blank" rel="nofollow ugc noopener">{esc(t)}</a></div>'
             f'<div class="seo-row-meta"><span class="seo-pill">{esc(cat or "ml")}</span><span>{esc(src)}</span>{discuss}</div>'
             f'</div>{expl_btn}</div>'
         )
