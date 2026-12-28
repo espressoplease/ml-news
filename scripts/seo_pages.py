@@ -327,7 +327,7 @@ def render_shell(
 {body_html}
 <footer class="seo-foot">
   <span>ML News (mlnews.fyi) · Daily ML papers, visual explainers, researcher opinions &amp; live evals</span>
-  <span><a href="/today">Today</a> · <a href="/archive">Archive</a> · <a href="/this-week">This Week</a> · <a href="/explainers">Explainers</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="https://tradernews.fyi" target="_blank" rel="noopener">Trader News</a> · <a href="https://venturenews.fyi" target="_blank" rel="noopener">Venture News</a></span>
+  <span><a href="/today">Today</a> · <a href="/archive">Archive</a> · <a href="/subscribe">Subscribe</a> · <a href="/this-week">This Week</a> · <a href="/explainers">Explainers</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="https://tradernews.fyi" target="_blank" rel="noopener">Trader News</a> · <a href="https://venturenews.fyi" target="_blank" rel="noopener">Venture News</a></span>
 </footer>
 </main>
 <script>
@@ -378,6 +378,7 @@ def render_sitemap_xml(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str,
         ("/", "1.0", "hourly"),
         ("/2026", "0.95", "daily"),
         ("/today", "0.95", "hourly"),
+        ("/subscribe", "0.85", "weekly"),
         ("/archive", "0.85", "daily"),
         ("/this-week", "0.95", "daily"),
         ("/explainers", "0.95", "daily"),
@@ -449,6 +450,7 @@ def render_llms_txt(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, st
         "## Key Hubs",
         f"- [Live Front Page & Interactive Explorer]({SITE_URL}/)",
         f"- [2026 in Machine Learning & AI — Year in Review]({SITE_URL}/2026): Frontier eval standings across 20 benchmarks, top AI labs, open-weights leaders, OpenRouter traffic & visual paper explainers.",
+        f"- [Follow & Feeds Hub (RSS, JSON Feed & Network OPML)]({SITE_URL}/subscribe) (RSS 2.0, JSON Feed 1.1 `/feed.json`, and 3-site `/network.opml` bundle)",
         f"- [Today in ML — Live Daily Briefing]({SITE_URL}/today)",
         f"- [Daily ML Briefing Archive]({SITE_URL}/archive) (permanent `/daily/YYYY-MM-DD` editions of papers, visual explainers & broad-ML opinions)",
         f"- [This Week in ML — Weekly Digest]({SITE_URL}/this-week)",
@@ -2237,6 +2239,7 @@ def render_today(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
       <h2>Quick Answers</h2>
       <dl class="seo-qa">{"".join(f"<dt>{esc(q)}</dt><dd>{esc(a)}</dd>" for q, a in qa)}</dl>
     </section>
+    {_follow_strip_html()}
     """
     return 200, "text/html; charset=utf-8", render_shell(
         f"Today in ML ({today_label}) — Papers, Visual Explainers & Live Evals | ML News",
@@ -2247,6 +2250,7 @@ def render_today(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
         jsonld_blocks=[news_ld, _faq_jsonld(qa)],
         og_image_path="/og/today.png",
     )
+
 
 
 def _articles_by_utc_date() -> dict[str, list[dict[str, Any]]]:
@@ -2353,6 +2357,7 @@ def render_archive_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str,
     )
 
 
+
 def render_daily_edition(conn: sqlite3.Connection, ml_mod: Any, iso_date: str) -> tuple[int, str, str]:
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", iso_date or ""):
         return render_not_found(f"/daily/{iso_date}")
@@ -2449,6 +2454,7 @@ def render_daily_edition(conn: sqlite3.Connection, ml_mod: Any, iso_date: str) -
     </div>
     {f'<section class="seo-card"><h2>Papers &amp; Visual Explainers ({len(papers)})</h2><div class="seo-list">{"".join(_row(a) for a in papers)}</div></section>' if papers else ''}
     {f'<section class="seo-card"><h2>Opinions, Systems, Releases &amp; Podcasts ({len(other)})</h2><div class="seo-list">{"".join(_row(a) for a in other)}</div></section>' if other else ''}
+    {_follow_strip_html()}
     """
     return 200, "text/html; charset=utf-8", render_shell(
         f"ML News Daily Briefing ({date_label}) — {len(arts)} Stories & {len(explainers)} Visual Explainers | ML News",
@@ -2458,6 +2464,152 @@ def render_daily_edition(conn: sqlite3.Connection, ml_mod: Any, iso_date: str) -
         active_nav="today",
         jsonld_blocks=[news_ld],
         og_image_path="/og/today.png",
+    )
+
+
+def _follow_strip_html() -> str:
+    lucide_rss = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>'
+    lucide_layers = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>'
+    lucide_code = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>'
+    return (
+        '<section class="seo-card" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">'
+        '<div><h2 style="margin:0 0 4px;display:flex;align-items:center;gap:7px">' + lucide_rss + '<span>Follow ML News Daily</span></h2>'
+        '<p style="margin:0;font-size:13.5px;color:var(--muted)">Get daily arXiv papers with 5-slide visual explainers, broad-ML opinions &amp; podcasts in Feedly, Inoreader, or JSON Feed.</p></div>'
+        '<div class="seo-cta-row">'
+        f'<a class="seo-btn" href="/subscribe">{lucide_rss}<span>Follow &amp; Feeds</span></a>'
+        f'<a class="seo-btn is-soft" href="/network.opml">{lucide_layers}<span>3-Site OPML</span></a>'
+        f'<a class="seo-btn is-soft" href="/feed.json">{lucide_code}<span>JSON Feed</span></a>'
+        '</div></section>'
+    )
+
+
+def render_json_feed() -> tuple[int, str, str]:
+    arts = fetch_arc_articles()[:40]
+    items = []
+    for a in arts:
+        u = str(a.get("url") or "").strip()
+        aid = str(a.get("id") or u)
+        ts = int(a.get("time") or 0)
+        pub = datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if ts else None
+        expl = _explainer_of(a)
+        summ = f"{str(a.get('category') or 'ML').title()} · {str(a.get('source') or '')}"
+        if expl.startswith("https://smalldocs.org/p/"):
+            summ += f" · Visual Explainer: {expl}"
+        entry: dict[str, Any] = {
+            "id": f"{SITE_URL}/item?id={aid}" if a.get("id") else u,
+            "url": f"{SITE_URL}/item?id={a['id']}" if a.get("id") else u,
+            "external_url": with_ref(u) if u else None,
+            "title": str(a.get("title") or "").strip(),
+            "summary": summ,
+            "tags": [str(t) for t in (a.get("tags") or []) if t],
+        }
+        if pub:
+            entry["date_published"] = pub
+        if not entry["external_url"]:
+            entry.pop("external_url", None)
+        items.append(entry)
+    payload = {
+        "version": "https://jsonfeed.org/version/1.1",
+        "title": f"{SITE_NAME} — Papers, Visual Explainers & Frontier Evals",
+        "home_page_url": f"{SITE_URL}/",
+        "feed_url": f"{SITE_URL}/feed.json",
+        "description": "Curated ML papers with 5-slide visual SmallDocs explainers, broad-ML researcher essays, podcasts, and live frontier evals.",
+        "icon": f"{SITE_URL}/og/default.png",
+        "language": "en",
+        "items": items,
+    }
+    return 200, "application/feed+json; charset=utf-8", json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+
+
+def render_network_opml() -> tuple[int, str, str]:
+    now_rfc = email.utils.formatdate(usegmt=True)
+    body = f"""<?xml version="1.0" encoding="UTF-8"?>
+<opml version="2.0">
+  <head>
+    <title>news.fyi Network — ML News, Trader News &amp; Venture News</title>
+    <dateCreated>{esc(now_rfc)}</dateCreated>
+  </head>
+  <body>
+    <outline text="news.fyi Network" title="news.fyi Network">
+      <outline type="rss" text="ML News — All Stories &amp; Paper Explainers" title="ML News — All Stories &amp; Paper Explainers" xmlUrl="https://mlnews.fyi/rss" htmlUrl="https://mlnews.fyi/"/>
+      <outline type="rss" text="ML News — Research Papers" title="ML News — Research Papers" xmlUrl="https://mlnews.fyi/rss/paper" htmlUrl="https://mlnews.fyi/?tab=paper"/>
+      <outline type="rss" text="ML News — Podcasts" title="ML News — Podcasts" xmlUrl="https://mlnews.fyi/rss/podcasts" htmlUrl="https://mlnews.fyi/podcasts"/>
+      <outline type="rss" text="Venture News — All Stories" title="Venture News — All Stories" xmlUrl="https://venturenews.fyi/rss" htmlUrl="https://venturenews.fyi/"/>
+      <outline type="rss" text="Venture News — Funding Rounds" title="Venture News — Funding Rounds" xmlUrl="https://venturenews.fyi/rss/funding" htmlUrl="https://venturenews.fyi/today"/>
+      <outline type="rss" text="Trader News — All Stories" title="Trader News — All Stories" xmlUrl="https://tradernews.fyi/rss" htmlUrl="https://tradernews.fyi/"/>
+      <outline type="rss" text="Trader News — Macro" title="Trader News — Macro" xmlUrl="https://tradernews.fyi/rss/macro" htmlUrl="https://tradernews.fyi/?tab=macro"/>
+    </outline>
+  </body>
+</opml>
+"""
+    return 200, "text/x-opml; charset=utf-8", body
+
+
+def render_subscribe_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
+    rss_all = f"{SITE_URL}/rss"
+    lucide_rss = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg>'
+    lucide_copy = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>'
+    lucide_layers = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>'
+    lucide_code = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>'
+    feeds = [
+        ("All Curated ML Stories", "/rss", "Every arXiv paper + 5-slide visual explainer, broad-ML essay, release & podcast."),
+        ("Research Papers + Visual Explainers", "/rss/paper", "Newly published papers with inline public SmallDocs 5-slide explainer URLs."),
+        ("Broad-ML Opinions & Critiques", "/rss/opinion", "Researcher essays spanning robotics, RL, vision, theory, safety & LLMs."),
+        ("Systems & Inference Engineering", "/rss/systems", "Kernels, serving engines, distributed training & hardware deep dives."),
+        ("ML & AI Podcasts", "/rss/podcasts", "Curated researcher interviews with verified Spotify & Apple Podcasts deep links."),
+    ]
+    feed_rows = "".join(
+        f'<div class="seo-row-card" style="align-items:center;flex-wrap:wrap">'
+        f'<div><div class="seo-row-title">{esc(lbl)}</div><div class="seo-row-meta">{esc(desc)}</div></div>'
+        f'<div class="seo-share-bar" style="margin:0">'
+        f'<button type="button" class="seo-share-btn" data-copy-text="{esc(SITE_URL + path)}">{lucide_copy}<span>Copy URL</span></button>'
+        f'<a class="seo-share-btn" href="{esc(path)}">{lucide_rss}<span>XML</span></a>'
+        f'</div></div>'
+        for lbl, path, desc in feeds
+    )
+    body = f"""
+    <div class="seo-crumbs"><a href="/">ML News</a> / Subscribe &amp; Feeds</div>
+    <section class="seo-hero">
+      <div style="margin-bottom:8px"><span class="seo-pill is-open">Zero Spam · Zero Tracking</span></div>
+      <h1>Follow ML News — RSS, JSON Feed &amp; Network OPML</h1>
+      <p class="seo-lead">Follow daily arXiv papers with 5-slide visual explainers, broad-ML researcher essays, and frontier eval changes in Feedly, Inoreader, NetNewsWire, Slack/Discord bots, or import our full 3-site OPML bundle.</p>
+      <div class="seo-cta-row">
+        <button type="button" class="seo-btn" data-copy-text="{esc(rss_all)}">{lucide_copy}<span>Copy Main RSS URL</span></button>
+        <a class="seo-btn is-soft" href="https://feedly.com/i/subscription/feed/{quote(rss_all, safe='')}" target="_blank" rel="noopener" data-no-ref="1">Open in Feedly</a>
+        <a class="seo-btn is-soft" href="https://www.inoreader.com/?add_feed={quote(rss_all, safe='')}" target="_blank" rel="noopener" data-no-ref="1">Open in Inoreader</a>
+        <a class="seo-btn is-soft" href="/feed.json">{lucide_code}<span>JSON Feed 1.1</span></a>
+        <a class="seo-btn is-soft" href="/network.opml" download="news-fyi-network.opml">{lucide_layers}<span>3-Site OPML</span></a>
+      </div>
+    </section>
+    <section class="seo-card">
+      <h2>Dedicated ML Desk Feeds</h2>
+      <div class="seo-list">{feed_rows}</div>
+    </section>
+    <section class="seo-card">
+      <h2>Machine-Readable &amp; AI Agent Endpoints</h2>
+      <div class="seo-list">
+        <div class="seo-row-card" style="align-items:center;flex-wrap:wrap">
+          <div><div class="seo-row-title">JSON Feed 1.1 (<code>/feed.json</code>)</div><div class="seo-row-meta">Structured JSON feed of the latest 40 curated ML stories with embedded SmallDocs explainer URLs.</div></div>
+          <a class="seo-share-btn" href="/feed.json">{lucide_code}<span>Open /feed.json</span></a>
+        </div>
+        <div class="seo-row-card" style="align-items:center;flex-wrap:wrap">
+          <div><div class="seo-row-title">LLMs &amp; AI Context Index (<code>/llms.txt</code> &amp; <code>/llms-full.txt</code>)</div><div class="seo-row-meta">Live frontier benchmark standings, OpenRouter traffic share, pricing &amp; visual explainers in Markdown.</div></div>
+          <a class="seo-share-btn" href="/llms.txt">Open /llms.txt</a>
+        </div>
+        <div class="seo-row-card" style="align-items:center;flex-wrap:wrap">
+          <div><div class="seo-row-title">3-Site Network OPML Bundle (<code>/network.opml</code>)</div><div class="seo-row-meta">Subscribe to ML News, Venture News, and Trader News together in one click.</div></div>
+          <a class="seo-share-btn" href="/network.opml" download="news-fyi-network.opml">{lucide_layers}<span>Download OPML</span></a>
+        </div>
+      </div>
+    </section>
+    """
+    return 200, "text/html; charset=utf-8", render_shell(
+        f"Subscribe & Feeds (RSS, JSON Feed & OPML) | {SITE_NAME}",
+        "Follow ML News daily papers, 5-slide visual SmallDocs explainers & frontier evals via RSS 2.0, JSON Feed 1.1, per-topic feeds, or the 3-site OPML bundle.",
+        "/subscribe",
+        body,
+        active_nav="rss",
+        og_image_path="/og/default.png",
     )
 
 
@@ -2943,6 +3095,12 @@ def dispatch_seo_request(path: str, conn: sqlite3.Connection, ml_mod: Any) -> Op
         return render_podcasts_hub(conn, ml_mod)
     if p.startswith("/topic/"):
         return render_topic_page(conn, ml_mod, p.split("/topic/", 1)[1])
+    if p == "/feed.json":
+        return render_json_feed()
+    if p == "/network.opml":
+        return render_network_opml()
+    if p == "/subscribe":
+        return render_subscribe_hub(conn, ml_mod)
     if p == "/today":
         return render_today(conn, ml_mod)
     if p == "/archive":

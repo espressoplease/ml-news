@@ -1,7 +1,46 @@
 {
   "site": "ML News",
-  "updatedAt": "2026-12-27 22:45 GMT",
+  "updatedAt": "2026-12-28 21:15 GMT",
   "entries": [
+    {
+      "day": 11,
+      "date": "2026-12-28",
+      "status": "watching",
+      "statusLabel": "Shipped \u00b7 Watching",
+      "category": "Retention + Machine-Readable Feeds + Cross-Network OPML",
+      "title": "Human-Friendly /subscribe Feeds Hub, JSON Feed 1.1 (/feed.json with Explainer URLs) & 3-Site /network.opml",
+      "thoughts": "ML News returning human readership jumped again to 19.0% (136 multi-day readers, 475.2s avg duration, 1,011 30d outbound clicks, 36 signed-in accounts) \u2014 proving real daily developer & researcher habit formation. Technical readers love RSS and JSON feeds (Inoreader & NewsBlur already send repeat traffic), yet /rss dropped browsers onto raw XML. Today we ship /subscribe (Feedly, Inoreader, Copy URL + all 5 desk feeds including /rss/paper with embedded 5-slide SmallDocs explainer links), JSON Feed 1.1 (/feed.json with visual explainer links), a 1-click 3-site /network.opml bundle to introduce ML News's loyal readers to Venture News & Trader News, and an inline Follow Daily strip on /today and /daily/*.",
+      "shipped": [
+        {
+          "label": "Human-Friendly Follow & Feeds Hub (/subscribe \u2014 Feedly, Inoreader, Papers/Explainers RSS)",
+          "href": "/subscribe"
+        },
+        {
+          "label": "JSON Feed 1.1 (/feed.json \u2014 latest 40 curated ML stories with embedded SmallDocs URLs)",
+          "href": "/feed.json"
+        },
+        {
+          "label": "1-Click 3-Site Network OPML Bundle (/network.opml \u2014 ML + Venture + Trader News)",
+          "href": "/network.opml"
+        },
+        {
+          "label": "Inline Follow Strip on /today & /daily/* + Defensive ensure-topstories fix",
+          "href": "/today"
+        }
+      ],
+      "baseline": {
+        "window": "7d",
+        "visitors": 483,
+        "pageviews": 774,
+        "bounceRate": 54.1,
+        "avgDurationSec": 475.2,
+        "outboundClicks": 210,
+        "signedInVisitors": 17,
+        "googleVisitors": 37,
+        "returningReaders": 136
+      },
+      "evaluations": []
+    },
     {
       "day": 10,
       "date": "2026-12-27",
@@ -112,7 +151,14 @@
         "avgDurationSec": 89.1,
         "outboundClicks7d": 935
       },
-      "evaluations": []
+      "evaluations": [
+        {
+          "date": "2026-12-28",
+          "window": "+3d",
+          "verdict": "too_early",
+          "note": "72h post-launch: /2026 has not entered top 10 pages yet, while ML News returning human readership jumped to an extraordinary 19.0% (136 multi-day readers, 475.2s avg session duration, 54.1% bounce, 3,666 uv / 1,011 outbound clicks in 30d), with /releases (9), /pricing (7), and /eval/epoch-eci (6) leading subpage traffic. Re-evaluating /2026 at +7d."
+        }
+      ]
     },
     {
       "day": 7,
@@ -299,6 +345,12 @@
           "window": "+3d",
           "verdict": "Too Early for Long-Tail SEO \u2014 /compare/* has not yet broken into 7d top pages, while Google search overall surged 53 -> 74 visitors (+40% in 72h).",
           "note": "Honest +3d check: ML News organic search momentum is accelerating fast (Google climbed 12 -> 36 -> 53 -> 74 in 5 days), and /pricing (8 views), /this-week (6), and /releases (5) are seeing direct hits. High-intent /compare/A-vs-B model comparison URLs need 7-21 days to climb Google SERPs \u2014 re-checking at +7d (Dec 28)."
+        },
+        {
+          "date": "2026-12-28",
+          "window": "+7d",
+          "verdict": "too_early",
+          "note": "7-day check: /compare and /compare/A-vs-B pages have not entered top 10 pages yet on our 10-day-old domain (Google organic steady at 37 uv/wk). Keeping live for +14d/+30d indexing while leveraging ML News's 19.0% returning reader base for network cross-pollination."
         }
       ]
     },
