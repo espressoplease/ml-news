@@ -832,13 +832,14 @@
     inner.appendChild(left);
 
     var right = document.createElement('div'); right.className = 'trader-topbar-right';
+    var isSignedIn = Boolean(accountSpan && accountSpan.querySelector('#me'));
     [
       { href: 'https://tradernews.fyi', label: 'Trader News', cls: 'is-trader' },
       { href: 'https://venturenews.fyi', label: 'Venture News', cls: 'is-venture' },
       { href: 'https://f1news.fyi', label: 'F1 News', cls: 'is-f1' }
     ].forEach(function (s) {
       var sisterLink = document.createElement('a');
-      sisterLink.href = s.href;
+      sisterLink.href = isSignedIn ? ('https://allthenews.fyi/go?to=' + encodeURIComponent(s.href + '/')) : s.href;
       sisterLink.target = '_blank';
       sisterLink.rel = 'noopener';
       sisterLink.className = 'topbar-sister-link ' + s.cls;
