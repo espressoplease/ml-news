@@ -1482,7 +1482,11 @@
 (def news-feed-intro ()
   (tag (div id "feed-intro" class "feed-intro vn-intro-sleek")
     (tag (p class "feed-intro-desc")
-      (pr "Daily ML papers with visual explainers, researcher opinions, podcasts, and guides — plus live evals."))
+      (tag (span class "feed-intro-copy")
+        (pr "Daily ML papers with visual explainers, researcher opinions, podcasts, guides, and model evals."))
+      (when (no (me))
+        (tag (span class "feed-vote-hint")
+          (pr "<svg class=\"feed-vote-hint-ico\" width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m18 15-6-6-6 6\"/></svg>No sign-in needed to upvote"))))
     (tag (div class "feed-mode-bar")
       (tag (div class "feed-mode-toggle" role "tablist")
         (tag (button id "feed-mode-all" class "feed-mode-btn is-active" type "button" data-ml-feed-tab "all")
@@ -2340,6 +2344,14 @@
 (def anon-voter-ip ()
   (or (the visitor-ip) (ip)))
 
+(= upvote-points* 4
+   click-points*  1)
+
+(= click-votes-file* (+ newsdir* "click-votes"))
+(disktable click-votes* click-votes-file*)
+(or= click-vote-lock* (make-lock 11 "click-vote")
+     click-ip-votes* (table))
+
 (def anon-vote-for (i)
   (w/lock anon-vote-lock*
     (when (news-type&live i)
@@ -2350,7 +2362,7 @@
         (let voter-ip (anon-voter-ip)
           (unless (or (mem i!id (anon-votes* tok))
                       (and voter-ip (mem i!id (anon-ip-votes* voter-ip))))
-            (++ i!score 1)
+            (++ i!score (if (is i!type 'story) upvote-points* 1))
             (metastory&adjust-rank i)
             (save-item i)
             (pushnew i!id (anon-votes* tok))
@@ -2364,7 +2376,7 @@
     (when (news-type&live i)
       (whenlet tok (anon-voter-token)
         (when (mem i!id (anon-votes* tok))
-          (= i!score (max 0 (- i!score 1)))
+          (= i!score (max 0 (- i!score (if (is i!type 'story) upvote-points* 1))))
           (metastory&adjust-rank i)
           (save-item i)
           (pull i!id (anon-votes* tok))
@@ -2372,6 +2384,26 @@
           (whenlet voter-ip (anon-voter-ip)
             (pull i!id (anon-ip-votes* voter-ip)))
           (uncache-comment i!id))))))
+
+(def record-story-click (i)
+  (w/lock click-vote-lock*
+    (when (and (is i!type 'story) (live i))
+      (let tok (or (and (me) (string "u:" (me)))
+                   (anon-voter-token)
+                   (let fresh (rand-string 24)
+                     (set-anon-voter-cookie fresh)
+                     fresh))
+        (let voter-ip (anon-voter-ip)
+          (unless (or (mem i!id (click-votes* tok))
+                      (and voter-ip (mem i!id (click-ip-votes* voter-ip))))
+            (++ i!score click-points*)
+            (metastory&adjust-rank i)
+            (save-item i)
+            (pushnew i!id (click-votes* tok))
+            (todisk click-votes*)
+            (when voter-ip
+              (pushnew i!id (click-ip-votes* voter-ip)))
+            (uncache-comment i!id)))))))
 
 (def voted (i)
   (aif (votes) (it i!id)))
@@ -2467,6 +2499,18 @@
              (if is-js (vote-json-response i (is how 'up)) whence))
          (if is-js (vote-json-response i (voted i))
              (flink {pr "Can't make that vote."})))))
+
+(newsopr click (id)
+  (with (i     (safe-item id)
+         is-js (is arg!js "t"))
+    (if (no i)
+        (responding type-header*!json
+          (prheader "Cache-Control" "no-store")
+          (prn)
+          (prjson (obj ok 'false)))
+        (do (when (anon-vote-allowed? is-js)
+              (record-story-click i))
+            (vote-json-response i (if user (voted i) (anon-voted i)))))))
 
 
 ; Hiding.
@@ -2934,7 +2978,7 @@
                          (find [is _!1 ip] i!votes))
                     (and (isnt i!type 'pollopt)
                          (biased-voter i vote)))
-          (++ i!score (effect 'score (case dir up 1 down -1)))
+          (++ i!score (effect 'score (case dir up (if (is i!type 'story) upvote-points* 1) down -1)))
           ; canvote protects against sockpuppet downvote of comments
           (when (and (is dir 'up) (possible-sockpuppet))
             (++ i!sockvotes (effect 'sockvotes 1)))
