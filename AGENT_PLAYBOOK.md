@@ -49,7 +49,9 @@ Every desk must obey these rules — **returning 0 items for a quiet beat is ALW
    - **Bare root homepages** (`https://openai.com/`, `/blog`, `/news`).
    - **Press-release fluff / listicles / SEO slop** ("Top 10 AI Tools", "X Announces Partnership", generic funding hype).
    - **Non-English headlines** or messy publisher suffixes (`| TechCrunch`, `– YouTube`).
-5. **Factual, crisp headlines:** Tell the reader *what actually happened or what they will learn* (e.g., `"InferGen: Fast Dynamic-Shape PyTorch Inference via Graph-Level Speculation"` rather than `"Researchers Unveil Revolutionary New Inference Framework"`).
+5. **Freshness & Timeless Niche Policy (Enforced in Code):** Default target is ≤ 48–72h for news/evals/releases and ≤ 7d for opinions/podcasts (`agent_ingest.py` filters stale RSS posts automatically and enforces a hard `14d` gate for opinions/news/podcasts and `21d` for papers/systems/education). Rare, genuinely timeless niche technical pieces (`paper`/`systems`/`education`) may pass only if explicitly marked `"timeless": true` (max 2/batch).
+6. **Shared Network Signal Store (HN + Reddit):** `research-brief` automatically includes `networkSignals` from `/home/deploy/apps/allthenews/data/signals.sqlite3` (24/7 HN `/newest` non-frontpage gems + occasional front-page breakouts + `old.reddit.com` ML multireddit links). Use it as ONE OF your discovery sources — mainly hidden non-frontpage gems and Reddit technical links, plus occasionally a major front-page ML story.
+7. **Factual, crisp headlines:** Tell the reader *what actually happened or what they will learn* (e.g., `"InferGen: Fast Dynamic-Shape PyTorch Inference via Graph-Level Speculation"` rather than `"Researchers Unveil Revolutionary New Inference Framework"`).
 
 ---
 
