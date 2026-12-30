@@ -744,7 +744,7 @@ def cmd_research_brief(args: argparse.Namespace) -> int:
                 import signals_store as _sig
                 with _sig.connect() as sconn:
                     network_signals = _sig.query_signals(
-                        sconn, site="ml-news", days=4, hn_gems_limit=15, hn_frontpage_limit=3, reddit_limit=15, exclude_urls=known_urls
+                        sconn, site="ml-news", days=4, hn_newest_limit=25, hn_gems_limit=12, hn_frontpage_limit=3, reddit_limit=20, min_hn_score=1, min_reddit_score=0, exclude_urls=known_urls
                     )
                 break
             except Exception as e:
