@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import email.utils
 import html as _html
 import json
 import os
@@ -130,22 +131,81 @@ def _clean_headline(title: str) -> str:
     return t.strip()
 
 
-def _verify_article_url(url: str, title: str, skip_verify: bool = False) -> tuple[bool, str, str]:
-    """Code-enforced prod quality gate (matching Trader News & Venture News importers):
+def _parse_date_to_age(raw: str) -> tuple[str, int] | None:
+    if not raw:
+        return None
+    s = raw.strip()
+    dt = None
+    m = re.search(r"(20\d{2})[-/](0[1-9]|1[0-2])[-/](0[1-9]|[12]\d|3[01])", s)
+    if m:
+        try:
+            dt = datetime.datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), tzinfo=datetime.timezone.utc)
+        except Exception:
+            dt = None
+    if dt is None:
+        try:
+            dt = email.utils.parsedate_to_datetime(s)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=datetime.timezone.utc)
+        except Exception:
+            dt = None
+    if dt is None:
+        return None
+    now = datetime.datetime.now(datetime.timezone.utc)
+    if dt.year < 1995 or dt > now + datetime.timedelta(days=3):
+        return None
+    return dt.date().isoformat(), max(0, int((now - dt).total_seconds() // 86400))
+
+
+def _extract_published_date(body: str, url: str) -> tuple[str, int] | None:
+    m_ax = re.search(r"arxiv\.org/(?:abs|pdf)/(\d{2})(\d{2})\.\d+", url, re.I)
+    if m_ax:
+        yy, mm = int(m_ax.group(1)), int(m_ax.group(2))
+        if 1 <= mm <= 12:
+            parsed = _parse_date_to_age(f"{2000 + yy}-{mm:02d}-15")
+            if parsed:
+                return parsed
+    if body:
+        for pat in (
+            r'<meta[^>]+(?:property|name)=["\'](?:article:published_time|og:published_time|pubdate|publishdate|publication_date|citation_publication_date|citation_date|dc\.date\.issued|date)["\'][^>]+content=["\']([^"\']+)["\']',
+            r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:property|name)=["\'](?:article:published_time|og:published_time|pubdate|publishdate|publication_date|citation_publication_date|citation_date|dc\.date\.issued|date)["\']',
+            r'"datePublished"\s*:\s*"([^"]+)"',
+            r'<time[^>]+datetime=["\']([^"\']+)["\']',
+        ):
+            m = re.search(pat, body, re.I)
+            if m:
+                parsed = _parse_date_to_age(m.group(1))
+                if parsed:
+                    return parsed
+    m_url = re.search(r"/(20\d{2})/(0[1-9]|1[0-2])/(0[1-9]|[12]\d|3[01])(?:/|$|-)", url)
+    if m_url:
+        return _parse_date_to_age(f"{m_url.group(1)}-{m_url.group(2)}-{m_url.group(3)}")
+    return None
+
+
+def _verify_article_url(
+    url: str,
+    title: str,
+    skip_verify: bool = False,
+    max_age_days: int = 14,
+    allow_timeless: bool = False,
+) -> tuple[bool, str, str, bool]:
+    """Code-enforced prod quality + freshness gate (matching Trader News & Venture News importers):
     resolves redirects, checks HTTP status, blocks hard paywalls / Google News wrappers /
-    bare homepages / soft-404s, and checks page title overlap to catch hallucinated URLs.
-    Returns (ok, final_url, reason).
+    bare homepages / soft-404s, checks page title overlap, and enforces published-date freshness
+    (allowing rare timeless technical/niche items only when explicitly flagged).
+    Returns (ok, final_url, reason, used_timeless).
     """
     canon = _canonicalize_url(url)
     host = _host_of(canon)
     if host == "news.google.com" or "news.google.com/rss/" in canon.lower():
-        return False, canon, "google-news-wrapper"
+        return False, canon, "google-news-wrapper", False
     if _is_paywalled(canon):
-        return False, canon, f"hard-paywall({host})"
+        return False, canon, f"hard-paywall({host})", False
     if _is_bare_homepage(canon):
-        return False, canon, "bare-homepage"
+        return False, canon, "bare-homepage", False
     if skip_verify:
-        return True, canon, "ok(skip-verify)"
+        return True, canon, "ok(skip-verify)", False
 
     headers = {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
@@ -170,11 +230,11 @@ def _verify_article_url(url: str, title: str, skip_verify: bool = False) -> tupl
         return False, canon, f"fetch-error({type(e).__name__})"
 
     if status in (404, 410) or status >= 500:
-        return False, final_url, f"http-{status}"
+        return False, final_url, f"http-{status}", False
     if _is_paywalled(final_url):
-        return False, final_url, f"redirected-paywall({_host_of(final_url)})"
+        return False, final_url, f"redirected-paywall({_host_of(final_url)})", False
     if _is_bare_homepage(final_url):
-        return False, final_url, "redirected-to-homepage"
+        return False, final_url, "redirected-to-homepage", False
 
     if body:
         t_m = re.search(r"<title[^>]*>([\s\S]*?)</title>", body, re.I)
@@ -190,15 +250,20 @@ def _verify_article_url(url: str, title: str, skip_verify: bool = False) -> tupl
             h1_m.group(1) if h1_m else "",
         ]))).lower()
         if re.search(r"\b(page not found|404 not found|error 404|not found\s*\||domain for sale|buy this domain)\b", page_meta):
-            return False, final_url, "soft-404-or-parked"
+            return False, final_url, "soft-404-or-parked", False
         is_challenge = bool(re.search(r"\b(just a moment|access denied|attention required|verify you are human|robot check)\b", page_meta))
         if not is_challenge and len(page_meta.strip()) > 8:
             wanted = _significant_words(title)
             hits = [w for w in wanted if w in page_meta]
             if len(wanted) >= 2 and not hits:
-                return False, final_url, f"title-mismatch(page={raw_title[:64]!r})"
+                return False, final_url, f"title-mismatch(page={raw_title[:64]!r})", False
+        pub = _extract_published_date(body, final_url)
+        if pub and pub[1] > max_age_days:
+            if not allow_timeless:
+                return False, final_url, f"stale-article(published={pub[0]}, age={pub[1]}d > max={max_age_days}d)", False
+            return True, final_url, f"ok(timeless published={pub[0]})", True
 
-    return True, final_url, "ok"
+    return True, final_url, "ok", False
 
 
 def _fetch_live_articles() -> list[dict[str, Any]]:
@@ -393,7 +458,7 @@ def cmd_detect_movers(args: argparse.Namespace) -> int:
     # Fetch fresh ML Podcasts & ML Education articles/courses from curated RSS feeds
     import xml.etree.ElementTree as _ET
 
-    def _poll_rss(feeds: list[tuple[str, str]], per_feed: int = 3, max_total: int = 8) -> list[dict[str, Any]]:
+    def _poll_rss(feeds: list[tuple[str, str]], per_feed: int = 3, max_total: int = 8, max_age_days: int = 10) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
         for source_name, feed_url in feeds:
             try:
@@ -401,12 +466,33 @@ def cmd_detect_movers(args: argparse.Namespace) -> int:
                 with urllib.request.urlopen(req, timeout=10) as resp:
                     root = _ET.fromstring(resp.read())
                 taken = 0
-                for it in root.findall(".//item"):
-                    t = " ".join((it.findtext("title") or "").split())
+                nodes = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
+                for it in nodes:
+                    t = " ".join((it.findtext("title") or it.findtext("{http://www.w3.org/2005/Atom}title") or "").split())
                     l = (it.findtext("link") or "").strip()
+                    if not l:
+                        lk = it.find("{http://www.w3.org/2005/Atom}link")
+                        if lk is not None:
+                            l = (lk.attrib.get("href") or "").strip()
+                    raw_pub = (
+                        it.findtext("pubDate")
+                        or it.findtext("{http://www.w3.org/2005/Atom}published")
+                        or it.findtext("{http://www.w3.org/2005/Atom}updated")
+                        or ""
+                    ).strip()
+                    parsed_pub = _parse_date_to_age(raw_pub)
+                    if parsed_pub and parsed_pub[1] > max_age_days:
+                        continue
                     if not t or not l or not l.startswith("http") or l.rstrip("/").lower() in known_urls:
                         continue
-                    out.append({"source": source_name, "title": t, "url": l, "pubDate": (it.findtext("pubDate") or "").strip()})
+                    out.append({
+                        "source": source_name,
+                        "title": t,
+                        "url": l,
+                        "pubDate": raw_pub,
+                        "publishedDate": parsed_pub[0] if parsed_pub else "",
+                        "ageDays": parsed_pub[1] if parsed_pub else None,
+                    })
                     taken += 1
                     if taken >= per_feed or len(out) >= max_total:
                         break
@@ -414,17 +500,18 @@ def cmd_detect_movers(args: argparse.Namespace) -> int:
                 continue
             if len(out) >= max_total:
                 break
+        out.sort(key=lambda x: (x.get("ageDays") is None, x.get("ageDays") if x.get("ageDays") is not None else 999))
         return out
 
     fresh_podcasts = [] if args.skip_hf else _poll_rss([
         ("Dwarkesh Podcast", "https://api.substack.com/feed/podcast/69345.rss"),
         ("Latent Space", "https://podcast.latent.space/eng.xml"),
         ("Machine Learning Street Talk", "https://anchor.fm/s/1e4a0eac/podcast/rss"),
-    ])
+    ], max_age_days=14)
     fresh_education = [] if args.skip_hf else _poll_rss([
         ("Ahead of AI", "https://magazine.sebastianraschka.com/feed"),
         ("Lil'Log", "https://lilianweng.github.io/index.xml"),
-    ])
+    ], max_age_days=21)
     fresh_opinions = [] if args.skip_hf else _poll_rss([
         ("arg min", "https://www.argmin.net/feed"),
         ("Francis Bach", "https://francisbach.com/feed/"),
@@ -437,7 +524,7 @@ def cmd_detect_movers(args: argparse.Namespace) -> int:
         ("Chip Huyen", "https://huyenchip.com/feed.xml"),
         ("Horace He", "https://horace.io/feed.xml"),
         ("The Gradient", "https://thegradient.pub/rss/"),
-    ], per_feed=2, max_total=14)
+    ], per_feed=2, max_total=14, max_age_days=10)
 
     _print(
         {
@@ -556,7 +643,7 @@ def cmd_research_brief(args: argparse.Namespace) -> int:
 
     import xml.etree.ElementTree as _ET
 
-    def _poll_rss(feeds: list[tuple[str, str]], per_feed: int = 3, max_total: int = 8) -> list[dict[str, Any]]:
+    def _poll_rss(feeds: list[tuple[str, str]], per_feed: int = 3, max_total: int = 8, max_age_days: int = 10) -> list[dict[str, Any]]:
         out: list[dict[str, Any]] = []
         for source_name, feed_url in feeds:
             try:
@@ -564,17 +651,40 @@ def cmd_research_brief(args: argparse.Namespace) -> int:
                 with urllib.request.urlopen(req, timeout=10) as resp:
                     root = _ET.fromstring(resp.read())
                 taken = 0
-                for it in root.findall(".//item"):
-                    t = _clean_headline(it.findtext("title") or "")
-                    l = _canonicalize_url(it.findtext("link") or "")
+                nodes = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
+                for it in nodes:
+                    t = _clean_headline(it.findtext("title") or it.findtext("{http://www.w3.org/2005/Atom}title") or "")
+                    l_raw = (it.findtext("link") or "").strip()
+                    if not l_raw:
+                        lk = it.find("{http://www.w3.org/2005/Atom}link")
+                        if lk is not None:
+                            l_raw = (lk.attrib.get("href") or "").strip()
+                    l = _canonicalize_url(l_raw)
+                    raw_pub = (
+                        it.findtext("pubDate")
+                        or it.findtext("{http://www.w3.org/2005/Atom}published")
+                        or it.findtext("{http://www.w3.org/2005/Atom}updated")
+                        or ""
+                    ).strip()
+                    parsed_pub = _parse_date_to_age(raw_pub)
+                    if parsed_pub and parsed_pub[1] > max_age_days:
+                        continue
                     if not t or not l.startswith("http") or l.rstrip("/").lower() in known_urls or t.lower() in known_titles:
                         continue
-                    out.append({"source": source_name, "title": t, "url": l, "pubDate": (it.findtext("pubDate") or "").strip()})
+                    out.append({
+                        "source": source_name,
+                        "title": t,
+                        "url": l,
+                        "pubDate": raw_pub,
+                        "publishedDate": parsed_pub[0] if parsed_pub else "",
+                        "ageDays": parsed_pub[1] if parsed_pub else None,
+                    })
                     taken += 1
                     if taken >= per_feed or len(out) >= max_total:
                         break
             except Exception:
                 continue
+        out.sort(key=lambda x: (x.get("ageDays") is None, x.get("ageDays") if x.get("ageDays") is not None else 999))
         return out
 
     fresh_papers = []
@@ -606,11 +716,11 @@ def cmd_research_brief(args: argparse.Namespace) -> int:
         ("Dwarkesh Podcast", "https://api.substack.com/feed/podcast/69345.rss"),
         ("Latent Space", "https://podcast.latent.space/eng.xml"),
         ("Machine Learning Street Talk", "https://anchor.fm/s/1e4a0eac/podcast/rss"),
-    ])
+    ], max_age_days=14)
     fresh_education = [] if args.skip_hf else _poll_rss([
         ("Ahead of AI", "https://magazine.sebastianraschka.com/feed"),
         ("Lil'Log", "https://lilianweng.github.io/index.xml"),
-    ])
+    ], max_age_days=21)
     fresh_opinions = [] if args.skip_hf else _poll_rss([
         ("arg min", "https://www.argmin.net/feed"),
         ("Francis Bach", "https://francisbach.com/feed/"),
@@ -623,11 +733,27 @@ def cmd_research_brief(args: argparse.Namespace) -> int:
         ("Chip Huyen", "https://huyenchip.com/feed.xml"),
         ("Horace He", "https://horace.io/feed.xml"),
         ("The Gradient", "https://thegradient.pub/rss/"),
-    ], per_feed=2, max_total=14)
+    ], per_feed=2, max_total=14, max_age_days=10)
+
+    network_signals: dict[str, Any] = {"ok": False, "note": "signal store not available locally"}
+    for candidate in (Path("/home/deploy/apps/allthenews/scripts"), Path("/Users/mac/code/allthenews/scripts")):
+        if (candidate / "signals_store.py").exists():
+            try:
+                if str(candidate) not in sys.path:
+                    sys.path.insert(0, str(candidate))
+                import signals_store as _sig
+                with _sig.connect() as sconn:
+                    network_signals = _sig.query_signals(
+                        sconn, site="ml-news", days=4, hn_gems_limit=15, hn_frontpage_limit=3, reddit_limit=15, exclude_urls=known_urls
+                    )
+                break
+            except Exception as e:
+                network_signals = {"ok": False, "error": str(e)}
 
     _print({
         "ok": True,
         "date": datetime.date.today().isoformat(),
+        "freshnessPolicy": "Quality #1. Target <=72h for news/evals/releases, <=7d for opinions/podcasts (hard gate 14d; 21d for papers/systems/education). Rare timeless niche technical gems allowed via timeless=true (max 2/batch).",
         "dailyTargets": {
             "paper": "3-4 (broad ML: robotics, vision, RL, science, LLMs; every paper gets a SmallDocs explainer)",
             "opinion": "2-3 (broad ML essays — robotics, RL, theory, hardware, evals, science, not just LLMs)",
@@ -650,6 +776,7 @@ def cmd_research_brief(args: argparse.Namespace) -> int:
         "freshOpinions": fresh_opinions,
         "freshPodcasts": fresh_podcasts,
         "freshEducation": fresh_education,
+        "networkSignals": network_signals,
     })
     return 0
 
@@ -694,22 +821,33 @@ def cmd_ingest_story(args: argparse.Namespace) -> int:
         if explainer and not _valid_http_url(explainer):
             skipped.append({"reason": "invalid-explainer-url", "title": title, "explainer_url": explainer})
             continue
+        tags_clean = list(dict.fromkeys(str(t).strip().lower() for t in (a.get("tags") or []) if str(t).strip()))
         candidates.append({
             "title": title,
             "url": url,
             "source": str(a.get("source") or "").strip(),
-            "tags": list(dict.fromkeys(str(t).strip().lower() for t in (a.get("tags") or []) if str(t).strip())),
+            "tags": tags_clean,
+            "timeless": bool(a.get("timeless") or "timeless" in tags_clean or "evergreen" in tags_clean),
             "explainer_url": explainer,
         })
 
-    # Live-verify every URL in parallel (HTTP status, redirects, paywall/homepage block, title overlap)
-    def _check_one(item: dict[str, Any]) -> tuple[dict[str, Any], bool, str, str]:
-        ok, final_url, reason = _verify_article_url(item["url"], item["title"], skip_verify=skip_verify)
+    # Live-verify every URL in parallel (HTTP status, redirects, paywall/homepage block, title overlap, freshness)
+    def _check_one(item: dict[str, Any]) -> tuple[dict[str, Any], bool, str, str, bool]:
+        cat = _entry_primary_category(item["tags"])
+        item_max_age = 21 if cat in ("paper", "systems", "education") else args.max_age_days
+        allow_tl = bool(item.get("timeless")) and cat in ("paper", "systems", "education")
+        ok, final_url, reason, used_tl = _verify_article_url(
+            item["url"],
+            item["title"],
+            skip_verify=skip_verify,
+            max_age_days=item_max_age,
+            allow_timeless=allow_tl,
+        )
         if ok and item["explainer_url"] and not skip_verify:
-            e_ok, _, e_reason = _verify_article_url(item["explainer_url"], "SmallDocs", skip_verify=True)
+            e_ok, _, e_reason, _ = _verify_article_url(item["explainer_url"], "SmallDocs", skip_verify=True)
             if not e_ok:
-                return item, False, final_url, f"explainer-{e_reason}"
-        return item, ok, final_url, reason
+                return item, False, final_url, f"explainer-{e_reason}", False
+        return item, ok, final_url, reason, used_tl
 
     with ThreadPoolExecutor(max_workers=min(8, max(1, len(candidates)))) as pool:
         results = list(pool.map(_check_one, candidates))
@@ -718,11 +856,17 @@ def cmd_ingest_story(args: argparse.Namespace) -> int:
     batch_urls: set[str] = set()
     batch_titles: set[str] = set()
     batch_arxivs: set[str] = set()
+    timeless_used = 0
 
-    for item, ok, final_url, reason in results:
+    for item, ok, final_url, reason, used_tl in results:
         if not ok:
             skipped.append({"reason": reason, "title": item["title"], "url": item["url"]})
             continue
+        if used_tl:
+            if timeless_used >= 2:
+                skipped.append({"reason": "timeless-cap-exceeded(max=2)", "title": item["title"], "url": final_url})
+                continue
+            timeless_used += 1
         url_key = final_url.rstrip("/").lower()
         title_key = " ".join(item["title"].lower().split())
         arxiv_id = _extract_arxiv_id(final_url)
@@ -974,6 +1118,7 @@ def main() -> int:
     p_st.add_argument("--publish-now", type=int, default=None, help="Starter batch to publish immediately (default: min(5, queued)); rest drip across the day")
     p_st.add_argument("--allow-duplicate", action="store_true", help="Allow queuing an existing URL")
     p_st.add_argument("--no-verify", action="store_true", help="Skip live HTTP/title URL verification (testing only)")
+    p_st.add_argument("--max-age-days", type=int, default=14, help="Max article age in days for non-timeless stories (default: 14)")
     p_st.add_argument("--dry-run", action="store_true", help="Validate & live-verify URLs without writing to inbox")
     p_st.set_defaults(fn=cmd_ingest_story)
 
