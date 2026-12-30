@@ -7,7 +7,7 @@ Sister platforms: [Trader News](https://tradernews.fyi) (`espressoplease/trader-
 ## Features
 - **Curated Daily ML Feed:**
   - Interleaved mix of **Papers**, **Evals**, **Releases**, **Systems**, **Education**, and **Podcasts** with instant search, category tabs, visited-link checkmarks, podcast Spotify/Apple Podcasts quick-jump pills, and **no-login upvoting** (`POST`-guarded & real-IP deduplicated).
-  - **Visual Paper Explainers:** Every research paper is paired with a 5-slide visual [SmallDocs](https://smalldocs.org) explainer pill (`SmallDocs explainer ↗`) so readers can grasp the core ML idea in 30 seconds.
+  - **Visual Paper Explainers:** Every research paper is paired with a ground-up [SmallDocs](https://smalldocs.org) concept explainer (regular doc + simple Mermaid diagrams) (`SmallDocs explainer ↗`) so readers can grasp the core ML idea in 30 seconds.
 - **Interactive ML Evals & Markets Panel:**
   - **Evals:** 20+ frontier benchmarks (Epoch ECI, CursorBench, FrontierSWE, SWE-bench Verified, Terminal-Bench, ARC-AGI-2, FrontierMath, GPQA Diamond, METR Horizon, Vending-Bench 2, etc.) with interactive **Frontier SOTA History** stage-scrubbing charts (`#1 Overall` + `#1 Open`), visual slide-deck benchmark explainers, and per-eval run costs.
   - **OpenRouter Traffic:** 52-week stacked market share charts (`Tokens`, `Est. Spend`, `Open / API`) with weekly hover scrubbing, lab SVG logos, top models, top apps, and workload breakdowns.

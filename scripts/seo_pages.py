@@ -458,7 +458,7 @@ def render_llms_txt(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, st
         f"- [Today in ML — Live Daily Briefing]({SITE_URL}/today)",
         f"- [Daily ML Briefing Archive]({SITE_URL}/archive) (permanent `/daily/YYYY-MM-DD` editions of papers, visual explainers & broad-ML opinions)",
         f"- [This Week in ML — Weekly Digest]({SITE_URL}/this-week)",
-        f"- [Visual ML Paper Explainers Library (SmallDocs 5-Slide Decks)]({SITE_URL}/explainers)",
+        f"- [Visual ML Paper Explainers Library (SmallDocs Concept Explainers)]({SITE_URL}/explainers)",
         f"- [All 20 LLM Benchmarks]({SITE_URL}/evals)",
         f"- [Open-Weights Frontier Leaderboard]({SITE_URL}/open-weights)",
         f"- [OpenRouter Weekly LLM Traffic & Market Share]({SITE_URL}/traffic)",
@@ -1565,7 +1565,7 @@ def render_explainers_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, s
             + (f'{discuss}' if discuss else "")
             + f'{tag_pills}</div>'
             '</div>'
-            f'<a class="seo-sdoc-btn" href="{esc(with_ref(expl))}" target="_blank" rel="noopener">5-Slide Visual Explainer ↗</a>'
+            f'<a class="seo-sdoc-btn" href="{esc(with_ref(expl))}" target="_blank" rel="noopener">Concept Explainer</a>'
             '</div>'
         )
         ld_items.append({"@type": "ListItem", "position": idx, "name": title, "url": expl})
@@ -1574,11 +1574,11 @@ def render_explainers_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, s
     md_lines.append(f"\nFull library: {SITE_URL}/explainers")
     share = render_share_bar(
         f"{SITE_URL}/explainers",
-        f"{len(items)} free 5-slide visual ML paper explainers on ML News (mlnews.fyi/explainers)",
+        f"{len(items)} free ground-up ML paper concept explainers on ML News (mlnews.fyi/explainers)",
         "\n".join(md_lines),
     )
     qa = [
-        ("What are ML News Visual Paper Explainers?", f"Every newly published arXiv machine learning paper on ML News is paired with a free, interactive 5-slide SmallDocs visual explainer ({len(items)} public decks live now) covering the core problem, method diagram, results, and intuition in plain English."),
+        ("What are ML News Visual Paper Explainers?", f"Every newly published arXiv machine learning paper on ML News is paired with a free, plain-English SmallDocs concept explainer with simple Mermaid diagrams ({len(items)} guides live now) covering the core problem, method diagram, results, and intuition in plain English."),
         ("Which ML domains are covered?", "Coverage spans broad machine learning beyond LLMs: robotics & control, computer vision & world models, statistical ML & theory, bio/scientific ML, inference systems, and interpretability."),
     ]
     body = f"""
@@ -1586,7 +1586,7 @@ def render_explainers_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, s
     <section class="seo-hero">
       <div style="margin-bottom:8px"><span class="seo-pill is-open">Updated Daily</span> <span class="seo-pill is-indigo">{len(items)} Free Interactive Decks</span></div>
       <h1>Visual ML Paper Explainers Library</h1>
-      <p class="seo-lead">Dense arXiv machine learning papers distilled into crisp 5-slide interactive SmallDocs visual explainers — plain-English intuition, architecture diagrams, and key numbers, free with zero sign-up.</p>
+      <p class="seo-lead">Dense arXiv machine learning papers distilled into clear ground-up SmallDocs concept explainers with simple Mermaid diagrams — built for mobile & desktop, free with zero sign-up.</p>
       <div class="seo-cta-row">
         <a class="seo-btn" href="/?tab=paper">Browse Papers on Live Feed →</a>
         <a class="seo-btn is-soft" href="/this-week">This Week in ML</a>
@@ -1607,8 +1607,8 @@ def render_explainers_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, s
         _faq_jsonld(qa),
     ]
     return 200, "text/html; charset=utf-8", render_shell(
-        f"Visual ML Paper Explainers ({len(items)} Free 5-Slide Decks) — ML News",
-        f"Browse {len(items)} free 5-slide visual SmallDocs explainers for recent arXiv machine learning papers across robotics, vision, theory, bio-ML, and LLMs.",
+        f"Visual ML Paper Explainers ({len(items)} Free Concept Guides) — ML News",
+        f"Browse {len(items)} free ground-up SmallDocs concept explainers for recent arXiv machine learning papers across robotics, vision, theory, bio-ML, and LLMs.",
         "/explainers",
         body,
         active_nav="explainers",
@@ -1666,7 +1666,7 @@ def render_topic_rss(slug: str) -> tuple[int, str, str]:
         expl = _explainer_of(a)
         desc = f"{a.get('source') or 'ML News'} — {info['label']} coverage on ML News."
         if expl.startswith("https://smalldocs.org/p/"):
-            desc += f" Visual 5-slide explainer: {expl}"
+            desc += f" Concept explainer: {expl}"
         xml_items.append("\n".join([
             "  <item>",
             f"    <title>{esc(t)}</title>",
@@ -2020,7 +2020,7 @@ def render_topic_page(conn: sqlite3.Connection, ml_mod: Any, raw_slug: str) -> t
         expl = _explainer_of(a)
         discuss = f'<a href="/item?id={a["id"]}">Discuss</a>' if a.get("id") else ""
         expl_btn = (
-            f'<a class="seo-sdoc-btn" href="{esc(with_ref(expl))}" target="_blank" rel="noopener">5-Slide Explainer</a>'
+            f'<a class="seo-sdoc-btn" href="{esc(with_ref(expl))}" target="_blank" rel="noopener">Concept Explainer</a>'
             if expl.startswith("https://smalldocs.org/p/")
             else ""
         )
@@ -2035,13 +2035,13 @@ def render_topic_page(conn: sqlite3.Connection, ml_mod: Any, raw_slug: str) -> t
         [f"## {label} — ML News", ""]
         + [
             f"- [{a.get('title', '')}]({a.get('url', '')}) ({a.get('category') or 'ml'})"
-            + (f" — [5-Slide Explainer]({_explainer_of(a)})" if _explainer_of(a).startswith("https://smalldocs.org/p/") else "")
+            + (f" — [Concept Explainer]({_explainer_of(a)})" if _explainer_of(a).startswith("https://smalldocs.org/p/") else "")
             for a in arts[:8]
         ]
         + [f"\nFull archive: {SITE_URL}/topic/{slug}"]
     )
     qa = [
-        (f"What are the latest {label} papers and ML reads?", f"ML News tracks {len(arts)} curated {label} papers, essays, and systems guides ({expl_cnt} with 5-slide visual explainers), led by: " + "; ".join(str(a.get("title") or "") for a in arts[:3]) + "."),
+        (f"What are the latest {label} papers and ML reads?", f"ML News tracks {len(arts)} curated {label} papers, essays, and systems guides ({expl_cnt} with ground-up concept explainers), led by: " + "; ".join(str(a.get("title") or "") for a in arts[:3]) + "."),
         (f"How can I follow {label} machine learning updates via RSS?", f"Subscribe directly to {SITE_URL}/rss/topic/{slug} or filter live on {SITE_URL}/?q={slug}."),
     ]
     col_ld = _jsonld_script({
@@ -2063,7 +2063,7 @@ def render_topic_page(conn: sqlite3.Connection, ml_mod: Any, raw_slug: str) -> t
     <div class="seo-crumbs"><a href="/">ML News</a> / <a href="/topics">Topics</a> / {esc(label)}</div>
     <section class="seo-hero">
       <h1>{esc(label)} — ML Papers, Explainers &amp; Research</h1>
-      <p class="seo-lead">Curated {esc(label)} arXiv papers with 5-slide visual SmallDocs explainers, researcher opinions, and engineering guides on ML News.</p>
+      <p class="seo-lead">Curated {esc(label)} arXiv papers with ground-up SmallDocs concept explainers, researcher opinions, and engineering guides on ML News.</p>
       <div class="seo-share-bar">
         <a class="seo-share-btn" href="/rss/topic/{esc(quote(slug))}">Topic RSS Feed</a>
         <a class="seo-share-btn" href="/?q={esc(quote(slug))}">Filter on Live Feed →</a>
@@ -2087,7 +2087,7 @@ def render_topic_page(conn: sqlite3.Connection, ml_mod: Any, raw_slug: str) -> t
     """
     return 200, "text/html; charset=utf-8", render_shell(
         f"{label} — ML Papers, Visual Explainers & Research ({len(arts)} Stories) | {SITE_NAME}",
-        f"Explore {len(arts)} curated {label} machine learning papers ({expl_cnt} with 5-slide visual explainers), opinions, and systems guides on ML News.",
+        f"Explore {len(arts)} curated {label} machine learning papers ({expl_cnt} with ground-up concept explainers), opinions, and systems guides on ML News.",
         f"/topic/{slug}",
         body,
         active_nav="topics",
@@ -2126,7 +2126,7 @@ def render_today(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
         expl = _explainer_of(a)
         discuss = f'<a href="/item?id={a["id"]}">Discuss</a>' if a.get("id") else ""
         expl_btn = (
-            f'<a class="seo-sdoc-btn" href="{esc(with_ref(expl))}" target="_blank" rel="noopener">5-Slide Explainer</a>'
+            f'<a class="seo-sdoc-btn" href="{esc(with_ref(expl))}" target="_blank" rel="noopener">Concept Explainer</a>'
             if expl.startswith("https://smalldocs.org/p/")
             else ""
         )
@@ -2155,7 +2155,7 @@ def render_today(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
         "",
     ]
     for i, a in enumerate(recent[:5], 1):
-        ex = f" + 5-slide explainer" if _explainer_of(a).startswith("https://smalldocs.org/p/") else ""
+        ex = f" + concept explainer" if _explainer_of(a).startswith("https://smalldocs.org/p/") else ""
         x_lines.append(f"{i}/ {a.get('title')} ({a.get('category') or 'ml'}{ex})")
     if top_ev:
         x_lines.append("")
@@ -2165,7 +2165,7 @@ def render_today(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
 
     slack_lines = [f"*Today in ML ({today_label})* — {len(recent)} curated stories · {len(explainers)} visual explainers"]
     for a in recent[:6]:
-        ex = f" | <{_explainer_of(a)}|5-Slide Explainer>" if _explainer_of(a).startswith("https://smalldocs.org/p/") else ""
+        ex = f" | <{_explainer_of(a)}|Concept Explainer>" if _explainer_of(a).startswith("https://smalldocs.org/p/") else ""
         slack_lines.append(f"• <{a.get('url')}|{a.get('title')}> ({a.get('category') or 'ml'}){ex}")
     slack_lines.append(f"Full briefing: {SITE_URL}/today")
     slack_brief = "\n".join(slack_lines)
@@ -2174,7 +2174,7 @@ def render_today(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
         [f"## Today in ML ({today_label}) — ML News", ""]
         + [
             f"- [{a.get('title')}]({a.get('url')}) ({a.get('category') or 'ml'})"
-            + (f" — [5-Slide Explainer]({_explainer_of(a)})" if _explainer_of(a).startswith("https://smalldocs.org/p/") else "")
+            + (f" — [Concept Explainer]({_explainer_of(a)})" if _explainer_of(a).startswith("https://smalldocs.org/p/") else "")
             for a in recent[:8]
         ]
         + [f"\nLive daily briefing: {SITE_URL}/today"]
@@ -2226,7 +2226,7 @@ def render_today(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
     <section class="seo-hero">
       <div style="margin-bottom:8px"><span class="seo-pill is-open">Daily Briefing</span> <span class="seo-pill">{esc(today_label)}</span></div>
       <h1>Today in Machine Learning — {esc(today_label)}</h1>
-      <p class="seo-lead">Today's newly published arXiv papers with 5-slide visual SmallDocs explainers, broad-ML researcher essays, systems guides, and live frontier eval leaders.</p>
+      <p class="seo-lead">Today's newly published arXiv papers with ground-up SmallDocs concept explainers, broad-ML researcher essays, systems guides, and live frontier eval leaders.</p>
       {edition_nav}
       <div class="seo-cta-row">
         <a class="seo-btn" href="/">Open Live ML Feed →</a>
@@ -2258,7 +2258,7 @@ def render_today(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
     """
     return 200, "text/html; charset=utf-8", render_shell(
         f"Today in ML ({today_label}) — Papers, Visual Explainers & Live Evals | ML News",
-        f"Daily machine learning briefing for {today_label}: {len(recent)} curated ML stories, {len(explainers)} visual 5-slide paper explainers, and live frontier eval leaders.",
+        f"Daily machine learning briefing for {today_label}: {len(recent)} curated ML stories, {len(explainers)} ground-up paper concept explainers, and live frontier eval leaders.",
         "/today",
         body,
         active_nav="today",
@@ -2346,7 +2346,7 @@ def render_archive_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str,
     <section class="seo-hero">
       <div style="margin-bottom:8px"><span class="seo-pill is-open">Daily Editions</span></div>
       <h1>Daily Machine Learning Briefing Archive</h1>
-      <p class="seo-lead">Browse permanent date-stamped ML News editions — every curated arXiv paper, 5-slide visual SmallDocs explainer, broad-ML essay, and podcast organized by day.</p>
+      <p class="seo-lead">Browse permanent date-stamped ML News editions — every curated arXiv paper, ground-up SmallDocs concept explainer, broad-ML essay, and podcast organized by day.</p>
       <div class="seo-cta-row">
         <a class="seo-btn" href="/today">Open Today's Briefing</a>
         <a class="seo-btn is-soft" href="/explainers">All Visual Explainers</a>
@@ -2363,7 +2363,7 @@ def render_archive_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str,
     """
     return 200, "text/html; charset=utf-8", render_shell(
         f"Daily ML Briefing Archive ({len(dates)} Editions) | ML News",
-        f"Browse {len(dates)} permanent daily ML News editions featuring curated arXiv papers, 5-slide visual explainers, and broad-ML researcher essays.",
+        f"Browse {len(dates)} permanent daily ML News editions featuring curated arXiv papers, ground-up concept explainers, and broad-ML researcher essays.",
         "/archive",
         body,
         active_nav="today",
@@ -2408,7 +2408,7 @@ def render_daily_edition(conn: sqlite3.Connection, ml_mod: Any, iso_date: str) -
         expl = _explainer_of(a)
         discuss = f'<a href="/item?id={a["id"]}">Discuss</a>' if a.get("id") else ""
         expl_btn = (
-            f'<a class="seo-sdoc-btn" href="{esc(with_ref(expl))}" target="_blank" rel="noopener"><span>5-Slide Explainer</span>{lucide_ext}</a>'
+            f'<a class="seo-sdoc-btn" href="{esc(with_ref(expl))}" target="_blank" rel="noopener"><span>Concept Explainer</span>{lucide_ext}</a>'
             if expl.startswith("https://smalldocs.org/p/")
             else ""
         )
@@ -2431,7 +2431,7 @@ def render_daily_edition(conn: sqlite3.Connection, ml_mod: Any, iso_date: str) -
         [f"## ML News Daily Edition — {date_label}", f"Permalink: {SITE_URL}/daily/{iso_date}", ""]
         + [
             f"- [{a.get('title')}]({a.get('url')}) ({a.get('category') or 'ml'})"
-            + (f" — [5-Slide Explainer]({_explainer_of(a)})" if _explainer_of(a).startswith("https://smalldocs.org/p/") else "")
+            + (f" — [Concept Explainer]({_explainer_of(a)})" if _explainer_of(a).startswith("https://smalldocs.org/p/") else "")
             for a in arts[:12]
         ]
     )
@@ -2457,7 +2457,7 @@ def render_daily_edition(conn: sqlite3.Connection, ml_mod: Any, iso_date: str) -
     <section class="seo-hero">
       <div style="margin-bottom:8px"><span class="seo-pill is-open">Daily Edition</span> <span class="seo-pill">{esc(date_label)}</span></div>
       <h1>Machine Learning Briefing — {esc(date_label)}</h1>
-      <p class="seo-lead">Permanent daily edition for {esc(date_label)}: {len(arts)} curated ML stories including {len(papers)} research papers and {len(explainers)} visual 5-slide SmallDocs explainers.</p>
+      <p class="seo-lead">Permanent daily edition for {esc(date_label)}: {len(arts)} curated ML stories including {len(papers)} research papers and {len(explainers)} ground-up SmallDocs concept explainers.</p>
       {nav_bar}
       {share_bar}
     </section>
@@ -2473,7 +2473,7 @@ def render_daily_edition(conn: sqlite3.Connection, ml_mod: Any, iso_date: str) -
     """
     return 200, "text/html; charset=utf-8", render_shell(
         f"ML News Daily Briefing ({date_label}) — {len(arts)} Stories & {len(explainers)} Visual Explainers | ML News",
-        f"Permanent daily ML News edition for {date_label}: {len(papers)} research papers, {len(explainers)} 5-slide visual explainers, and {len(other)} broad-ML opinions & podcasts.",
+        f"Permanent daily ML News edition for {date_label}: {len(papers)} research papers, {len(explainers)} ground-up concept explainers, and {len(other)} broad-ML opinions & podcasts.",
         f"/daily/{iso_date}",
         body,
         active_nav="today",
@@ -2565,7 +2565,7 @@ def render_source_rss(raw_domain: str) -> tuple[int, str, str]:
         expl = _explainer_of(a)
         desc = f"{label} ({dom}) — {cat} curated on {SITE_NAME}."
         if expl.startswith("https://smalldocs.org/p/"):
-            desc += f" 5-Slide Visual Explainer: {expl}"
+            desc += f" Concept Explainer: {expl}"
         items_xml.append("\n".join([
             "    <item>",
             f"      <title>{esc(title)}</title>",
@@ -2732,7 +2732,7 @@ def render_source_page(conn: sqlite3.Connection, ml_mod: Any, raw_domain: str) -
         expl = _explainer_of(a)
         discuss = f'<a href="/item?id={a["id"]}">Discuss</a>' if a.get("id") else ""
         expl_btn = (
-            f'<a class="seo-sdoc-btn" href="{esc(with_ref(expl))}" target="_blank" rel="noopener">5-Slide Explainer</a>'
+            f'<a class="seo-sdoc-btn" href="{esc(with_ref(expl))}" target="_blank" rel="noopener">Concept Explainer</a>'
             if expl.startswith("https://smalldocs.org/p/")
             else ""
         )
@@ -2749,13 +2749,13 @@ def render_source_page(conn: sqlite3.Connection, ml_mod: Any, raw_domain: str) -
         [f"## {label} ({dom}) — Curated on {SITE_NAME}", ""]
         + [
             f"- [{a.get('title', '')}]({a.get('url', '')})"
-            + (f" — [5-Slide Explainer]({_explainer_of(a)})" if _explainer_of(a).startswith("https://smalldocs.org/p/") else "")
+            + (f" — [Concept Explainer]({_explainer_of(a)})" if _explainer_of(a).startswith("https://smalldocs.org/p/") else "")
             for a in arts[:8]
         ]
         + [f"\nArchive: {SITE_URL}/source/{dom} | RSS: {rss_url}"]
     )
     qa = [
-        (f"What ML content from {label} ({dom}) does ML News curate?", f"ML News has curated {len(arts)} {pcat} posts and papers from {label} ({dom}) ({expl_cnt} with 5-slide visual explainers), led by: " + "; ".join(str(a.get("title") or "") for a in arts[:3]) + "."),
+        (f"What ML content from {label} ({dom}) does ML News curate?", f"ML News has curated {len(arts)} {pcat} posts and papers from {label} ({dom}) ({expl_cnt} with ground-up concept explainers), led by: " + "; ".join(str(a.get("title") or "") for a in arts[:3]) + "."),
         (f"How can I follow {label} via RSS on ML News?", f"Subscribe to {rss_url} in any RSS reader or browse all curated ML publications at {SITE_URL}/sources."),
     ]
     col_ld = _jsonld_script({
@@ -2823,7 +2823,7 @@ def _follow_strip_html() -> str:
     return (
         '<section class="seo-card" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap">'
         '<div><h2 style="margin:0 0 4px;display:flex;align-items:center;gap:7px">' + lucide_rss + '<span>Follow ML News Daily</span></h2>'
-        '<p style="margin:0;font-size:13.5px;color:var(--muted)">Get daily arXiv papers with 5-slide visual explainers, broad-ML opinions &amp; podcasts in Feedly, Inoreader, or JSON Feed.</p></div>'
+        '<p style="margin:0;font-size:13.5px;color:var(--muted)">Get daily arXiv papers with ground-up concept explainers, broad-ML opinions &amp; podcasts in Feedly, Inoreader, or JSON Feed.</p></div>'
         '<div class="seo-cta-row">'
         f'<a class="seo-btn" href="/subscribe">{lucide_rss}<span>Follow &amp; Feeds</span></a>'
         f'<a class="seo-btn is-soft" href="/network.opml">{lucide_layers}<span>4-Site OPML</span></a>'
@@ -2862,7 +2862,7 @@ def render_json_feed() -> tuple[int, str, str]:
         "title": f"{SITE_NAME} — Papers, Visual Explainers & Frontier Evals",
         "home_page_url": f"{SITE_URL}/",
         "feed_url": f"{SITE_URL}/feed.json",
-        "description": "Curated ML papers with 5-slide visual SmallDocs explainers, broad-ML researcher essays, podcasts, and live frontier evals.",
+        "description": "Curated ML papers with ground-up SmallDocs concept explainers, broad-ML researcher essays, podcasts, and live frontier evals.",
         "icon": f"{SITE_URL}/og/default.png",
         "language": "en",
         "items": items,
@@ -2902,8 +2902,8 @@ def render_subscribe_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, st
     lucide_layers = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>'
     lucide_code = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>'
     feeds = [
-        ("All Curated ML Stories", "/rss", "Every arXiv paper + 5-slide visual explainer, broad-ML essay, release & podcast."),
-        ("Research Papers + Visual Explainers", "/rss/paper", "Newly published papers with inline public SmallDocs 5-slide explainer URLs."),
+        ("All Curated ML Stories", "/rss", "Every arXiv paper + ground-up concept explainer, broad-ML essay, release & podcast."),
+        ("Research Papers + Visual Explainers", "/rss/paper", "Newly published papers with inline public SmallDocs concept explainer URLs."),
         ("Broad-ML Opinions & Critiques", "/rss/opinion", "Researcher essays spanning robotics, RL, vision, theory, safety & LLMs."),
         ("Systems & Inference Engineering", "/rss/systems", "Kernels, serving engines, distributed training & hardware deep dives."),
         ("ML & AI Podcasts", "/rss/podcasts", "Curated researcher interviews with verified Spotify & Apple Podcasts deep links."),
@@ -2922,7 +2922,7 @@ def render_subscribe_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, st
     <section class="seo-hero">
       <div style="margin-bottom:8px"><span class="seo-pill is-open">Zero Spam · Zero Tracking</span></div>
       <h1>Follow ML News — RSS, JSON Feed &amp; Network OPML</h1>
-      <p class="seo-lead">Follow daily arXiv papers with 5-slide visual explainers, broad-ML researcher essays, and frontier eval changes in Feedly, Inoreader, NetNewsWire, Slack/Discord bots, or import our full 4-site OPML bundle.</p>
+      <p class="seo-lead">Follow daily arXiv papers with ground-up concept explainers, broad-ML researcher essays, and frontier eval changes in Feedly, Inoreader, NetNewsWire, Slack/Discord bots, or import our full 4-site OPML bundle.</p>
       <div class="seo-cta-row">
         <button type="button" class="seo-btn" data-copy-text="{esc(rss_all)}">{lucide_copy}<span>Copy Main RSS URL</span></button>
         <a class="seo-btn is-soft" href="https://feedly.com/i/subscription/feed/{quote(rss_all, safe='')}" target="_blank" rel="noopener" data-no-ref="1">Open in Feedly</a>
@@ -2955,7 +2955,7 @@ def render_subscribe_hub(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, st
     """
     return 200, "text/html; charset=utf-8", render_shell(
         f"Subscribe & Feeds (RSS, JSON Feed & OPML) | {SITE_NAME}",
-        "Follow ML News daily papers, 5-slide visual SmallDocs explainers & frontier evals via RSS 2.0, JSON Feed 1.1, per-topic feeds, or the 4-site OPML bundle.",
+        "Follow ML News daily papers, ground-up SmallDocs concept explainers & frontier evals via RSS 2.0, JSON Feed 1.1, per-topic feeds, or the 4-site OPML bundle.",
         "/subscribe",
         body,
         active_nav="rss",
@@ -3040,7 +3040,7 @@ def render_year_review_2026(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int,
 
     md_lines = [
         f"# 2026 in Machine Learning & AI — {SITE_NAME}",
-        f"- {len(evals)} live Epoch AI frontier benchmarks · {model_cnt} tracked models · {len(expl_arts)} visual 5-slide SmallDocs paper explainers",
+        f"- {len(evals)} live Epoch AI frontier benchmarks · {model_cnt} tracked models · {len(expl_arts)} ground-up SmallDocs paper explainers",
         f"- #1 Overall Lab by Benchmark Wins: {top_lab_name} ({top_lab_wins}/{len(evals)} evals)",
         "",
         "## Frontier Benchmark Leaders Entering 2027",
@@ -3048,7 +3048,7 @@ def render_year_review_2026(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int,
         f"- {ev['shortName']}: {(ev.get('leader') or {}).get('modelName', 'N/A')} ({(ev.get('leader') or {}).get('scoreDisplay', '')}) | Open #1: {(ev.get('openLeader') or {}).get('modelName', '—')}"
         for ev in evals[:8]
     ] + [f"\nFull live 2026 ML report: {SITE_URL}/2026"]
-    tweet_txt = f"2026 in Machine Learning & AI: {len(evals)} frontier benchmarks, {model_cnt} models & {len(expl_arts)} visual 5-slide paper explainers. #1 eval lab: {top_lab_name} ({top_lab_wins} #1s)."
+    tweet_txt = f"2026 in Machine Learning & AI: {len(evals)} frontier benchmarks, {model_cnt} models & {len(expl_arts)} ground-up paper concept explainers. #1 eval lab: {top_lab_name} ({top_lab_wins} #1s)."
     share = render_share_bar(f"{SITE_URL}/2026", tweet_txt, "\n".join(md_lines))
 
     qa = [
@@ -3058,7 +3058,7 @@ def render_year_review_2026(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int,
         ),
         (
             "How many visual ML paper explainers are in the ML News 2026 library?",
-            f"ML News hosts {len(expl_arts)} free, public 5-slide visual SmallDocs explainers covering world models, robotics, agents, interpretability, inference, and ML theory.",
+            f"ML News hosts {len(expl_arts)} free, public ground-up SmallDocs concept explainers covering world models, robotics, agents, interpretability, inference, and ML theory.",
         ),
         (
             "Where can I compare frontier AI models head-to-head and check live API pricing?",
@@ -3091,7 +3091,7 @@ def render_year_review_2026(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int,
     <section class="seo-hero">
       <div style="margin-bottom:8px"><span class="seo-pill is-open">2026 Year in Review</span> <span class="seo-pill">Live Frontier Data</span></div>
       <h1>2026 in Machine Learning &amp; AI — Year in Review</h1>
-      <p class="seo-lead">The live end-of-year snapshot of AI progress: all {len(evals)} frontier Epoch AI benchmarks, closed vs. open-weights leaders, OpenRouter real-world token market share, visual 5-slide paper explainers, and top broad-ML essays.</p>
+      <p class="seo-lead">The live end-of-year snapshot of AI progress: all {len(evals)} frontier Epoch AI benchmarks, closed vs. open-weights leaders, OpenRouter real-world token market share, ground-up paper concept explainers, and top broad-ML essays.</p>
       <div class="seo-cta-row">
         <a class="seo-btn" href="/evals">Explore All {len(evals)} Benchmarks →</a>
         <a class="seo-btn is-soft" href="/compare">Head-to-Head Compare</a>
@@ -3102,7 +3102,7 @@ def render_year_review_2026(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int,
     <div class="seo-kpis">
       <div class="seo-kpi"><div class="seo-kpi-v">{len(evals)}</div><div class="seo-kpi-k">Frontier Benchmarks</div></div>
       <div class="seo-kpi"><div class="seo-kpi-v">{model_cnt}</div><div class="seo-kpi-k">Evaluated Models</div></div>
-      <div class="seo-kpi"><div class="seo-kpi-v">{len(expl_arts)}</div><div class="seo-kpi-k">5-Slide Explainers</div></div>
+      <div class="seo-kpi"><div class="seo-kpi-v">{len(expl_arts)}</div><div class="seo-kpi-k">Concept Explainers</div></div>
       <div class="seo-kpi"><div class="seo-kpi-v" style="font-size:17px">{esc(top_lab_name)} ({top_lab_wins})</div><div class="seo-kpi-k">Most #1 Evals</div></div>
     </div>
     <section class="seo-card">
@@ -3122,7 +3122,7 @@ def render_year_review_2026(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int,
       </section>
     </div>
     <section class="seo-card">
-      <h2>Standout 2026 ML Papers with Visual 5-Slide Explainers</h2>
+      <h2>Standout 2026 ML Papers with Visual Concept Explainers</h2>
       <div class="seo-list">{''.join(_row(a) for a in expl_arts[:12]) or '<p>Browse all decks at <a href="/explainers">/explainers</a>.</p>'}</div>
     </section>
     <section class="seo-card">
@@ -3136,7 +3136,7 @@ def render_year_review_2026(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int,
     """
     return 200, "text/html; charset=utf-8", render_shell(
         f"2026 in Machine Learning & AI — {len(evals)} Benchmarks, Frontier Models & Visual Paper Explainers | ML News",
-        f"2026 AI & ML year in review: all {len(evals)} Epoch AI benchmark leaders, closed vs open-weights gap, OpenRouter market share, and {len(expl_arts)} visual 5-slide paper explainers.",
+        f"2026 AI & ML year in review: all {len(evals)} Epoch AI benchmark leaders, closed vs open-weights gap, OpenRouter market share, and {len(expl_arts)} ground-up paper concept explainers.",
         "/2026",
         body,
         active_nav="2026",
@@ -3199,7 +3199,7 @@ def render_this_week(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, s
 
     md_lines = [
         f"## This Week in ML ({week_label}) — ML News",
-        f"- {len(papers)} curated ML papers · {len(explainers)} visual 5-slide SmallDocs explainers · {len(opinions)} broad-ML opinions",
+        f"- {len(papers)} curated ML papers · {len(explainers)} ground-up SmallDocs concept explainers · {len(opinions)} broad-ML opinions",
         "",
         "### Top Papers & Visual Explainers",
     ]
@@ -3223,7 +3223,7 @@ def render_this_week(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, s
     <section class="seo-hero">
       <div style="margin-bottom:8px"><span class="seo-pill is-open">Live 7-Day Digest</span> <span class="seo-pill">{esc(week_label)}</span></div>
       <h1>This Week in Machine Learning</h1>
-      <p class="seo-lead">A rolling 7-day roundup of curated arXiv papers with 5-slide visual SmallDocs explainers, broad-ML researcher essays, systems guides, and live frontier eval standings.</p>
+      <p class="seo-lead">A rolling 7-day roundup of curated arXiv papers with ground-up SmallDocs concept explainers, broad-ML researcher essays, systems guides, and live frontier eval standings.</p>
       <div class="seo-cta-row">
         <a class="seo-btn" href="/">Open Live ML Feed →</a>
         <a class="seo-btn is-soft" href="/explainers">All Visual Explainers ({len(_public_explainer_articles())})</a>

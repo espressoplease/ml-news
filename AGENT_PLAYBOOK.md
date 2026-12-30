@@ -53,37 +53,37 @@ Every desk must obey these rules — **returning 0 items for a quiet beat is ALW
 
 ---
 
-## Step 4: Create a Visual SmallDocs Explainer for Every Paper
+## Step 4: Create a Ground-Up SmallDocs Concept Explainer for Every Paper
 
-**Every single ML paper** selected for `mlnews.fyi` gets a **simple, visual, friendly** 5-slide SmallDocs explainer — built for readers who know a little ML (not PhDs). If a reader leaves with **one new ML concept** and **one clear picture of what the researchers did**, that is a great outcome.
+**Every single ML paper** selected for `mlnews.fyi` gets a **regular, scrollable SmallDocs Markdown explainer with 1–2 simple Mermaid diagrams** — **NEVER slides** (slides are cramped on mobile).
 
-### 5-Slide Blueprint (Plain-English & Visual-First)
+**Core Teaching Goal:** Do NOT try to summarize every table or section of the paper. Pick **ONE core concept or mechanism** from the paper and teach it **from the ground up** so an intelligent reader who doesn't know that subfield walks away genuinely learning something new.
+
+### Ground-Up Concept Doc Blueprint (Mobile-First, No Slides, ~450–700 Words)
 1. **Top line of `.md` (plain italic, no blockquote — ALWAYS link back to `https://mlnews.fyi`!):**
    ```markdown
-   *From [ML News](https://mlnews.fyi) · Made with [SmallDocs](https://smalldocs.org) — the all-in-one document format for LLMs. Ask your agent: "sdoc me a ..."*
+   *From [ML News](https://mlnews.fyi) · Made with [SmallDocs](https://smalldocs.org) — the all-in-one document format for LLMs.*
    ```
-2. **Slide 1 (`@extends cover`):** Plain-English title (hook a casual ML reader!), 1-line subtitle, authors + arXiv ID.
-3. **Slide 2 (`grid 16 9` diagram — The ML Concept):** Crisp 1-line header (`In ML, **<Concept>** ...`) + minimal-text visual diagram showing how the concept works and when it's used.
-4. **Slide 3 (`grid 16 9` diagram — The Catch):** Crisp 1-line header (`The catch: ...`) + visual contrast showing why standard approaches fail or hit a bottleneck.
-5. **Slide 4 (`grid 16 9` diagram — What This Paper Did):** Crisp 1-line header (`This paper's twist: ...`) + 3-step visual flow with one highlighted focal step (vary accent `#2563eb` / `#15803d` and layout shapes across decks) + one plain-English result strip.
-6. **Slide 5 (`@extends closing`) + clickable footer backlink:** One memorable takeaway, `#contact: Read the paper: https://arxiv.org/abs/... · More on https://mlnews.fyi`, followed right below the closing slide fence by:
+2. **Title & Paper Link:** `# <Plain-English Concept Title>` + 1-line subtitle with authors, arXiv ID, and link to the original paper.
+3. **`## Start with the intuition`:** Teach the foundational idea from scratch with an everyday analogy or concrete picture. Spell out or replace every acronym on first use (`OOD` → "unseen data outside training", `TTFT` → "time to first token", `KV cache` → "attention memory cache", `AUC` → "ranking accuracy").
+4. **`## Why the obvious approach breaks`:** Short, clear explanation of the bottleneck or failure mode the paper solves.
+5. **`## How the mechanism works` + 1–2 Simple Mermaid Diagrams:** Step-by-step plain-English walkthrough with **1–2 mobile-friendly Mermaid diagrams** (`flowchart TD` preferred for vertical phone reading, `<= 7` nodes, short quoted labels like `A["Input prompt"]`, no raw HTML tags).
+6. **`## A tiny worked example`:** Concrete small-scale trace or real empirical result from the paper (read the actual paper — never invent numbers or claims!).
+7. **`## What to remember` + Clickable Footer Backlink:** 2–3 crisp bullet takeaways, followed by:
    ```markdown
+   ---
    [← Back to ML News (mlnews.fyi)](https://mlnews.fyi) · [Read the original paper (arXiv:...)](https://arxiv.org/abs/...)
    ```
-7. **Plain-English Jargon Rule (Mandatory Quality Check):** Spell out or replace PhD acronyms (`OOD` → "unseen rooms/data", `TTFT` → "first-reply wait", `AUC` → "tracking accuracy", `TPOT` → "speed per token") so someone who knows a little ML understands every single slide in 30 seconds.
 
-### Verify, Save & Publish Publicly
+### Save & Publish Publicly
 ```bash
-# 1. Headless slide geometry & text-fit check (must pass ok: true)
-sdoc slides verify explainers/<slug>.md --json
+# 1. Save regular Markdown + Mermaid doc to SmallDocs Cloud (no slide blocks!)
+sdoc explainers/<slug>.md --cloud --account 70a5fafa-0737-4666-9939-77533f73ab78 --no-open --json +ml-news +explainer +ai-research +machine-learning
 
-# 2. Save to SmallDocs Cloud with reusable library tags
-sdoc explainers/<slug>.md --cloud --no-open --json +ml-news +slides +ai-research +machine-learning
-
-# 3. Publish publicly (no login required for mlnews.fyi readers)
+# 2. Publish publicly (no login required for mlnews.fyi readers)
 sdoc cloud publish <DOCUMENT_ID> --json
 ```
-Attach the returned `publication.url` (`https://smalldocs.org/p/...`) as `"explainer_url"` on that paper's batch JSON entry (renders the crisp royal-blue **`SmallDocs explainer ↗`** pill).
+Attach the returned `publication.url` (`https://smalldocs.org/p/...`) as `"explainer_url"` on that paper's batch JSON entry (renders the crisp **`SmallDocs explainer`** pill).
 
 ---
 
