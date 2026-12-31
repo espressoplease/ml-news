@@ -3,6 +3,22 @@
   "updatedAt": "2026-12-29",
   "entries": [
     {
+      "date": "2026-12-31",
+      "title": "Root-Led /this-week ML Roundup (Native Topbar, Pastel Category Pills & Lucide Explainers)",
+      "category": "UX & SEO Retention",
+      "hypothesis": "Removing the 12-link nav, 4-col KPI boxes, and Copy brief wall from /this-week and adopting ML News's root compact topbar + filterable story stream will make the weekly digest match homepage quality.",
+      "changes": [
+        "Added render_ml_native_shell with compact root topbar, dark-mode toggle, and canonical colored sister-site pills.",
+        "Rebuilt /this-week with category-filterable curated stories, pastel category pills, matched-height SmallDocs explainer links, Comments (replacing Discuss), and Frontier Eval leaders."
+      ],
+      "metrics_to_watch": [
+        "/this-week traffic & duration",
+        "explainer clicks",
+        "returning reader %"
+      ],
+      "evaluations": []
+    },
+    {
       "day": 12,
       "date": "2026-12-29",
       "status": "watching",
@@ -39,7 +55,12 @@
         "googleVisitors": 28,
         "returningReaders": 138
       },
-      "evaluations": []
+      "evaluations": [
+        {
+          "date": "2026-12-31",
+          "note": "2026-12-31 (+10d/+14d check): Highest engagement in network — 7d 366 vis, 536 pv, 905s avg duration, 149 outbound clicks, 20.7% returning (142 multi-day readers), 31 HN + 27 Google referrals. Rebuilt /this-week with root-led topbar, pastel pills, and Lucide explainers."
+        }
+      ]
     },
     {
       "day": 11,

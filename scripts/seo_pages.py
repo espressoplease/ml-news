@@ -3145,6 +3145,136 @@ def render_year_review_2026(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int,
     )
 
 
+ML_NATIVE_CSS = """
+:root{--bg:#f7f6f2;--surface:#ffffff;--soft:#f2f0e8;--ink:#141418;--muted:#68645a;--border:#e4e1da;--accent:#6d28d9;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;}
+html[data-theme="dark"]{--bg:#111317;--surface:#181b22;--soft:#20242e;--ink:#eef1f6;--muted:#9aa3b2;--border:#282e3b;--accent:#a78bfa;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.ml-topbar{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+html[data-theme="dark"] .ml-topbar{background:rgba(20,23,29,.94)}
+.ml-topbar-in{max-width:1180px;margin:0 auto;padding:8px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;overflow-x:auto;scrollbar-width:none}
+.ml-topbar-in::-webkit-scrollbar{display:none}
+.ml-top-l,.ml-top-r{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ml-brand{display:inline-flex;align-items:center;gap:8px;font-weight:750;font-size:15.5px;color:var(--ink);letter-spacing:-.02em;text-decoration:none!important}
+.ml-theme-btn{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ml-nav{display:inline-flex;align-items:center;gap:4px}
+.ml-nav a{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--muted);text-decoration:none!important;white-space:nowrap}
+.ml-nav a:hover{background:var(--soft);color:var(--ink)}
+.ml-nav a.is-submit{border:1px solid var(--border);background:var(--surface);color:var(--ink)}
+.ml-sister{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 10px;border-radius:8px;font-size:12.5px;font-weight:650;text-decoration:none!important;white-space:nowrap}
+.ml-sister.is-tn{background:#e9f5ed;color:#236336;border:1px solid #cce6d5}
+.ml-sister.is-vn{background:#eef1fd;color:#3644a8;border:1px solid #d7defa}
+.ml-sister.is-f1{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+html[data-theme="dark"] .ml-sister.is-tn{background:rgba(34,197,94,.14);color:#86efac;border-color:rgba(34,197,94,.3)}
+html[data-theme="dark"] .ml-sister.is-vn{background:rgba(99,102,241,.16);color:#a5b4fc;border-color:rgba(99,102,241,.34)}
+html[data-theme="dark"] .ml-sister.is-f1{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(239,68,68,.34)}
+.ml-login-btn{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:8px;background:#2f4799;color:#fff!important;font-size:12.5px;font-weight:650;text-decoration:none!important}
+.ml-wrap{max-width:980px;margin:0 auto;padding:18px 18px 48px}
+.ml-crumb{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.ml-crumb a{color:var(--muted)}
+.ml-page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.ml-page-head h1{margin:0;font-size:24px;line-height:1.22;letter-spacing:-.02em;color:var(--ink)}
+.ml-page-sub{margin-top:5px;font-size:14px;color:var(--muted)}
+.ml-head-nav{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ml-pill-link{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;text-decoration:none!important}
+.ml-pill-link.is-active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ml-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:18px}
+.ml-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 15px;border-bottom:1px solid var(--border);background:var(--soft)}
+.ml-panel-title{font-size:14.5px;font-weight:700;color:var(--ink)}
+.ml-seg{display:inline-flex;gap:3px;padding:2px;border-radius:8px;background:var(--surface);border:1px solid var(--border)}
+.ml-seg-btn{border:0;background:transparent;color:var(--muted);font:600 12.5px/1 inherit;padding:6px 10px;border-radius:6px;cursor:pointer}
+.ml-seg-btn.is-active{background:var(--ink);color:var(--bg)}
+.ml-story{padding:14px 16px;border-bottom:1px solid var(--border)}
+.ml-story:last-child{border-bottom:0}
+.ml-story-hl{font-size:17px;font-weight:500;line-height:1.34;letter-spacing:-.01em;margin:0 0 6px}
+.ml-story-hl a{color:var(--ink)}
+.ml-story-hl a:hover{color:var(--accent);text-decoration:none}
+.ml-story-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:12.5px;color:var(--muted)}
+.ml-story-meta a{color:var(--muted)}
+.ml-story-meta a:hover{color:var(--ink)}
+.ml-cat{display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:5px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.ml-cat.is-paper{background:#f3e8ff;color:#6d28d9;border:1px solid #ddd6fe}
+.ml-cat.is-opinion{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa}
+.ml-cat.is-systems{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+.ml-cat.is-education{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.ml-cat.is-podcast{background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8}
+.ml-cat.is-release,.ml-cat.is-eval{background:#fefce8;color:#a16207;border:1px solid #fde68a}
+.ml-sdoc{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:5px;background:#eff6ff;color:#1d4ed8!important;border:1px solid #bfdbfe;font-size:12px;font-weight:600;text-decoration:none!important}
+.ml-sdoc:hover{background:#dbeafe}
+.ml-tbl{width:100%;border-collapse:collapse;font-size:13.5px}
+.ml-tbl th{text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding:9px 14px;border-bottom:1px solid var(--border)}
+.ml-tbl td{padding:10px 14px;border-bottom:1px solid var(--border)}
+.ml-tbl tr:last-child td{border-bottom:0}
+.ml-foot{max-width:980px;margin:0 auto;padding:18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted)}
+.ml-foot a{color:var(--muted)}
+@media(max-width:640px){.ml-story-hl{font-size:15.25px}.ml-page-head h1{font-size:20px}}
+"""
+
+
+def render_ml_native_shell(
+    title: str,
+    description: str,
+    canonical_path: str,
+    body_html: str,
+    og_image_path: str = "/og/default.png",
+) -> str:
+    canon = f"{SITE_URL}{canonical_path}"
+    og_img = f"{SITE_URL}{og_image_path}"
+    ico_ext = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>'
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(description)}">
+<link rel="canonical" href="{esc(canon)}">
+<link rel="alternate" type="application/rss+xml" title="ML News RSS" href="{esc(SITE_URL)}/rss">
+<link rel="icon" type="image/svg+xml" href="/ml-logo.svg?v=2">
+<meta property="og:site_name" content="{SITE_NAME}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:url" content="{esc(canon)}">
+<meta property="og:image" content="{esc(og_img)}?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{{if(localStorage.getItem('ml-news.theme.v1')==='dark')document.documentElement.setAttribute('data-theme','dark');}}catch(_){{}}</script>
+<style>{ML_NATIVE_CSS}</style>
+<script defer src="/pulse.js"></script>
+</head>
+<body>
+<header class="ml-topbar">
+  <div class="ml-topbar-in">
+    <div class="ml-top-l">
+      <a class="ml-brand" href="/">{ML_LOGO_SVG}<span>ML News</span></a>
+      <button id="ml-theme-toggle" class="ml-theme-btn" type="button" aria-label="Toggle dark mode"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+      <nav class="ml-nav" aria-label="Primary navigation">
+        <a href="/"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></a>
+        <a href="/chat"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg><span>Chat</span></a>
+        <a href="/submit" class="is-submit"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Submit</span></a>
+      </nav>
+    </div>
+    <div class="ml-top-r">
+      <a class="ml-sister is-tn" href="https://tradernews.fyi" target="_blank" rel="noopener"><span>Trader News</span>{ico_ext}</a>
+      <a class="ml-sister is-vn" href="https://venturenews.fyi" target="_blank" rel="noopener"><span>Venture News</span>{ico_ext}</a>
+      <a class="ml-sister is-f1" href="https://f1news.fyi" target="_blank" rel="noopener"><span>F1 News</span>{ico_ext}</a>
+      <a class="ml-login-btn" href="/login">Sign in</a>
+    </div>
+  </div>
+</header>
+<main class="ml-wrap">
+{body_html}
+</main>
+<footer class="ml-foot">
+  <span><a href="/">ML News</a> · Daily ML papers, concept explainers, researcher opinions &amp; model evals</span>
+  <span style="display:flex;gap:12px;flex-wrap:wrap"><a href="/today">Today</a><a href="/this-week">This Week</a><a href="/explainers">Explainers</a><a href="/evals">Evals</a><a href="/archive">Archive</a><a href="/rss">RSS</a></span>
+</footer>
+<script>(function(){{var b=document.getElementById('ml-theme-toggle');if(!b)return;var sun='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';var moon='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';var sync=function(){{b.innerHTML=document.documentElement.getAttribute('data-theme')==='dark'?sun:moon;}};sync();b.addEventListener('click',function(){{var d=document.documentElement.getAttribute('data-theme')==='dark';if(d){{document.documentElement.removeAttribute('data-theme');try{{localStorage.setItem('ml-news.theme.v1','light');}}catch(_){{}}}}else{{document.documentElement.setAttribute('data-theme','dark');try{{localStorage.setItem('ml-news.theme.v1','dark');}}catch(_){{}}}}sync();}});}})();</script>
+</body>
+</html>"""
+
+
 def render_this_week(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
     arts = fetch_arc_articles()
     cutoff = time.time() - 7 * 86400
@@ -3154,7 +3284,6 @@ def render_this_week(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, s
     papers = [a for a in recent if a.get("category") == "paper" or "paper" in (a.get("tags") or [])]
     explainers = [a for a in recent if _explainer_of(a).startswith("https://smalldocs.org/p/")]
     opinions = [a for a in recent if a.get("category") == "opinion" or "opinion" in (a.get("tags") or [])]
-    systems_edu = [a for a in recent if a.get("category") in ("systems", "education", "release", "podcast")]
 
     evals_data = ml_mod.query_all_evals(conn, range_key="1y")
     evals = evals_data.get("evals") or []
@@ -3162,105 +3291,116 @@ def render_this_week(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, s
     top_labs = (traffic.get("labs") or [])[:5]
     today_dt = datetime.date.today()
     week_start = today_dt - datetime.timedelta(days=6)
-    week_label = f"{week_start.strftime('%b %d').replace(' 0', ' ')}–{today_dt.strftime('%b %d, %Y').replace(' 0', ' ')}"
+    week_label = (
+        f"{week_start.strftime('%b %d').replace(' 0', ' ')} - "
+        f"{today_dt.strftime('%b %d, %Y').replace(' 0', ' ')}"
+    )
+
+    ico_sdoc = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h10M7 12h8M7 16h5"/></svg>'
+    ico_ext = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>'
 
     def _story_row(a: dict[str, Any]) -> str:
         t = str(a.get("title") or "").strip()
         u = str(a.get("url") or "").strip()
-        src = str(a.get("source") or "").strip()
-        cat = str(a.get("category") or "").strip()
+        cat = str(a.get("category") or "paper").strip().lower()
+        dom = ""
+        try:
+            dom = (urlsplit(u).hostname or "").lower().removeprefix("www.")
+        except Exception:
+            dom = ""
         expl = _explainer_of(a)
-        discuss = f'<a href="/item?id={a["id"]}">Discuss</a>' if a.get("id") else ""
+        comments_link = f'<a href="/item?id={a["id"]}">Comments</a>' if a.get("id") else ""
         expl_btn = (
-            f'<a class="seo-sdoc-btn" href="{esc(with_ref(expl))}" target="_blank" rel="noopener">Visual Explainer ↗</a>'
+            f'<a class="ml-sdoc" href="{esc(with_ref(expl))}" target="_blank" rel="noopener">{ico_sdoc}<span>SmallDocs explainer</span>{ico_ext}</a>'
             if expl.startswith("https://smalldocs.org/p/")
             else ""
         )
+        fav = (
+            f'<img src="https://www.google.com/s2/favicons?domain={quote(dom)}&sz=32" width="13" height="13" alt="" style="border-radius:3px" loading="lazy">'
+            if dom else ""
+        )
         return (
-            '<div class="seo-row-card"><div>'
-            f'<div class="seo-row-title"><a href="{esc(with_ref(u))}" target="_blank" rel="nofollow ugc noopener">{esc(t)}</a></div>'
-            f'<div class="seo-row-meta"><span class="seo-pill">{esc(cat or "ml")}</span><span>{esc(src)}</span>{discuss}</div>'
-            f'</div>{expl_btn}</div>'
+            f'<article class="ml-story" data-ml-cat="{esc(cat)}">'
+            f'<h3 class="ml-story-hl"><a href="{esc(with_ref(u))}" target="_blank" rel="nofollow ugc noopener">{esc(t)}</a></h3>'
+            f'<div class="ml-story-meta">'
+            f'<span class="ml-cat is-{esc(cat)}">{esc(cat)}</span>'
+            f'<span style="display:inline-flex;align-items:center;gap:5px">{fav}{esc(dom or a.get("source") or "")}</span>'
+            f'{comments_link}'
+            f'{expl_btn}'
+            f'</div></article>'
         )
 
     eval_rows = []
     for ev in evals[:8]:
         ld = ev.get("leader") or {}
         op = ev.get("openLeader") or {}
-        if op.get("modelName"):
-            op_cell = f'<a href="/model/{esc(op.get("modelSlug", ""))}">{esc(op.get("modelName", ""))}</a> ({esc(op.get("scoreDisplay", ""))})'
-        else:
-            op_cell = "—"
+        op_cell = (
+            f'<a href="/model/{esc(op.get("modelSlug", ""))}">{esc(op.get("modelName", ""))}</a> ({esc(op.get("scoreDisplay", ""))})'
+            if op.get("modelName") else "-"
+        )
         eval_rows.append(
-            f'<tr><td><a href="/eval/{esc(ev["slug"])}"><strong>{esc(ev["shortName"])}</strong></a></td>'
-            f'<td><a href="/model/{esc(ld.get("modelSlug", ""))}">{esc(ld.get("modelName", "—"))}</a> ({esc(ld.get("scoreDisplay", ""))})</td>'
-            f'<td>{op_cell}</td></tr>'
+            f'<tr>'
+            f'<td><a href="/eval/{esc(ev["slug"])}"><strong>{esc(ev["shortName"])}</strong></a></td>'
+            f'<td><a href="/model/{esc(ld.get("modelSlug", ""))}">{esc(ld.get("modelName", "-"))}</a> <strong>({esc(ld.get("scoreDisplay", ""))})</strong></td>'
+            f'<td>{op_cell}</td>'
+            f'</tr>'
         )
 
-    md_lines = [
-        f"## This Week in ML ({week_label}) — ML News",
-        f"- {len(papers)} curated ML papers · {len(explainers)} ground-up SmallDocs concept explainers · {len(opinions)} broad-ML opinions",
-        "",
-        "### Top Papers & Visual Explainers",
-    ]
-    for a in (explainers or papers)[:6]:
-        ex_part = f" ([Visual Explainer]({_explainer_of(a)}))" if _explainer_of(a).startswith("https://smalldocs.org/p/") else ""
-        md_lines.append(f"- [{a.get('title')}]({a.get('url')}){ex_part}")
-    if opinions:
-        md_lines.append("\n### Broad-ML Researcher Opinions")
-        for a in opinions[:5]:
-            md_lines.append(f"- [{a.get('title')}]({a.get('url')}) ({a.get('source') or 'Essay'})")
-    md_lines.append(f"\nLive digest & evals: {SITE_URL}/this-week")
-
-    share = render_share_bar(
-        f"{SITE_URL}/this-week",
-        f"This Week in ML ({week_label}): {len(explainers)} visual paper explainers, {len(opinions)} researcher essays & live frontier evals on ML News",
-        "\n".join(md_lines),
-    )
-
+    story_items = recent[:32]
     body = f"""
-    <div class="seo-crumbs"><a href="/">ML News</a> / This Week</div>
-    <section class="seo-hero">
-      <div style="margin-bottom:8px"><span class="seo-pill is-open">Live 7-Day Digest</span> <span class="seo-pill">{esc(week_label)}</span></div>
-      <h1>This Week in Machine Learning</h1>
-      <p class="seo-lead">A rolling 7-day roundup of curated arXiv papers with ground-up SmallDocs concept explainers, broad-ML researcher essays, systems guides, and live frontier eval standings.</p>
-      <div class="seo-cta-row">
-        <a class="seo-btn" href="/">Open Live ML Feed →</a>
-        <a class="seo-btn is-soft" href="/explainers">All Visual Explainers ({len(_public_explainer_articles())})</a>
-        <a class="seo-btn is-soft" href="/evals">All {len(evals)} Benchmarks</a>
-      </div>
-      {share}
-    </section>
-    <div class="seo-kpis">
-      <div class="seo-kpi"><div class="seo-kpi-v">{len(explainers)}</div><div class="seo-kpi-k">Visual Explainers (7D)</div></div>
-      <div class="seo-kpi"><div class="seo-kpi-v">{len(papers)}</div><div class="seo-kpi-k">Curated Papers (7D)</div></div>
-      <div class="seo-kpi"><div class="seo-kpi-v">{len(opinions)}</div><div class="seo-kpi-k">Broad-ML Opinions (7D)</div></div>
-      <div class="seo-kpi"><div class="seo-kpi-v">{len(evals)}</div><div class="seo-kpi-k">Live Frontier Evals</div></div>
+<nav class="ml-crumb"><a href="/">ML News</a><span>/</span><span>This Week</span></nav>
+<header class="ml-page-head">
+  <div>
+    <h1>This Week in Machine Learning ({esc(week_label)})</h1>
+    <div class="ml-page-sub"><strong>{len(recent)} stories</strong> · {len(explainers)} SmallDocs explainers · {len(papers)} papers · {len(opinions)} researcher opinions</div>
+  </div>
+  <div class="ml-head-nav">
+    <a class="ml-pill-link" href="/today">Today</a>
+    <a class="ml-pill-link is-active" href="/this-week">7-Day</a>
+    <a class="ml-pill-link" href="/explainers">Explainers</a>
+    <a class="ml-pill-link" href="/evals">Evals</a>
+  </div>
+</header>
+
+<section class="ml-panel" id="ml-week-feed">
+  <div class="ml-panel-head">
+    <div class="ml-panel-title">Curated Stories This Week ({len(story_items)})</div>
+    <div class="ml-seg">
+      <button type="button" class="ml-seg-btn is-active" data-cat-btn="all">All</button>
+      <button type="button" class="ml-seg-btn" data-cat-btn="paper">Papers</button>
+      <button type="button" class="ml-seg-btn" data-cat-btn="opinion">Opinions</button>
+      <button type="button" class="ml-seg-btn" data-cat-btn="systems">Systems</button>
+      <button type="button" class="ml-seg-btn" data-cat-btn="education">Education</button>
     </div>
-    <section class="seo-card">
-      <h2>Top Papers &amp; Visual Explainers This Week</h2>
-      <div class="seo-list">{''.join(_story_row(a) for a in (explainers or papers)[:12]) or '<p>No papers indexed in this window yet.</p>'}</div>
-    </section>
-    <section class="seo-card">
-      <h2>Broad-ML Researcher Opinions &amp; Essays</h2>
-      <div class="seo-list">{''.join(_story_row(a) for a in opinions[:10]) or '<p>No opinion pieces in this window yet.</p>'}</div>
-    </section>
-    <section class="seo-card">
-      <h2>Systems, Guides, Releases &amp; Podcasts</h2>
-      <div class="seo-list">{''.join(_story_row(a) for a in systems_edu[:10]) or '<p>No additional stories yet.</p>'}</div>
-    </section>
-    <section class="seo-card">
-      <h2>Frontier Eval Snapshot (Live)</h2>
-      <div style="overflow-x:auto"><table class="seo-table"><thead><tr><th>Benchmark</th><th>#1 Overall</th><th>#1 Open Weights</th></tr></thead><tbody>{''.join(eval_rows)}</tbody></table></div>
-      {f'<p style="margin:12px 0 0;font-size:13px;color:#68645a">Top OpenRouter traffic labs: ' + ', '.join(f'<a href="/lab/{slugify(l.get("provider", ""))}">{esc(l.get("provider", ""))}</a> ({esc(l.get("shareDisplay", ""))})' for l in top_labs) + '</p>' if top_labs else ''}
-    </section>
-    """
-    return 200, "text/html; charset=utf-8", render_shell(
-        f"This Week in ML ({week_label}) — Papers, Visual Explainers & Evals | ML News",
-        f"Weekly machine learning roundup ({week_label}): {len(explainers)} visual SmallDocs paper explainers, {len(opinions)} researcher opinions, and live frontier LLM eval leaders.",
+  </div>
+  <div>{''.join(_story_row(a) for a in story_items) or '<p style="padding:16px;color:var(--muted)">No stories indexed in this window yet.</p>'}</div>
+</section>
+
+<section class="ml-panel">
+  <div class="ml-panel-head">
+    <div class="ml-panel-title">Frontier Benchmark Leaders</div>
+    <a class="ml-pill-link" href="/evals">All {len(evals)} benchmarks</a>
+  </div>
+  <div style="overflow-x:auto"><table class="ml-tbl"><thead><tr><th>Benchmark</th><th>#1 Overall</th><th>#1 Open Weights</th></tr></thead><tbody>{''.join(eval_rows)}</tbody></table></div>
+  {f'<div style="padding:10px 14px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)">Top OpenRouter traffic labs: ' + ', '.join(f'<a href="/lab/{slugify(l.get("provider", ""))}">{esc(l.get("provider", ""))}</a> ({esc(l.get("shareDisplay", ""))})' for l in top_labs) + '</div>' if top_labs else ''}
+</section>
+
+<script>(function(){{
+  var box=document.getElementById('ml-week-feed');
+  if(!box) return;
+  box.querySelectorAll('[data-cat-btn]').forEach(function(b){{
+    b.addEventListener('click',function(){{
+      var c=b.getAttribute('data-cat-btn')||'all';
+      box.querySelectorAll('[data-cat-btn]').forEach(function(x){{ x.classList.toggle('is-active', x===b); }});
+      box.querySelectorAll('[data-ml-cat]').forEach(function(el){{ el.style.display=(c==='all'||el.getAttribute('data-ml-cat')===c)?'':'none'; }});
+    }});
+  }});
+}})();</script>"""
+    return 200, "text/html; charset=utf-8", render_ml_native_shell(
+        f"This Week in Machine Learning ({week_label}) | ML News",
+        f"Weekly machine learning roundup ({week_label}): {len(explainers)} SmallDocs concept explainers, {len(papers)} papers, {len(opinions)} researcher opinions, and frontier eval leaders.",
         "/this-week",
         body,
-        active_nav="week",
         og_image_path="/og/this-week.png",
     )
 
