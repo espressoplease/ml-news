@@ -2804,7 +2804,7 @@
       eval:      { title: 'Benchmarks & Evals', sub: 'Evaluation releases, harness updates, and frontier benchmark analysis.' },
       release:   { title: 'Model Releases', sub: 'Frontier API and open-weights model launches.' }
     };
-    var PER_PAGE = 20;
+    var PER_PAGE = 40;
     var activeTab = 'all';
     var boardPage = 1;
     var feedQuery = '';
