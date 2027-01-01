@@ -836,7 +836,8 @@
     [
       { href: 'https://tradernews.fyi', label: 'Trader News', cls: 'is-trader' },
       { href: 'https://venturenews.fyi', label: 'Venture News', cls: 'is-venture' },
-      { href: 'https://f1news.fyi', label: 'F1 News', cls: 'is-f1' }
+      { href: 'https://f1news.fyi', label: 'F1 News', cls: 'is-f1' },
+      { href: 'https://politicalnews.fyi', label: 'Political News', cls: 'is-political' }
     ].forEach(function (s) {
       var sisterLink = document.createElement('a');
       sisterLink.href = isSignedIn ? ('https://allthenews.fyi/go?to=' + encodeURIComponent(s.href + '/')) : s.href;
