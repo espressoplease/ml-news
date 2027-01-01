@@ -327,8 +327,8 @@ def render_shell(
 <main class="seo-wrap">
 {body_html}
 <footer class="seo-foot">
-  <span>ML News (mlnews.fyi) · Daily ML papers, visual explainers, researcher opinions &amp; live evals</span>
-  <span><a href="/today">Today</a> · <a href="/archive">Archive</a> · <a href="/sources">Sources</a> · <a href="/subscribe">Subscribe</a> · <a href="/this-week">This Week</a> · <a href="/explainers">Explainers</a> · <a href="/llms.txt">llms.txt</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="https://tradernews.fyi" target="_blank" rel="noopener">Trader News</a> · <a href="https://venturenews.fyi" target="_blank" rel="noopener">Venture News</a> · <a href="https://f1news.fyi" target="_blank" rel="noopener">F1 News</a></span>
+  <span>ML News (mlnews.fyi) · Operated by Odd Solutions Ltd · <a href="mailto:hi@allthenews.fyi">hi@allthenews.fyi</a></span>
+  <span><a href="/today">Today</a> · <a href="/archive">Archive</a> · <a href="/sources">Sources</a> · <a href="/subscribe">Subscribe</a> · <a href="/this-week">This Week</a> · <a href="/explainers">Explainers</a> · <a href="/llms.txt">llms.txt</a> · <a href="https://allthenews.fyi/terms">Terms</a> · <a href="https://allthenews.fyi/privacy">Privacy</a> · <a href="https://allthenews.fyi/terms#copyright">Copyright</a></span>
 </footer>
 </main>
 <script>
@@ -3268,8 +3268,8 @@ def render_ml_native_shell(
 {body_html}
 </main>
 <footer class="ml-foot">
-  <span><a href="/">ML News</a> · Daily ML papers, concept explainers, researcher opinions &amp; model evals</span>
-  <span style="display:flex;gap:12px;flex-wrap:wrap"><a href="/today">Today</a><a href="/this-week">This Week</a><a href="/explainers">Explainers</a><a href="/evals">Evals</a><a href="/archive">Archive</a><a href="/rss">RSS</a></span>
+  <span><a href="/">ML News</a> · Operated by Odd Solutions Ltd · <a href="mailto:hi@allthenews.fyi">hi@allthenews.fyi</a></span>
+  <span style="display:flex;gap:12px;flex-wrap:wrap"><a href="/today">Today</a><a href="/this-week">This Week</a><a href="/explainers">Explainers</a><a href="/evals">Evals</a><a href="/archive">Archive</a><a href="/rss">RSS</a><a href="https://allthenews.fyi/terms">Terms</a><a href="https://allthenews.fyi/privacy">Privacy</a><a href="https://allthenews.fyi/terms#copyright">Copyright</a></span>
 </footer>
 <script>(function(){{var b=document.getElementById('ml-theme-toggle');if(!b)return;var sun='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';var moon='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';var sync=function(){{b.innerHTML=document.documentElement.getAttribute('data-theme')==='dark'?sun:moon;}};sync();b.addEventListener('click',function(){{var d=document.documentElement.getAttribute('data-theme')==='dark';if(d){{document.documentElement.removeAttribute('data-theme');try{{localStorage.setItem('ml-news.theme.v1','light');}}catch(_){{}}}}else{{document.documentElement.setAttribute('data-theme','dark');try{{localStorage.setItem('ml-news.theme.v1','dark');}}catch(_){{}}}}sync();}});}})();</script>
 </body>
