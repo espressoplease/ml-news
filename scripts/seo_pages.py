@@ -377,6 +377,7 @@ def render_sitemap_xml(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str,
     today = datetime.date.today().isoformat()
     urls: list[tuple[str, str, str]] = [
         ("/", "1.0", "hourly"),
+        ("/2027", "0.95", "daily"),
         ("/2026", "0.95", "daily"),
         ("/today", "0.95", "hourly"),
         ("/subscribe", "0.85", "weekly"),
@@ -3275,6 +3276,110 @@ def render_ml_native_shell(
 </html>"""
 
 
+def render_year_hub_2027(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
+    arts = fetch_arc_articles()
+    arts_2027 = [a for a in arts if datetime.datetime.fromtimestamp(int(a.get("time") or 0), tz=datetime.timezone.utc).year >= 2027] or arts[:30]
+    arts_2027.sort(key=lambda x: int(x.get("time") or 0), reverse=True)
+    evals_data = ml_mod.query_all_evals(conn, range_key="1y")
+    evals = evals_data.get("evals") or []
+    traffic = ml_mod.query_traffic(conn, range_key="1y")
+    top_labs = (traffic.get("labs") or [])[:5]
+    explainers = [a for a in arts_2027 if _explainer_of(a).startswith("https://smalldocs.org/p/")]
+    ico_sdoc = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 8h10M7 12h8M7 16h5"/></svg>'
+    ico_ext = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>'
+
+    story_rows = []
+    for a in arts_2027[:30]:
+        t = str(a.get("title") or "").strip()
+        u = str(a.get("url") or "").strip()
+        cat = str(a.get("category") or "paper").strip().lower()
+        dom = ""
+        try:
+            dom = (urlsplit(u).hostname or "").lower().removeprefix("www.")
+        except Exception:
+            dom = ""
+        expl = _explainer_of(a)
+        comm = f'<a href="/item?id={a["id"]}">Comments</a>' if a.get("id") else ""
+        expl_btn = f'<a class="ml-sdoc" href="{esc(with_ref(expl))}" target="_blank" rel="noopener">{ico_sdoc}<span>SmallDocs explainer</span>{ico_ext}</a>' if expl.startswith("https://smalldocs.org/p/") else ""
+        fav = f'<img src="https://www.google.com/s2/favicons?domain={quote(dom)}&sz=32" width="13" height="13" alt="" style="border-radius:3px" loading="lazy">' if dom else ""
+        story_rows.append(
+            f'<article class="ml-story" data-ml-cat="{esc(cat)}">'
+            f'<h3 class="ml-story-hl"><a href="{esc(with_ref(u))}" target="_blank" rel="nofollow ugc noopener">{esc(t)}</a></h3>'
+            f'<div class="ml-story-meta"><span class="ml-cat is-{esc(cat)}">{esc(cat)}</span><span style="display:inline-flex;align-items:center;gap:5px">{fav}{esc(dom or a.get("source") or "")}</span>{comm}{expl_btn}</div>'
+            f'</article>'
+        )
+
+    eval_rows = []
+    for ev in evals[:12]:
+        ld = ev.get("leader") or {}
+        op = ev.get("openLeader") or {}
+        op_cell = f'<a href="/model/{esc(op.get("modelSlug", ""))}">{esc(op.get("modelName", ""))}</a> ({esc(op.get("scoreDisplay", ""))})' if op.get("modelName") else "-"
+        eval_rows.append(
+            f'<tr><td><a href="/eval/{esc(ev["slug"])}"><strong>{esc(ev["shortName"])}</strong></a></td>'
+            f'<td><a href="/model/{esc(ld.get("modelSlug", ""))}">{esc(ld.get("modelName", "-"))}</a> <strong>({esc(ld.get("scoreDisplay", ""))})</strong></td>'
+            f'<td>{op_cell}</td></tr>'
+        )
+
+    body = f"""
+<nav class="ml-crumb"><a href="/">ML News</a><span>/</span><span>2027</span></nav>
+<header class="ml-page-head">
+  <div>
+    <h1>2027 in Machine Learning &amp; AI</h1>
+    <div class="ml-page-sub">{len(evals)} Epoch AI benchmarks · frontier &amp; open-weights rankings · {len(explainers)} SmallDocs explainers</div>
+  </div>
+  <div class="ml-head-nav">
+    <a class="ml-pill-link" href="/today">Today</a>
+    <a class="ml-pill-link" href="/this-week">7-Day</a>
+    <a class="ml-pill-link is-active" href="/2027">2027</a>
+    <a class="ml-pill-link" href="/2026">2026 Archive</a>
+    <a class="ml-pill-link" href="/evals">Evals</a>
+    <a class="ml-pill-link" href="/explainers">Explainers</a>
+  </div>
+</header>
+
+<section class="ml-panel">
+  <div class="ml-panel-head">
+    <div class="ml-panel-title">Current Benchmark Leaders (2027)</div>
+    <a class="ml-pill-link" href="/evals">All {len(evals)} benchmarks</a>
+  </div>
+  <div style="overflow-x:auto"><table class="ml-tbl"><thead><tr><th>Benchmark</th><th>#1 Overall</th><th>#1 Open Weights</th></tr></thead><tbody>{''.join(eval_rows)}</tbody></table></div>
+  {f'<div style="padding:10px 14px;border-top:1px solid var(--border);font-size:12.5px;color:var(--muted)">Top OpenRouter traffic labs: ' + ', '.join(f'<a href="/lab/{slugify(l.get("provider", ""))}">{esc(l.get("provider", ""))}</a> ({esc(l.get("shareDisplay", ""))})' for l in top_labs) + '</div>' if top_labs else ''}
+</section>
+
+<section class="ml-panel" id="ml-2027-feed">
+  <div class="ml-panel-head">
+    <div class="ml-panel-title">2027 Papers, Opinions &amp; Systems ({len(story_rows)})</div>
+    <div class="ml-seg">
+      <button type="button" class="ml-seg-btn is-active" data-cat-btn="all">All</button>
+      <button type="button" class="ml-seg-btn" data-cat-btn="paper">Papers</button>
+      <button type="button" class="ml-seg-btn" data-cat-btn="opinion">Opinions</button>
+      <button type="button" class="ml-seg-btn" data-cat-btn="systems">Systems</button>
+      <button type="button" class="ml-seg-btn" data-cat-btn="education">Education</button>
+    </div>
+  </div>
+  <div>{''.join(story_rows)}</div>
+</section>
+
+<script>(function(){{
+  var box=document.getElementById('ml-2027-feed');
+  if(!box) return;
+  box.querySelectorAll('[data-cat-btn]').forEach(function(b){{
+    b.addEventListener('click',function(){{
+      var c=b.getAttribute('data-cat-btn')||'all';
+      box.querySelectorAll('[data-cat-btn]').forEach(function(x){{ x.classList.toggle('is-active', x===b); }});
+      box.querySelectorAll('[data-ml-cat]').forEach(function(el){{ el.style.display=(c==='all'||el.getAttribute('data-ml-cat')===c)?'':'none'; }});
+    }});
+  }});
+}})();</script>"""
+    return 200, "text/html; charset=utf-8", render_ml_native_shell(
+        "2027 in Machine Learning & AI | ML News",
+        f"2027 machine learning hub: frontier and open-weights rankings across {len(evals)} Epoch AI benchmarks, OpenRouter traffic, and curated papers with SmallDocs concept explainers.",
+        "/2027",
+        body,
+        og_image_path="/og/2027.png",
+    )
+
+
 def render_this_week(conn: sqlite3.Connection, ml_mod: Any) -> tuple[int, str, str]:
     arts = fetch_arc_articles()
     cutoff = time.time() - 7 * 86400
@@ -3445,6 +3550,20 @@ def render_og_image(path: str, conn: sqlite3.Connection, ml_mod: Any) -> Optiona
         png = og_cards.render_this_week_card(week_label, len(papers), len(explainers), len(opinions), highlights)
         return (200, "image/png", png) if png else None
 
+    if path == "/og/2027.png":
+        evals_data = ml_mod.query_all_evals(conn, range_key="1y")
+        evals = evals_data.get("evals") or []
+        model_cnt = conn.execute("SELECT COUNT(DISTINCT model_slug) FROM eval_entries").fetchone()[0]
+        expl_cnt = len(_public_explainer_articles())
+        lab_wins = Counter((ev.get("leader") or {}).get("provider", "") for ev in evals if (ev.get("leader") or {}).get("provider"))
+        top_lab = lab_wins.most_common(1)[0][0] if lab_wins else "Frontier"
+        highlights = [
+            f"{ev['shortName']}: #1 {(ev.get('leader') or {}).get('modelName', 'N/A')} ({(ev.get('leader') or {}).get('scoreDisplay', '')})"
+            for ev in evals[:3]
+        ]
+        png = og_cards.render_year_2027_card(len(evals), int(model_cnt or 0), expl_cnt, top_lab, highlights)
+        return (200, "image/png", png) if png else None
+
     if path == "/og/2026.png":
         evals_data = ml_mod.query_all_evals(conn, range_key="1y")
         evals = evals_data.get("evals") or []
@@ -3608,6 +3727,8 @@ def dispatch_seo_request(path: str, conn: sqlite3.Connection, ml_mod: Any) -> Op
         return render_daily_edition(conn, ml_mod, p.split("/daily/", 1)[1])
     if p == "/2026":
         return render_year_review_2026(conn, ml_mod)
+    if p == "/2027":
+        return render_year_hub_2027(conn, ml_mod)
     if p == "/this-week":
         return render_this_week(conn, ml_mod)
     if p == "/explainers":

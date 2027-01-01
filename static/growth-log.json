@@ -3,6 +3,16 @@
   "updatedAt": "2026-12-29",
   "entries": [
     {
+      "date": "2027-01-01",
+      "category": "SEO & Root-Led UI",
+      "status": "shipped",
+      "hypothesis": "Launching clean, Root-Led /2027 hubs + /og/2027.png cards on Day 1 of 2027 captures early 2027 search and AI-citation demand while keeping every page visually identical to the homepage.",
+      "metrics": "Track /2027 pageviews, Google/AI referrers, and outbound clicks at +7d and +30d.",
+      "id": "2027-01-01-hub-2027",
+      "title": "2027 Machine Learning Hub (/2027) & /og/2027.png",
+      "summary": "Shipped Root-Led /2027 AI hub (20 Epoch AI benchmark leaders + 2027 papers/opinions/explainers) and /og/2027.png."
+    },
+    {
       "date": "2026-12-31",
       "title": "Root-Led /this-week ML Roundup (Native Topbar, Pastel Category Pills & Lucide Explainers)",
       "category": "UX & SEO Retention",
